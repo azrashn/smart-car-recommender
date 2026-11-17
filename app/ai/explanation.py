@@ -8,15 +8,18 @@ When AI is disabled or fails, a deterministic TR/EN template is used.
 from __future__ import annotations
 
 import logging
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel
 
+from app.ai.cache import ResponseCache, get_default_cache, make_cache_key
 from app.ai.prompts.recommendation import (
+    PROMPT_VERSION,
     SYSTEM_INSTRUCTION,
     build_recommendation_prompt,
 )
 from app.ai.provider import LLMError, LLMProvider, get_provider
+from app.ai.safeguards import MAX_PROMPT_CHARS, find_unsupported_numbers
 from app.schemas.recommendation import RecommendationItem, RecommendationResult
 
 logger = logging.getLogger(__name__)
@@ -118,11 +121,19 @@ def recommendation_facts(item: RecommendationItem) -> dict:
     }
 
 
-def _clean_ai_text(raw: str, max_chars: int = MAX_EXPLANATION_CHARS) -> str | None:
-    """Basic output checks; stricter hallucination checks come in T35."""
+def _clean_ai_text(
+    raw: str, max_chars: int = MAX_EXPLANATION_CHARS, facts: Any = None
+) -> str | None:
+    """Validate AI output: non-empty, length limit, no invented numbers (T35)."""
     text = " ".join(raw.split())
     if not text or len(text) > max_chars:
         return None
+    if facts is not None:
+        unsupported = find_unsupported_numbers(text, facts)
+        if unsupported:
+            # Log only how many numbers were rejected, not the text itself.
+            logger.info("AI text rejected: %d unsupported number(s).", len(unsupported))
+            return None
     return text
 
 
@@ -130,44 +141,81 @@ def explain_recommendation(
     item: RecommendationItem,
     language: str = "tr",
     provider: LLMProvider | None = None,
+    cache: ResponseCache | None = None,
 ) -> Explanation:
     """Explain one recommendation; falls back to the template on any AI issue."""
     lang = normalize_language(language)
+    facts = recommendation_facts(item)
     return generate_or_fallback(
         provider or get_provider(),
-        prompt=build_recommendation_prompt(recommendation_facts(item), lang),
+        operation="recommendation_explanation",
+        prompt_version=PROMPT_VERSION,
+        language=lang,
+        prompt=build_recommendation_prompt(facts, lang),
         system_instruction=SYSTEM_INSTRUCTION,
         fallback_text=build_template_explanation(item, lang),
+        facts=facts,
+        cache=cache,
     )
 
 
 def generate_or_fallback(
     provider: LLMProvider,
     *,
+    operation: str,
+    prompt_version: str,
+    language: str,
     prompt: str,
     system_instruction: str,
     fallback_text: str,
+    facts: Any = None,
     max_chars: int = MAX_EXPLANATION_CHARS,
+    cache: ResponseCache | None = None,
 ) -> Explanation:
-    """Ask the provider for text; return ``fallback_text`` on any AI issue."""
-    if provider.is_available:
-        try:
-            raw = provider.generate(prompt, system_instruction=system_instruction)
-        except LLMError as exc:
-            logger.info("AI explanation unavailable, using template: %s", exc)
-        else:
-            text = _clean_ai_text(raw, max_chars)
-            if text is not None:
-                return Explanation(text=text, method="ai")
-            logger.info("AI explanation rejected by validation, using template.")
+    """Ask the provider for text; return ``fallback_text`` on any AI issue.
 
-    return Explanation(text=fallback_text, method="template")
+    Validated AI answers are cached; fallbacks are never cached.
+    """
+    if not provider.is_available:
+        return Explanation(text=fallback_text, method="template")
+    if len(prompt) > MAX_PROMPT_CHARS:
+        logger.info("Prompt too long for AI (%d chars), using template.", len(prompt))
+        return Explanation(text=fallback_text, method="template")
+
+    cache = cache if cache is not None else get_default_cache()
+    key = make_cache_key(
+        operation=operation,
+        prompt_version=prompt_version,
+        language=language,
+        provider=provider.name,
+        model=str(getattr(provider, "model", "")),
+        system_instruction=system_instruction,
+        prompt=prompt,
+    )
+    cached = cache.get(key)
+    if cached is not None:
+        return Explanation(text=cached, method="ai")
+
+    try:
+        raw = provider.generate(prompt, system_instruction=system_instruction)
+    except LLMError as exc:
+        logger.info("AI explanation unavailable, using template: %s", exc)
+        return Explanation(text=fallback_text, method="template")
+
+    text = _clean_ai_text(raw, max_chars, facts)
+    if text is None:
+        logger.info("AI explanation rejected by validation, using template.")
+        return Explanation(text=fallback_text, method="template")
+
+    cache.set(key, text)
+    return Explanation(text=text, method="ai")
 
 
 def explain_recommendations(
     result: RecommendationResult,
     language: str = "tr",
     provider: LLMProvider | None = None,
+    cache: ResponseCache | None = None,
 ) -> RecommendationResult:
     """Return a copy of ``result`` with every ``explanation`` filled in.
 
@@ -178,7 +226,9 @@ def explain_recommendations(
     items = [
         item.model_copy(
             update={
-                "explanation": explain_recommendation(item, language, provider).text
+                "explanation": explain_recommendation(
+                    item, language, provider, cache
+                ).text
             }
         )
         for item in result.recommendations
