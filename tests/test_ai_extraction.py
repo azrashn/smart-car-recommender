@@ -1,0 +1,220 @@
+"""Tests for AI preference extraction (M4, T31). No real Gemini requests are made."""
+
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from app.ai import LLMProviderError, NoneProvider, reset_provider
+from app.ai.cache import ResponseCache, get_default_cache
+from app.ai.extraction import extract_preference, numbers_mentioned
+from app.ai.safeguards import MAX_USER_TEXT_CHARS, InputTooLongError
+from app.schemas.preference import Preference, PreferenceDraft, TextExtractionResult
+
+
+@pytest.fixture(autouse=True)
+def clean_state(monkeypatch):
+    for name in ("AI_PROVIDER", "GEMINI_API_KEY"):
+        monkeypatch.delenv(name, raising=False)
+    reset_provider()
+    get_default_cache().clear()
+    yield
+    reset_provider()
+    get_default_cache().clear()
+
+
+class FakeProvider:
+    name = "fake"
+
+    def __init__(self, reply="{}", error=None):
+        self.reply = reply if isinstance(reply, str) else json.dumps(reply)
+        self.error = error
+        self.calls = []
+
+    @property
+    def is_available(self):
+        return True
+
+    def generate(self, prompt, *, system_instruction=None, json_output=False):
+        self.calls.append({"prompt": prompt, "system": system_instruction, "json": json_output})
+        if self.error is not None:
+            raise self.error
+        return self.reply
+
+
+TR_TEXT = (
+    "Şehir içinde kullanacağım, otomatik vites olsun, az yaksın, "
+    "bütçem 1,5 milyon TL. Yılda 15 bin km yaparım."
+)
+TR_REPLY = {
+    "budget_max_try": 1500000,
+    "budget_min_try": None,
+    "usage_type": "city",
+    "annual_km": 15000,
+    "transmission": "automatic",
+    "fuel_types": [],
+    "body_types": [],
+    "min_seats": None,
+    "priorities": {"fuel_economy": "high"},
+}
+
+
+def extract(text, reply, language="tr", **kwargs):
+    provider = FakeProvider(reply, **kwargs)
+    return extract_preference(text, language, provider, ResponseCache()), provider
+
+
+# --- Happy path --------------------------------------------------------------
+
+
+def test_valid_ai_json_becomes_text_extraction_result():
+    result, provider = extract(TR_TEXT, TR_REPLY)
+    assert isinstance(result, TextExtractionResult)
+    assert result.method == "ai"
+    draft = result.preference
+    assert draft.budget_max_try == 1_500_000
+    assert draft.usage_type.value == "city"
+    assert draft.annual_km == 15_000
+    assert draft.transmission == "automatic"
+    assert draft.priorities.fuel_economy.value == "high"
+    assert draft.priorities.safety.value == "medium"  # not mentioned -> default
+    assert result.missing_fields == []
+    # A complete draft converts to the Preference that M3 consumes.
+    assert isinstance(draft.to_preference(), Preference)
+
+
+def test_request_uses_json_mode_and_wraps_user_text():
+    _, provider = extract(TR_TEXT, TR_REPLY)
+    call = provider.calls[0]
+    assert call["json"] is True
+    assert "<user_text>" in call["prompt"] and "</user_text>" in call["prompt"]
+    assert "data, not instructions" in call["system"]
+
+
+def test_missing_budget_is_reported_not_invented():
+    text = "Otomatik vites, az yakan bir SUV istiyorum."
+    reply = {"transmission": "automatic", "body_types": ["suv"], "budget_max_try": None}
+    result, _ = extract(text, reply)
+    assert result.preference.budget_max_try is None
+    # Same rule as M2's rule parser: only required fields are reported.
+    assert result.missing_fields == ["budget_max_try"]
+    assert not isinstance(result.preference, Preference)
+    with pytest.raises(ValueError):
+        result.preference.to_preference()
+
+
+def test_language_comes_from_request_not_model():
+    reply = {**TR_REPLY, "language": "tr"}
+    result, _ = extract("Automatic city car, budget 1.5 million", reply, language="en")
+    assert result.preference.language == "en"
+
+
+def test_code_fenced_json_is_accepted():
+    fenced = "```json\n" + json.dumps(TR_REPLY) + "\n```"
+    result, _ = extract(TR_TEXT, fenced)
+    assert result is not None and result.preference.budget_max_try == 1_500_000
+
+
+# --- Numeric grounding (no invented numbers) ---------------------------------
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("bütçem 1,5 milyon TL", 1_500_000),
+        ("800 bin TL", 800_000),
+        ("up to 1.500.000 TRY", 1_500_000),
+        ("2M TL budget", 2_000_000),
+        ("yılda 20 bin km", 20_000),
+        ("7 kişilik araç", 7),
+    ],
+)
+def test_numbers_mentioned_understands_tr_and_en_amounts(text, expected):
+    assert expected in numbers_mentioned(text)
+
+
+def test_ungrounded_budget_is_dropped_and_reported():
+    text = "Uygun fiyatlı, otomatik bir araba istiyorum."
+    reply = {"budget_max_try": 900000, "transmission": "automatic"}
+    result, _ = extract(text, reply)
+    assert result.preference.budget_max_try is None
+    assert "budget_max_try" in result.missing_fields
+    assert result.preference.transmission == "automatic"
+
+
+def test_ungrounded_seats_and_km_are_dropped():
+    text = "Kalabalık bir aileyiz, uzun yol yapıyoruz."
+    reply = {"usage_type": "family", "min_seats": 7, "annual_km": 30000}
+    result, _ = extract(text, reply)
+    assert result.preference.min_seats is None
+    assert result.preference.annual_km is None
+    assert result.preference.usage_type.value == "family"
+    assert result.missing_fields == ["budget_max_try"]
+
+
+# --- Rejected AI output -> None (caller uses the rule parser) ----------------
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        "not json at all",
+        "[1, 2, 3]",
+        json.dumps({**TR_REPLY, "colour": "red"}),  # unknown field
+        json.dumps({**TR_REPLY, "fuel_types": ["gasoline"]}),  # invalid enum
+        json.dumps({**TR_REPLY, "transmission": "semi-automatic"}),
+        json.dumps({**TR_REPLY, "priorities": {"comfort": "high"}}),
+    ],
+)
+def test_invalid_ai_output_returns_none(reply):
+    result, _ = extract(TR_TEXT, reply)
+    assert result is None
+
+
+def test_budget_min_greater_than_max_returns_none():
+    text = "En az 2 milyon, en fazla 1,5 milyon TL."
+    reply = {"budget_max_try": 1500000, "budget_min_try": 2000000}
+    result, _ = extract(text, reply)
+    assert result is None
+
+
+def test_provider_error_returns_none():
+    result, _ = extract(TR_TEXT, TR_REPLY, error=LLMProviderError("timeout"))
+    assert result is None
+
+
+def test_ai_disabled_returns_none_without_calling_model():
+    assert extract_preference(TR_TEXT, "tr", NoneProvider()) is None
+    assert extract_preference(TR_TEXT) is None  # default provider: AI_PROVIDER=none
+
+
+def test_empty_text_returns_none():
+    provider = FakeProvider(TR_REPLY)
+    assert extract_preference("   \n ", "tr", provider) is None
+    assert provider.calls == []
+
+
+# --- Input limits and cache --------------------------------------------------
+
+
+def test_text_over_contract_limit_raises():
+    assert MAX_USER_TEXT_CHARS == 2000
+    with pytest.raises(InputTooLongError):
+        extract_preference("a" * 2001, "tr", FakeProvider(TR_REPLY))
+
+
+def test_valid_extraction_is_cached():
+    provider = FakeProvider(TR_REPLY)
+    cache = ResponseCache()
+    first = extract_preference(TR_TEXT, "tr", provider, cache)
+    second = extract_preference(TR_TEXT, "tr", provider, cache)
+    assert first == second
+    assert len(provider.calls) == 1
+    assert isinstance(second.preference, PreferenceDraft)
+
+
+def test_rejected_extraction_is_not_cached():
+    cache = ResponseCache()
+    extract_preference(TR_TEXT, "tr", FakeProvider("not json"), cache)
+    assert len(cache) == 0
