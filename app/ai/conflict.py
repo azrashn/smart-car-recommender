@@ -9,12 +9,17 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.ai.cache import ResponseCache
 from app.ai.explanation import (
     Explanation,
     generate_or_fallback,
     normalize_language,
 )
-from app.ai.prompts.conflict import SYSTEM_INSTRUCTION, build_conflict_prompt
+from app.ai.prompts.conflict import (
+    PROMPT_VERSION,
+    SYSTEM_INSTRUCTION,
+    build_conflict_prompt,
+)
 from app.ai.provider import LLMProvider, get_provider
 from app.schemas.recommendation import ConflictReport
 
@@ -182,15 +187,22 @@ def explain_conflict(
     report: ConflictReport,
     language: str = "tr",
     provider: LLMProvider | None = None,
+    cache: ResponseCache | None = None,
 ) -> Explanation:
     """Explain a conflict report; falls back to the template on any AI issue."""
     lang = normalize_language(language)
+    facts = conflict_facts(report)
     return generate_or_fallback(
         provider or get_provider(),
-        prompt=build_conflict_prompt(conflict_facts(report), lang),
+        operation="conflict_explanation",
+        prompt_version=PROMPT_VERSION,
+        language=lang,
+        prompt=build_conflict_prompt(facts, lang),
         system_instruction=SYSTEM_INSTRUCTION,
         fallback_text=build_conflict_template(report, lang),
+        facts=facts,
         max_chars=MAX_CONFLICT_EXPLANATION_CHARS,
+        cache=cache,
     )
 
 
@@ -198,7 +210,8 @@ def explain_conflict_report(
     report: ConflictReport,
     language: str = "tr",
     provider: LLMProvider | None = None,
+    cache: ResponseCache | None = None,
 ) -> ConflictReport:
     """Return a copy of ``report`` with only ``explanation`` filled in."""
-    explanation = explain_conflict(report, language, provider)
+    explanation = explain_conflict(report, language, provider, cache)
     return report.model_copy(update={"explanation": explanation.text})
