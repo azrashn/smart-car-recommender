@@ -640,11 +640,28 @@ empty `overrides`.
 derived from it with the default diesel/petrol ratio and returned as `diesel_price_try_used`.
 (There is no separate diesel override; §8 `/api/compare` uses its own price parameters.)
 
+### What each override changes (FR-12)
+
+Only the priority weights change the **ranking**. Mileage and prices change the
+**cost estimate** only, because the score is computed from consumption and the other
+vehicle attributes, not from TRY amounts (see `docs/algorithm.md`).
+
+| Override | Changes the ranking? | Changes `estimated_annual_cost_try`? |
+|---|---|---|
+| `priorities` | Yes | No |
+| `annual_km` | No | Yes (linear in km) |
+| `fuel_price_try` | No | Yes (petrol, hybrid, diesel) |
+| `electricity_price_try` | No | Yes (electric cars) |
+
+FR-12 wording: *"Priority weights update the ranking; annual mileage and fuel/electricity
+price update the annual cost estimate."* Making cost part of the score would change the
+scoring formula and this contract, so it is tracked separately as an `idea` issue.
+
 ### Response `200 OK` — `RecommendationResult` + rank changes
 
 Same shape as §7 `RecommendationResult`. Rankings may differ from the base recommendation
-because of the priority overrides. `annual_km` and `fuel_price_try` change only the
-`estimated_annual_cost_try` of each item (cost is not part of the score). Extra fields:
+only because of the priority overrides. The km and price overrides change only the
+`estimated_annual_cost_try` of each item (see the table above). Extra fields:
 
 | Field | Description |
 |---|---|
