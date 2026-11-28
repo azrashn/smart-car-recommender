@@ -53,6 +53,9 @@ def test_post_recommendations_endpoint_returns_top_5(client: TestClient) -> None
         assert 0.0 <= rec["score"] <= 100.0
         assert len(rec["strengths"]) > 0
         assert rec["explanation"]
+        # T40 / FR-11: estimated_annual_cost_try is calculated for cars with valid consumption
+        if rec["estimated_annual_cost_try"] is not None:
+            assert rec["estimated_annual_cost_try"] > 0
 
 
 @pytest.mark.parametrize(
@@ -88,8 +91,12 @@ def test_post_recommendations_conflict_report(client: TestClient) -> None:
     assert body["status"] == "conflict"
     assert body["has_conflict"] is True
     assert "budget_max" in body["conflicting_constraints"]
+    assert "fuel_types" in body["conflicting_constraints"]
+    assert "body_types" in body["conflicting_constraints"]
     assert len(body["suggestions"]) > 0
     assert body["suggestions"][0]["additional_matches_unlocked"] >= 1
+    assert any(s["constraint"] == "fuel_types" for s in body["suggestions"])
+    assert any(s["constraint"] == "body_types" for s in body["suggestions"])
 
 
 def test_min_seats_hard_filter_is_applied(client: TestClient) -> None:
@@ -151,3 +158,33 @@ def test_service_accepts_preference_instance() -> None:
     assert isinstance(result, (RecommendationResult, ConflictReport))
     assert isinstance(result, RecommendationResult)
     assert len(result.recommendations) == 5
+
+
+def test_english_language_support(client: TestClient) -> None:
+    """When language='en', strengths, weaknesses, explanations, and conflict reports are in English."""
+    # 1. Success case with English
+    payload = {
+        "budget_max_try": 3_000_000,
+        "language": "en",
+    }
+    response = client.post("/api/recommendations", json=payload)
+    assert response.status_code == 200
+    body = response.json()
+    assert body["status"] == "success"
+    first = body["recommendations"][0]
+    assert "is the most balanced option matching your criteria" in first["explanation"]
+
+    # 2. Conflict case with English
+    conflict_payload = {
+        "budget_max_try": 500_000,
+        "fuel_types": ["electric"],
+        "language": "en",
+    }
+    conflict_res = client.post("/api/recommendations", json=conflict_payload)
+    assert conflict_res.status_code == 200
+    conflict_body = conflict_res.json()
+    assert conflict_body["status"] == "conflict"
+    assert "No vehicles matched" in conflict_body["reason"]
+    assert "The combination of criteria selected" in conflict_body["explanation"]
+    assert any("unlocks" in s["message"] for s in conflict_body["suggestions"])
+
