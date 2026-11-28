@@ -27,15 +27,19 @@ CONSTRAINT_LABELS: dict[str, dict[str, str]] = {
         "budget_max": "bütçe üst sınırı",
         "transmission": "vites türü",
         "fuel_type": "yakıt türü",
+        "fuel_types": "yakıt türü",
         "seats_min": "en az koltuk sayısı",
         "body_type": "kasa tipi",
+        "body_types": "kasa tipi",
     },
     "en": {
         "budget_max": "maximum budget",
         "transmission": "transmission",
         "fuel_type": "fuel type",
+        "fuel_types": "fuel type",
         "seats_min": "minimum seats",
         "body_type": "body type",
+        "body_types": "body type",
     },
 }
 
@@ -52,6 +56,7 @@ VALUE_LABELS: dict[str, dict[str, str]] = {
         "suv": "SUV",
         "wagon": "station wagon",
         "mpv": "MPV",
+        "any": "fark etmez",
     },
     "en": {
         "petrol": "petrol",
@@ -65,6 +70,7 @@ VALUE_LABELS: dict[str, dict[str, str]] = {
         "suv": "SUV",
         "wagon": "station wagon",
         "mpv": "MPV",
+        "any": "any",
     },
 }
 
@@ -86,6 +92,15 @@ def _format_value(value: Any, lang: str) -> str:
         return ", ".join(_format_value(item, lang) for item in value)
     text = str(value)
     return VALUE_LABELS[lang].get(text.lower(), text)
+
+
+def _removes_constraint(value: Any) -> bool:
+    """True when M3 suggests dropping the constraint (e.g. ``"any"``)."""
+    if value is None:
+        return True
+    if isinstance(value, str):
+        return value.strip().lower() in {"", "any"}
+    return isinstance(value, (list, tuple, set)) and not value
 
 
 def _suggestion_value(constraint: str, value: Any, lang: str) -> str:
@@ -113,12 +128,14 @@ def build_conflict_template(report: ConflictReport, language: str = "tr") -> str
         if constraints:
             parts.append(f"Sonucu engelleyen kriterler: {constraints}.")
         for s in suggestions:
-            parts.append(
-                f"{_constraint_label(s.constraint, lang).capitalize()} "
-                f"{_suggestion_value(s.constraint, s.current_value, lang)} yerine "
-                f"{_suggestion_value(s.constraint, s.suggested_value, lang)} olursa "
-                f"{s.additional_matches_unlocked} araç daha uygun hale gelir."
-            )
+            label = _constraint_label(s.constraint, lang).capitalize()
+            current = _suggestion_value(s.constraint, s.current_value, lang)
+            unlocked = f"{s.additional_matches_unlocked} araç daha uygun hale gelir."
+            if _removes_constraint(s.suggested_value):
+                parts.append(f"{label} kısıtı ({current}) kaldırılırsa {unlocked}")
+            else:
+                suggested = _suggestion_value(s.constraint, s.suggested_value, lang)
+                parts.append(f"{label} {current} yerine {suggested} olursa {unlocked}")
         if not suggestions:
             parts.append("Kriterlerinizden birini esnetmeyi deneyebilirsiniz.")
     else:
@@ -128,12 +145,18 @@ def build_conflict_template(report: ConflictReport, language: str = "tr") -> str
         for s in suggestions:
             count = s.additional_matches_unlocked
             noun = "vehicle" if count == 1 else "vehicles"
-            parts.append(
-                f"Changing {_constraint_label(s.constraint, lang)} from "
-                f"{_suggestion_value(s.constraint, s.current_value, lang)} to "
-                f"{_suggestion_value(s.constraint, s.suggested_value, lang)} would unlock "
-                f"{count} more {noun}."
-            )
+            label = _constraint_label(s.constraint, lang)
+            current = _suggestion_value(s.constraint, s.current_value, lang)
+            if _removes_constraint(s.suggested_value):
+                parts.append(
+                    f"Removing the {label} constraint ({current}) would unlock {count} more {noun}."
+                )
+            else:
+                suggested = _suggestion_value(s.constraint, s.suggested_value, lang)
+                parts.append(
+                    f"Changing {label} from {current} to {suggested} would unlock "
+                    f"{count} more {noun}."
+                )
         if not suggestions:
             parts.append("Try relaxing one of your criteria.")
     return " ".join(parts)

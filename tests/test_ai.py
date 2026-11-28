@@ -429,7 +429,7 @@ def test_conflict_template_handles_unknown_constraint_and_lists(conflict_report)
     )
     text = build_conflict_template(report, "en")
     assert "The blocking criteria are: colour." in text
-    assert "from SUV, sedan to any" in text
+    assert "Removing the colour constraint (SUV, sedan)" in text
 
 
 def test_conflict_facts_exclude_free_text(conflict_report):
@@ -466,3 +466,64 @@ def test_explain_conflict_report_only_changes_explanation(conflict_report):
         conflict_report.model_dump(exclude={"explanation"})
     )
     assert conflict_report.explanation.startswith("Piyasa koşullarında")
+
+
+# --- T34 review (#87): engine keys "fuel_types"/"body_types" and "any" -------
+
+
+def _engine_conflict(**preference):
+    from app.engine.service import generate_recommendations
+    from app.schemas.preference import Preference
+
+    report = generate_recommendations(Preference(**preference))
+    assert isinstance(report, ConflictReport)
+    return report
+
+
+@pytest.mark.parametrize("lang", ["tr", "en"])
+def test_conflict_text_has_no_raw_engine_keys(lang):
+    reports = [
+        _engine_conflict(budget_max_try=5_000_000, fuel_types=["electric"], body_types=["mpv"]),
+        _engine_conflict(budget_max_try=5_000_000, transmission="manual", fuel_types=["electric"]),
+    ]
+    for report in reports:
+        text = build_conflict_template(report, lang)
+        for raw in ("_types", "_type", "budget_max", "seats_min", " any ", "Any"):
+            assert raw not in text
+
+
+def test_conflict_removal_wording_for_body_type():
+    report = _engine_conflict(budget_max_try=5_000_000, fuel_types=["electric"], body_types=["mpv"])
+    suggestion = next(s for s in report.suggestions if s.constraint == "body_types")
+    count = suggestion.additional_matches_unlocked
+    assert (
+        f"Kasa tipi kısıtı (MPV) kaldırılırsa {count} araç daha uygun hale gelir."
+        in build_conflict_template(report, "tr")
+    )
+    assert "Removing the body type constraint (MPV) would unlock" in build_conflict_template(
+        report, "en"
+    )
+
+
+def test_conflict_removal_wording_for_fuel_and_transmission():
+    report = _engine_conflict(
+        budget_max_try=5_000_000, transmission="manual", fuel_types=["electric"]
+    )
+    tr = build_conflict_template(report, "tr")
+    assert "Yakıt türü kısıtı (elektrikli) kaldırılırsa" in tr
+    assert "Vites türü kısıtı (manuel) kaldırılırsa" in tr
+
+
+@pytest.mark.parametrize("value", ["any", "ANY", "", None, []])
+def test_suggested_value_meaning_no_constraint_uses_removal_wording(conflict_report, value):
+    suggestion = conflict_report.suggestions[1].model_copy(
+        update={"constraint": "fuel_types", "suggested_value": value}
+    )
+    report = conflict_report.model_copy(update={"suggestions": [suggestion]})
+    assert "Yakıt türü kısıtı (elektrikli) kaldırılırsa" in build_conflict_template(report, "tr")
+    assert "Removing the fuel type constraint (electric)" in build_conflict_template(report, "en")
+
+
+def test_numeric_suggestions_keep_change_wording():
+    report = _engine_conflict(budget_max_try=5_000_000, min_seats=9)
+    assert "En az koltuk sayısı 9 yerine 5 olursa" in build_conflict_template(report, "tr")
