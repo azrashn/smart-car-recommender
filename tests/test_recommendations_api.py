@@ -162,7 +162,7 @@ def test_service_accepts_preference_instance() -> None:
 
 def test_english_language_support(client: TestClient) -> None:
     """When language='en', strengths, weaknesses, explanations, and conflict reports are in English."""
-    # 1. Success case with English
+    # 1. Success case via endpoint (compatible with M4 router override on explanation)
     payload = {
         "budget_max_try": 3_000_000,
         "language": "en",
@@ -172,9 +172,26 @@ def test_english_language_support(client: TestClient) -> None:
     body = response.json()
     assert body["status"] == "success"
     first = body["recommendations"][0]
-    assert "is the most balanced option matching your criteria" in first["explanation"]
+    assert first["explanation"]
+    en_strength_markers = (
+        "High fuel/energy efficiency",
+        "High price advantage within budget",
+        "Spacious boot and passenger room",
+        "Strong engine performance",
+        "5-star Euro NCAP safety rating",
+        "Balanced overall features",
+    )
+    assert any(s in en_strength_markers for s in first["strengths"])
 
-    # 2. Conflict case with English
+    # M3 service-level fallback template explanation in English
+    service_result = generate_recommendations(Preference.model_validate(payload))
+    assert isinstance(service_result, RecommendationResult)
+    assert (
+        "is the most balanced option matching your criteria"
+        in (service_result.recommendations[0].explanation or "")
+    )
+
+    # 2. Conflict case with English (endpoint + service fallback)
     conflict_payload = {
         "budget_max_try": 500_000,
         "fuel_types": ["electric"],
@@ -185,6 +202,10 @@ def test_english_language_support(client: TestClient) -> None:
     conflict_body = conflict_res.json()
     assert conflict_body["status"] == "conflict"
     assert "No vehicles matched" in conflict_body["reason"]
-    assert "The combination of criteria selected" in conflict_body["explanation"]
+    assert conflict_body["explanation"]
     assert any("unlocks" in s["message"] for s in conflict_body["suggestions"])
+
+    service_conflict = generate_recommendations(Preference.model_validate(conflict_payload))
+    assert isinstance(service_conflict, ConflictReport)
+    assert "The combination of criteria selected" in (service_conflict.explanation or "")
 
