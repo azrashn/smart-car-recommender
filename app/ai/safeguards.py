@@ -13,7 +13,7 @@ import unicodedata
 from collections.abc import Iterable
 from typing import Any
 
-MAX_USER_TEXT_CHARS = 500
+MAX_USER_TEXT_CHARS = 2000  # api-contract.md: text is 1-2000 characters
 MAX_PROMPT_CHARS = 8000
 
 # Numbers that are always allowed: the 0-100 score scale.

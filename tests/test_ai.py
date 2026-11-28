@@ -38,6 +38,7 @@ from app.ai.explanation import (
 from app.ai.gemini import GeminiProvider
 from app.ai.safeguards import (
     MAX_PROMPT_CHARS,
+    MAX_USER_TEXT_CHARS,
     InputTooLongError,
     find_unsupported_numbers,
     sanitize_user_text,
@@ -600,6 +601,38 @@ def test_sanitize_user_text_enforces_limit():
     assert sanitize_user_text("a" * 10, max_chars=10) == "a" * 10
     with pytest.raises(InputTooLongError):
         sanitize_user_text("a" * 11, max_chars=10)
+
+
+def test_default_text_limit_matches_api_contract():
+    # api-contract.md section 6: text is 1-2000 characters.
+    assert MAX_USER_TEXT_CHARS == 2000
+    assert sanitize_user_text("a" * 2000) == "a" * 2000
+    with pytest.raises(InputTooLongError):
+        sanitize_user_text("a" * 2001)
+
+
+def test_response_cache_is_safe_with_threads():
+    import threading
+
+    cache = ResponseCache(max_entries=50)
+    errors = []
+
+    def worker(n):
+        try:
+            for i in range(500):
+                cache.set(f"{n}-{i}", "v")
+                cache.get(f"{n}-{i // 2}")
+                len(cache)
+        except Exception as exc:  # pragma: no cover - only on failure
+            errors.append(exc)
+
+    threads = [threading.Thread(target=worker, args=(n,)) for n in range(8)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert errors == []
+    assert len(cache) <= 50
 
 
 def test_wrap_untrusted_removes_delimiters_from_user_text():
