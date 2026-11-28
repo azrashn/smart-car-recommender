@@ -48,7 +48,9 @@ def _run(catalogue, preference=None, overrides=None, vehicles=None):
     payload = {"preference": dict(preference or BASE)}
     if overrides is not None:
         payload["overrides"] = overrides
-    return run_scenario(ScenarioRequest.model_validate(payload), vehicles if vehicles is not None else catalogue)
+    return run_scenario(
+        ScenarioRequest.model_validate(payload), vehicles if vehicles is not None else catalogue
+    )
 
 
 def _by_id(result):
@@ -60,7 +62,12 @@ def _with_fuel(catalogue, fuel_type, consumption_l=None):
     vehicles = list(catalogue)
     for i, v in enumerate(vehicles):
         if v.fuel_type == "petrol":
-            vehicles[i] = v.model_copy(update={"fuel_type": fuel_type, "consumption_l_100km": consumption_l or v.consumption_l_100km})
+            vehicles[i] = v.model_copy(
+                update={
+                    "fuel_type": fuel_type,
+                    "consumption_l_100km": consumption_l or v.consumption_l_100km,
+                }
+            )
             return vehicles, v.id
     raise AssertionError("no petrol car in fixture")
 
@@ -106,7 +113,9 @@ def test_priority_override_changes_weights_used(catalogue):
 
 
 def test_rank_change_is_base_rank_minus_rank(catalogue):
-    result = _run(catalogue, overrides={"priorities": {"performance": "high", "fuel_economy": "low"}})
+    result = _run(
+        catalogue, overrides={"priorities": {"performance": "high", "fuel_economy": "low"}}
+    )
     for item in result.recommendations:
         if item.base_rank is None:
             assert item.rank_change is None
@@ -118,7 +127,10 @@ def test_vehicle_outside_the_base_top_five_has_no_base_rank(catalogue):
     base = _run(catalogue)
     base_ids = {i.vehicle_id for i in base.recommendations}
     seen_new = False
-    for prios in ({"performance": "high", "fuel_economy": "low", "budget_fit": "low"}, {"safety": "high", "budget_fit": "low"}):
+    for prios in (
+        {"performance": "high", "fuel_economy": "low", "budget_fit": "low"},
+        {"safety": "high", "budget_fit": "low"},
+    ):
         for item in _run(catalogue, overrides={"priorities": prios}).recommendations:
             if item.vehicle_id not in base_ids:
                 assert item.base_rank is None and item.rank_change is None
@@ -132,36 +144,58 @@ def test_annual_km_override_scales_cost_linearly(catalogue):
     assert low.keys() == high.keys()
     for vid, item in low.items():
         assert item.estimated_annual_cost_try is not None
-        assert high[vid].estimated_annual_cost_try == pytest.approx(2 * item.estimated_annual_cost_try, rel=1e-3)
+        assert high[vid].estimated_annual_cost_try == pytest.approx(
+            2 * item.estimated_annual_cost_try, rel=1e-3
+        )
 
 
 def test_annual_km_falls_back_to_preference_then_default(catalogue):
     assert _run(catalogue).annual_km_used == DEFAULT_ANNUAL_KM
     assert _run(catalogue, preference={**BASE, "annual_km": 25_000}).annual_km_used == 25_000
-    assert _run(catalogue, preference={**BASE, "annual_km": 25_000}, overrides={"annual_km": 8_000}).annual_km_used == 8_000
+    assert (
+        _run(
+            catalogue, preference={**BASE, "annual_km": 25_000}, overrides={"annual_km": 8_000}
+        ).annual_km_used
+        == 8_000
+    )
 
 
 def test_fuel_price_changes_petrol_cost_only(catalogue):
     base = _by_id(_run(catalogue, overrides={"annual_km": 20_000}))
-    pricey = _by_id(_run(catalogue, overrides={"annual_km": 20_000, "fuel_price_try": 2 * DEFAULT_PETROL_PER_L}))
+    pricey = _by_id(
+        _run(catalogue, overrides={"annual_km": 20_000, "fuel_price_try": 2 * DEFAULT_PETROL_PER_L})
+    )
     kinds = set()
     for vid, item in base.items():
         if item.fuel_type == "electric":
             assert pricey[vid].estimated_annual_cost_try == item.estimated_annual_cost_try
         else:
-            assert pricey[vid].estimated_annual_cost_try == pytest.approx(2 * item.estimated_annual_cost_try, rel=1e-3)
+            assert pricey[vid].estimated_annual_cost_try == pytest.approx(
+                2 * item.estimated_annual_cost_try, rel=1e-3
+            )
         kinds.add(item.fuel_type)
     assert "petrol" in kinds
 
 
 def test_diesel_cost_scales_with_the_derived_diesel_price(catalogue):
-    vehicles, vid = _with_fuel(catalogue, "diesel")
+    all_vehicles, vid = _with_fuel(catalogue, "diesel")
+    vehicles = [v for v in all_vehicles if v.id == vid]  # single car: deterministic, no top-5 luck
     pref = {"budget_max_try": 9_000_000}
-    base = _by_id(_run(catalogue, preference=pref, overrides={"annual_km": 20_000}, vehicles=vehicles))
-    doubled = _run(catalogue, preference=pref, overrides={"annual_km": 20_000, "fuel_price_try": 2 * DEFAULT_PETROL_PER_L}, vehicles=vehicles)
+    base = _by_id(
+        _run(catalogue, preference=pref, overrides={"annual_km": 20_000}, vehicles=vehicles)
+    )
+    doubled = _run(
+        catalogue,
+        preference=pref,
+        overrides={"annual_km": 20_000, "fuel_price_try": 2 * DEFAULT_PETROL_PER_L},
+        vehicles=vehicles,
+    )
     assert doubled.diesel_price_try_used == pytest.approx(2 * DEFAULT_DIESEL_PER_L, abs=0.01)
-    if vid in base:
-        assert _by_id(doubled)[vid].estimated_annual_cost_try == pytest.approx(2 * base[vid].estimated_annual_cost_try, rel=1e-3)
+    assert vid in base, "the diesel car must be recommended, otherwise nothing is asserted"
+    assert base[vid].estimated_annual_cost_try is not None
+    assert _by_id(doubled)[vid].estimated_annual_cost_try == pytest.approx(
+        2 * base[vid].estimated_annual_cost_try, rel=1e-3
+    )
 
 
 def test_electricity_price_changes_only_electric_cost(catalogue):
@@ -171,13 +205,18 @@ def test_electricity_price_changes_only_electric_cost(catalogue):
     assert electric, "fixture has electric cars in the top 5"
     for vid, item in base.items():
         if vid in electric:
-            assert pricey[vid].estimated_annual_cost_try == pytest.approx(2 * item.estimated_annual_cost_try, rel=1e-3)
+            assert pricey[vid].estimated_annual_cost_try == pytest.approx(
+                2 * item.estimated_annual_cost_try, rel=1e-3
+            )
         else:
             assert pricey[vid].estimated_annual_cost_try == item.estimated_annual_cost_try
 
 
 def test_missing_consumption_gives_no_cost_instead_of_a_guess(catalogue):
-    vehicles = [v.model_copy(update={"consumption_l_100km": None}) if v.fuel_type == "petrol" else v for v in catalogue]
+    vehicles = [
+        v.model_copy(update={"consumption_l_100km": None}) if v.fuel_type == "petrol" else v
+        for v in catalogue
+    ]
     result = _run(catalogue, vehicles=vehicles)
     petrol = [i for i in result.recommendations if i.fuel_type == "petrol"]
     assert petrol
@@ -193,20 +232,32 @@ def test_no_matching_vehicle_returns_conflict_report(catalogue):
 def test_run_scenario_does_not_mutate_the_base_preference(catalogue):
     pref = Preference.model_validate(BASE)
     before = pref.model_dump()
-    run_scenario(ScenarioRequest(preference=pref, overrides={"priorities": {"safety": "high"}}), catalogue)
+    run_scenario(
+        ScenarioRequest(preference=pref, overrides={"priorities": {"safety": "high"}}), catalogue
+    )
     assert pref.model_dump() == before
 
 
 # --- HTTP ------------------------------------------------------------------------
 def test_api_success_shape(client):
-    response = client.post("/api/scenarios", json={"preference": BASE, "overrides": {"annual_km": 30_000}})
+    response = client.post(
+        "/api/scenarios", json={"preference": BASE, "overrides": {"annual_km": 30_000}}
+    )
     assert response.status_code == 200
     body = response.json()
     assert body["status"] == "success"
     assert body["annual_km_used"] == 30_000
-    assert {"fuel_price_try_used", "diesel_price_try_used", "electricity_price_try_used"} <= set(body)
+    assert {"fuel_price_try_used", "diesel_price_try_used", "electricity_price_try_used"} <= set(
+        body
+    )
     first = body["recommendations"][0]
-    assert {"rank", "base_rank", "rank_change", "estimated_annual_cost_try", "score_breakdown"} <= set(first)
+    assert {
+        "rank",
+        "base_rank",
+        "rank_change",
+        "estimated_annual_cost_try",
+        "score_breakdown",
+    } <= set(first)
 
 
 def test_api_works_without_overrides(client):

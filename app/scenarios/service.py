@@ -50,7 +50,9 @@ def build_prices(
         petrol_per_l=petrol,
         diesel_per_l=diesel,
         electricity_per_kwh=(
-            electricity_price_try if electricity_price_try is not None else DEFAULT_ELECTRICITY_PER_KWH
+            electricity_price_try
+            if electricity_price_try is not None
+            else DEFAULT_ELECTRICITY_PER_KWH
         ),
     )
 
@@ -86,7 +88,9 @@ def run_scenario(
 
     base = generate_recommendations(base_pref, pool)
     base_ranks: Dict[int, int] = (
-        {} if isinstance(base, ConflictReport) else {r.vehicle_id: r.rank for r in base.recommendations}
+        {}
+        if isinstance(base, ConflictReport)
+        else {r.vehicle_id: r.rank for r in base.recommendations}
     )
 
     annual_km = overrides.annual_km or base_pref.annual_km or DEFAULT_ANNUAL_KM

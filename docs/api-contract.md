@@ -625,8 +625,8 @@ Designed for Scenario Lab live sliders (T50, T51).
 |---|---|---|
 | `preference` | Preference | Base preference (from form or text endpoint) |
 | `overrides.annual_km` | integer (1 000 – 200 000) | Override annual mileage for cost recalculation |
-| `overrides.fuel_price_try` | number (> 0) | Petrol price in TRY/litre. Hybrid uses it as-is; diesel keeps its default ratio to petrol. |
-| `overrides.electricity_price_try` | number (> 0) | Electricity price in TRY/kWh (electric cars). |
+| `overrides.fuel_price_try` | number (> 0, ≤ 1000) | Petrol price in TRY/litre. Hybrid uses it as-is; diesel keeps its default ratio to petrol. |
+| `overrides.electricity_price_try` | number (> 0, ≤ 1000) | Electricity price in TRY/kWh (electric cars). |
 | `overrides.priorities` | object | Partial priority override; unset keys keep base values |
 
 All `overrides` fields are optional. `annual_km` is 1 000 – 200 000. If neither
@@ -712,7 +712,7 @@ Invalid input (e.g. `annual_km` < 1 000, unknown override key) returns `422`.
   },
   "annual_km_used": 40000,
   "fuel_price_try_used": 55.0,
-  "diesel_price_try_used": 73.55,
+  "diesel_price_try_used": 73.54,
   "electricity_price_try_used": 8.5
 }
 ```
