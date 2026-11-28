@@ -99,14 +99,10 @@ def find_unsupported_numbers(text: str, facts: Any) -> list[str]:
 
 def sanitize_user_text(text: str, max_chars: int = MAX_USER_TEXT_CHARS) -> str:
     """Remove control characters, collapse whitespace and enforce a length limit."""
-    cleaned = "".join(
-        " " if unicodedata.category(char) == "Cc" else char for char in text
-    )
+    cleaned = "".join(" " if unicodedata.category(char) == "Cc" else char for char in text)
     cleaned = " ".join(cleaned.split())
     if len(cleaned) > max_chars:
-        raise InputTooLongError(
-            f"Text is too long ({len(cleaned)} > {max_chars} characters)."
-        )
+        raise InputTooLongError(f"Text is too long ({len(cleaned)} > {max_chars} characters).")
     return cleaned
 
 

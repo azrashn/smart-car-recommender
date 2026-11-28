@@ -87,9 +87,7 @@ class FakeClient:
 
 
 def make_gemini(client):
-    return GeminiProvider(
-        api_key="test-key", model="test-model", timeout_seconds=5, client=client
-    )
+    return GeminiProvider(api_key="test-key", model="test-model", timeout_seconds=5, client=client)
 
 
 # --- Configuration -----------------------------------------------------------
@@ -168,9 +166,7 @@ def test_factory_gemini_init_error_degrades_to_none(monkeypatch):
 def test_factory_builds_gemini_provider_with_key():
     pytest.importorskip("google.genai")
     provider = create_provider(
-        AISettings(
-            provider="gemini", gemini_api_key="k", gemini_model="m", timeout_seconds=2
-        )
+        AISettings(provider="gemini", gemini_api_key="k", gemini_model="m", timeout_seconds=2)
     )
     assert isinstance(provider, GeminiProvider)
     assert provider.model == "m"
@@ -249,9 +245,7 @@ class FakeProvider:
         return self.available
 
     def generate(self, prompt, *, system_instruction=None, json_output=False):
-        self.prompts.append(
-            {"prompt": prompt, "system": system_instruction, "json": json_output}
-        )
+        self.prompts.append({"prompt": prompt, "system": system_instruction, "json": json_output})
         if self.error is not None:
             raise self.error
         return self.reply
@@ -294,9 +288,7 @@ def test_template_en(first_item):
 def test_template_skips_missing_safety_and_empty_lists(first_item):
     item = first_item.model_copy(
         update={
-            "score_breakdown": first_item.score_breakdown.model_copy(
-                update={"safety": None}
-            ),
+            "score_breakdown": first_item.score_breakdown.model_copy(update={"safety": None}),
             "strengths": [],
             "weaknesses": [],
         }
@@ -308,9 +300,7 @@ def test_template_skips_missing_safety_and_empty_lists(first_item):
 
 
 def test_template_is_deterministic(first_item):
-    assert build_template_explanation(first_item) == build_template_explanation(
-        first_item
-    )
+    assert build_template_explanation(first_item) == build_template_explanation(first_item)
 
 
 def test_none_provider_uses_template(first_item):
@@ -340,9 +330,7 @@ def test_prompt_contains_only_engine_facts(first_item):
     assert '"score": 86.4' in provider.prompts[0]["prompt"]
 
 
-@pytest.mark.parametrize(
-    "error", [LLMProviderError("timeout"), LLMUnavailableError("off")]
-)
+@pytest.mark.parametrize("error", [LLMProviderError("timeout"), LLMUnavailableError("off")])
 def test_ai_error_falls_back_to_template(first_item, error):
     result = explain_recommendation(first_item, "tr", FakeProvider(error=error))
     assert result.method == "template"
@@ -356,9 +344,7 @@ def test_invalid_ai_reply_falls_back_to_template(first_item, reply):
 
 def test_explain_recommendations_only_changes_explanation(sample_result):
     explained = explain_recommendations(sample_result, "en", NoneProvider())
-    for before, after in zip(
-        sample_result.recommendations, explained.recommendations, strict=True
-    ):
+    for before, after in zip(sample_result.recommendations, explained.recommendations, strict=True):
         assert after.explanation == build_template_explanation(before, "en")
         assert after.model_dump(exclude={"explanation"}) == before.model_dump(
             exclude={"explanation"}
@@ -423,9 +409,7 @@ def test_conflict_template_without_suggestions(conflict_report):
 def test_conflict_template_limits_suggestions(conflict_report):
     many = [conflict_report.suggestions[0]] * (MAX_SUGGESTIONS_IN_TEXT + 2)
     report = conflict_report.model_copy(update={"suggestions": many})
-    assert build_conflict_template(report, "tr").count("olursa") == (
-        MAX_SUGGESTIONS_IN_TEXT
-    )
+    assert build_conflict_template(report, "tr").count("olursa") == (MAX_SUGGESTIONS_IN_TEXT)
     assert len(conflict_facts(report)["suggestions"]) == MAX_SUGGESTIONS_IN_TEXT
 
 
@@ -582,19 +566,14 @@ def test_conflict_ai_with_invented_count_uses_template(conflict_report):
     ok = FakeProvider(reply="Bütçeyi 1.790.000 TL yaparsanız 1 araç açılır.")
     assert explain_conflict(conflict_report, "tr", ok).method == "ai"
     bad = FakeProvider(reply="Bütçeyi artırırsanız 12 araç açılır.")
-    assert (
-        explain_conflict(conflict_report, "tr", bad, ResponseCache()).method
-        == "template"
-    )
+    assert explain_conflict(conflict_report, "tr", bad, ResponseCache()).method == "template"
 
 
 # --- T35: input safeguards ---------------------------------------------------
 
 
 def test_sanitize_user_text_cleans_control_chars_and_spaces():
-    assert sanitize_user_text("  Otomatik\x00\tvites,\n\n hibrit  ") == (
-        "Otomatik vites, hibrit"
-    )
+    assert sanitize_user_text("  Otomatik\x00\tvites,\n\n hibrit  ") == ("Otomatik vites, hibrit")
 
 
 def test_sanitize_user_text_enforces_limit():

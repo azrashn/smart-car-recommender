@@ -225,11 +225,7 @@ def explain_recommendations(
     provider = provider or get_provider()
     items = [
         item.model_copy(
-            update={
-                "explanation": explain_recommendation(
-                    item, language, provider, cache
-                ).text
-            }
+            update={"explanation": explain_recommendation(item, language, provider, cache).text}
         )
         for item in result.recommendations
     ]
