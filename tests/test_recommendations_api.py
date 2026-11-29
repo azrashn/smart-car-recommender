@@ -301,3 +301,67 @@ def test_turkish_conflict_message_uses_dot_thousands_separator() -> None:
     result = generate_recommendations(pref, vehicles=vehicles)
     assert isinstance(result, ConflictReport)
     assert any("2.101.000 TL" in s.message for s in result.suggestions)
+
+
+def test_budget_and_transmission_boundaries_in_recommendations() -> None:
+    """T26: Exact budget boundaries (inclusive max/min) and transmission filter in generate_recommendations."""
+    vehicles = [
+        _make_vehicle_dict(id=1, model="BudgetManual", price_try=1_400_000, transmission="manual"),
+        _make_vehicle_dict(id=2, model="BudgetAuto", price_try=1_400_000, transmission="automatic"),
+        _make_vehicle_dict(id=3, model="OverBudget", price_try=1_400_001, transmission="manual"),
+    ]
+
+    # Exact budget_max_try=1_400_000 + manual -> only id=1
+    pref = Preference(budget_max_try=1_400_000, transmission="manual")
+    res = generate_recommendations(pref, vehicles=vehicles)
+    assert isinstance(res, RecommendationResult)
+    assert [r.vehicle_id for r in res.recommendations] == [1]
+
+    # 1 TL below price -> ConflictReport
+    pref_tight = Preference(budget_max_try=1_399_999, transmission="manual")
+    res_tight = generate_recommendations(pref_tight, vehicles=vehicles)
+    assert isinstance(res_tight, ConflictReport)
+
+
+def test_recommendations_determinism_and_weight_sensitivity() -> None:
+    """T26: Identical preferences yield identical results; shifting priorities changes ranking."""
+    vehicles = [
+        _make_vehicle_dict(
+            id=1,
+            model="EcoCar",
+            price_try=1_400_000,
+            fuel_type="electric",
+            consumption_l_100km=None,
+            consumption_kwh_100km=14.0,
+            power_hp=110,
+        ),
+        _make_vehicle_dict(
+            id=2,
+            model="FastCar",
+            price_try=2_400_000,
+            fuel_type="petrol",
+            consumption_l_100km=8.5,
+            consumption_kwh_100km=None,
+            power_hp=320,
+        ),
+    ]
+
+    pref_eco = Preference(
+        budget_max_try=3_000_000,
+        priorities={"fuel_economy": "high", "budget_fit": "high", "performance": "low"},
+    )
+    run1 = generate_recommendations(pref_eco, vehicles=vehicles)
+    run2 = generate_recommendations(pref_eco, vehicles=vehicles)
+    assert isinstance(run1, RecommendationResult) and isinstance(run2, RecommendationResult)
+    assert [(r.vehicle_id, r.score, r.rank) for r in run1.recommendations] == [
+        (r.vehicle_id, r.score, r.rank) for r in run2.recommendations
+    ]
+    assert run1.recommendations[0].model == "EcoCar"
+
+    pref_perf = Preference(
+        budget_max_try=3_000_000,
+        priorities={"fuel_economy": "low", "budget_fit": "low", "performance": "high"},
+    )
+    res_perf = generate_recommendations(pref_perf, vehicles=vehicles)
+    assert isinstance(res_perf, RecommendationResult)
+    assert res_perf.recommendations[0].model == "FastCar"

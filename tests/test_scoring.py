@@ -74,7 +74,13 @@ class TestWeightedScoringEngine(unittest.TestCase):
             "performance": 80.0,
             "safety": 80.0,
         }
-        weights = {"fuel_economy": 2, "budget_fit": 2, "interior_space": 2, "performance": 2, "safety": 2}
+        weights = {
+            "fuel_economy": 2,
+            "budget_fit": 2,
+            "interior_space": 2,
+            "performance": 2,
+            "safety": 2,
+        }
         total = calculate_vehicle_total_score(complete_scores, weights)
         self.assertEqual(total, 80.0)
 
@@ -90,15 +96,31 @@ class TestWeightedScoringEngine(unittest.TestCase):
         bounds = compute_catalogue_bounds(self.vehicles)
 
         # Scenario 1: Focus heavily on fuel economy
-        eco_weights = {"fuel_economy": 3, "performance": 1, "budget_fit": 1, "interior_space": 1, "safety": 1}
-        eco_ranked = score_and_rank_vehicles(self.vehicles, weights=eco_weights, custom_bounds=bounds)
+        eco_weights = {
+            "fuel_economy": 3,
+            "performance": 1,
+            "budget_fit": 1,
+            "interior_space": 1,
+            "safety": 1,
+        }
+        eco_ranked = score_and_rank_vehicles(
+            self.vehicles, weights=eco_weights, custom_bounds=bounds
+        )
         top_eco_model = eco_ranked[0]["vehicle"]["model"]
         # Electric or hybrid should lead
         self.assertIn(top_eco_model, {"Model Y", "Atto 3", "Corolla"})
 
         # Scenario 2: Focus heavily on power / performance
-        perf_weights = {"fuel_economy": 1, "performance": 3, "budget_fit": 1, "interior_space": 1, "safety": 1}
-        perf_ranked = score_and_rank_vehicles(self.vehicles, weights=perf_weights, custom_bounds=bounds)
+        perf_weights = {
+            "fuel_economy": 1,
+            "performance": 3,
+            "budget_fit": 1,
+            "interior_space": 1,
+            "safety": 1,
+        }
+        perf_ranked = score_and_rank_vehicles(
+            self.vehicles, weights=perf_weights, custom_bounds=bounds
+        )
         top_perf_model = perf_ranked[0]["vehicle"]["model"]
         # Tesla Model Y has 299 HP (highest in fixture)
         self.assertEqual(top_perf_model, "Model Y")
@@ -165,6 +187,23 @@ class TestWeightedScoringEngine(unittest.TestCase):
                     score_and_rank_vehicles(self.vehicles, weights={"fuel_economy": bad})
         for good in (1, 2, 3):
             calculate_vehicle_total_score(scores, {"fuel_economy": good})
+
+    def test_scoring_is_deterministic(self):
+        """Repeated runs with identical inputs must produce identical scores and ranks."""
+        weights = {
+            "fuel_economy": 3,
+            "interior_space": 2,
+            "performance": 1,
+            "budget_fit": 3,
+            "safety": 2,
+        }
+        first = score_and_rank_vehicles(self.vehicles, weights=weights)
+        second = score_and_rank_vehicles(self.vehicles, weights=weights)
+
+        self.assertEqual(
+            [(x["vehicle"]["id"], x["rank"], x["score"], x["sub_scores"]) for x in first],
+            [(x["vehicle"]["id"], x["rank"], x["score"], x["sub_scores"]) for x in second],
+        )
 
 
 if __name__ == "__main__":
