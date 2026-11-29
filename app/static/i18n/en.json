@@ -66,5 +66,81 @@
       "unlocks": "Additional cars unlocked:",
       "editPreferences": "Edit preferences"
     }
+  },
+  "catalog": {
+    "pageTitle": "Vehicle Catalogue",
+    "title": "Vehicle Catalogue",
+    "subtitle": "Every vehicle with its data source and last check date.",
+    "loading": "Loading vehicles...",
+    "error": "The catalogue could not be loaded. Please try again.",
+    "retry": "Try again",
+    "empty": "No vehicles match your filters.",
+    "found": "vehicles found",
+    "noData": "no data",
+    "samplePrice": "example price",
+    "checkedShort": "checked:",
+    "priceNote": "Prices are examples taken from the manufacturer's official Turkish price list and may be outdated.",
+    "filters": {
+      "title": "Filters",
+      "any": "All",
+      "brand": "Brand",
+      "fuelType": "Fuel",
+      "bodyType": "Body type",
+      "transmission": "Transmission",
+      "price": "Price range (TRY)",
+      "minPrice": "Minimum price (TRY)",
+      "maxPrice": "Maximum price (TRY)",
+      "minPlaceholder": "Min",
+      "maxPlaceholder": "Max",
+      "priceError": "Minimum price cannot be greater than maximum price.",
+      "apply": "Apply",
+      "reset": "Clear"
+    },
+    "fuel": {
+      "petrol": "Petrol",
+      "diesel": "Diesel",
+      "hybrid": "Hybrid",
+      "electric": "Electric"
+    },
+    "body": {
+      "hatchback": "Hatchback",
+      "sedan": "Sedan",
+      "suv": "SUV",
+      "wagon": "Estate",
+      "mpv": "MPV"
+    },
+    "transmission": {
+      "manual": "Manual",
+      "automatic": "Automatic"
+    },
+    "spec": {
+      "price": "Price (example)",
+      "bodyType": "Body type",
+      "fuelType": "Fuel",
+      "transmission": "Transmission",
+      "consumption": "Consumption (WLTP)",
+      "range": "Range (WLTP)",
+      "power": "Power",
+      "seats": "Seats",
+      "trunk": "Boot",
+      "ncap": "Euro NCAP"
+    },
+    "pager": {
+      "label": "Pages",
+      "prev": "Previous",
+      "next": "Next"
+    },
+    "detail": {
+      "open": "Details and sources",
+      "close": "Close",
+      "loading": "Loading...",
+      "error": "Vehicle details could not be loaded.",
+      "notFound": "Vehicle not found.",
+      "sources": "Source and date",
+      "checkedAt": "Price checked on:",
+      "specSource": "Technical data:",
+      "priceSource": "Price:",
+      "missingNote": "Empty values were not published by the source, so they were not estimated."
+    }
   }
 }
