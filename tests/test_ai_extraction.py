@@ -128,6 +128,15 @@ def test_code_fenced_json_is_accepted():
         ("2M TL budget", 2_000_000),
         ("yılda 20 bin km", 20_000),
         ("7 kişilik araç", 7),
+        # Turkish suffixes after the multiplier (review on #95)
+        ("1,5 milyona kadar", 1_500_000),
+        ("800 binlik bir araç", 800_000),
+        ("2 milyonluk bütçe", 2_000_000),
+        ("1,5 MİLYONA kadar", 1_500_000),
+        ("yılda 20 bine yakın km", 20_000),
+        # Numbers written as words
+        ("yedi kişilik", 7),
+        ("seven seats", 7),
     ],
 )
 def test_numbers_mentioned_understands_tr_and_en_amounts(text, expected):
@@ -218,3 +227,22 @@ def test_rejected_extraction_is_not_cached():
     cache = ResponseCache()
     extract_preference(TR_TEXT, "tr", FakeProvider("not json"), cache)
     assert len(cache) == 0
+
+
+@pytest.mark.parametrize(
+    ("text", "not_expected"),
+    [("5 kişilik", 5_000), ("2 metre", 2_000_000), ("bir araba", 1)],
+)
+def test_short_units_and_bir_are_not_misread(text, not_expected):
+    assert not_expected not in numbers_mentioned(text)
+
+
+def test_budget_with_turkish_suffix_is_kept():
+    # Reviewer's example: the real budget must not be dropped as "invented".
+    text = "1,5 milyona kadar 7 kişilik, yılda 20 bin km"
+    reply = {"budget_max_try": 1500000, "min_seats": 7, "annual_km": 20000}
+    result, _ = extract(text, reply)
+    assert result.preference.budget_max_try == 1_500_000
+    assert result.preference.min_seats == 7
+    assert result.preference.annual_km == 20_000
+    assert result.missing_fields == []

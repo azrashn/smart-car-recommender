@@ -49,9 +49,36 @@ _MULTIPLIERS = {
     "mn": 1_000_000,
     "m": 1_000_000,
 }
+# Word multipliers may carry Turkish suffixes ("1,5 milyona", "800 binlik",
+# "2 milyonluk"); one/two-letter ones (k, m, mn) must stand alone so that
+# "5 kişilik" or "2 metre" are not read as thousands/millions.
 _AMOUNT_RE = re.compile(
-    r"(\d+(?:[.,]\d+)*)\s*(milyon|million|thousand|bin|mn|k|m)?(?![a-zçğıöşü])",
+    r"(\d+(?:[.,]\d+)*)\s*"
+    r"(?:(milyon|million|thousand|bin)[a-zçğıöşü]*|(mn|k|m)(?![a-zçğıöşü]))?",
     re.IGNORECASE,
+)
+# Small numbers written as words ("yedi kişilik", "seven seats"). "bir"/"one"
+# are left out: they usually mean "a" ("bir araba", "one car").
+_NUMBER_WORDS = {
+    "iki": 2,
+    "üç": 3,
+    "dört": 4,
+    "beş": 5,
+    "altı": 6,
+    "yedi": 7,
+    "sekiz": 8,
+    "dokuz": 9,
+    "two": 2,
+    "three": 3,
+    "four": 4,
+    "five": 5,
+    "six": 6,
+    "seven": 7,
+    "eight": 8,
+    "nine": 9,
+}
+_NUMBER_WORD_RE = re.compile(
+    r"(?<![a-zçğıöşü])(" + "|".join(_NUMBER_WORDS) + r")(?![a-zçğıöşü])", re.IGNORECASE
 )
 _CODE_FENCE_RE = re.compile(r"^```(?:json)?\s*|\s*```$", re.IGNORECASE)
 
@@ -69,14 +96,19 @@ def _token_values(token: str) -> set[float]:
 
 
 def numbers_mentioned(text: str) -> set[int]:
-    """All integer amounts the text can mean, including "1,5 milyon" and "20 bin"."""
+    """All integer amounts the text can mean ("1,5 milyona", "20 bin", "yedi kişilik")."""
+    # Python lower-cases "İ" to "i" + a combining dot, which would hide "MİLYON".
+    text = text.replace("İ", "i")
     amounts: set[int] = set()
     for match in _AMOUNT_RE.finditer(text):
-        multiplier = _MULTIPLIERS.get((match.group(2) or "").lower(), 1)
+        unit = (match.group(2) or match.group(3) or "").lower()
+        multiplier = _MULTIPLIERS.get(unit, 1)
         for value in _token_values(match.group(1)):
             amount = value * multiplier
             if amount.is_integer():
                 amounts.add(int(amount))
+    for match in _NUMBER_WORD_RE.finditer(text):
+        amounts.add(_NUMBER_WORDS[match.group(1).lower()])
     return amounts
 
 
