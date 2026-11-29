@@ -23,7 +23,7 @@
 | 5 | Renault Megane Sedan Touch 1.3 TCe EDC 140 | sedan / petrol / automatic | 2.199.000 | boş |
 | 6 | Renault 5 E-Tech Techno EV52 150 hp | hatchback / electric / automatic | 2.101.000 | boş |
 | 7 | Peugeot 2008 Allure 1.2 Hybrid 145 eDCS6 | suv / hybrid / automatic | 2.353.000 | boş (2019 derecesi sona erdi) |
-| 8 | Peugeot 3008 Allure 1.2 Hybrid 145 eDCS6 | suv / hybrid / automatic | 2.967.000 | boş |
+| 8 | Peugeot 3008 Allure 1.2 Hybrid 145 eDCS6 | suv / hybrid / automatic | 2.967.000 | 4 (2025) |
 | 9 | Opel Mokka 1.2 136 HP MT6 Edition | suv / petrol / manual | 1.990.000 | boş |
 | 10 | Togg T10X V1 RWD Uzun Menzil | suv / electric / automatic | 2.219.668 | 5 (2025) |
 | 11 | BYD Seal 390 kW AWD Excellence | sedan / electric / automatic | 4.077.000 | 5 (2023) |
@@ -80,7 +80,8 @@
 
 - **Teknik:** <https://www.peugeot.com.tr/peugeot-modelleri/3008.html> → birleşik **5,6 l/100 km**, 145 hp birleşik güç (48V hafif hibrit).
 - **Fiyat:** <https://kampanya.peugeot.com.tr/fiyat-listesi/> → 2026 MY **2.967.000 TL**.
-- **Boş alanlar:** `trunk_l`, `euro_ncap_stars` doğrulanamadı.
+- **Euro NCAP:** 4 yıldız (2025) — <https://www.euroncap.com/assessments/peugeot/3008/1141/>. Test edilen sürüm Electric 73 kWh 210; derecenin geçerli olduğu sürümler arasında "Hybrid 145 e-DSC6 - Peugeot 3008" açıkça listeleniyor (5008 / id 38 ile aynı test).
+- **Boş alan:** `trunk_l` doğrulanamadı.
 
 ### 9 · Opel Mokka 1.2 136 HP MT6 Edition
 
