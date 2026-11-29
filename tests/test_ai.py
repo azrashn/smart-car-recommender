@@ -431,7 +431,7 @@ def test_conflict_template_handles_unknown_constraint_and_lists(conflict_report)
 
 def test_conflict_facts_exclude_free_text(conflict_report):
     facts = conflict_facts(conflict_report)
-    assert facts["conflicting_constraints"] == ["budget_max", "body_type", "fuel_type"]
+    assert facts["conflicting_constraints"] == ["budget_max", "body_types", "fuel_types"]
     assert all("message" not in s for s in facts["suggestions"])
     assert "explanation" not in facts
 
