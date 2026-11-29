@@ -107,6 +107,8 @@ uvicorn app.main:app --reload
 
 Tarayıcıda: <http://127.0.0.1:8000> — API dokümanı: <http://127.0.0.1:8000/docs>
 
+- **Katalog API (T05):** `GET /api/vehicles` (`brand`, `fuel_type`, `body_type`, `transmission`, `min_price`, `max_price`, `limit`, `offset`) ve `GET /api/vehicles/{id}` uçları aktiftir.
+
 > **Not (`app.db.seed`):** `data/vehicles.csv` dosyasını `app.schemas.vehicle.Vehicle` şemasına göre doğrular (`vehicles` tablosu, `app/db/models.py`). Başlık uyuşmazlığı, tekrarlanan `id`, boş zorunlu kaynak/tarih alanları veya geçersiz enum değerleri varsa hata verir ve veritabanına yazmaz; tekrar çalıştırıldığında idempotent olarak günceller.
 
 ### AI'ı açmak (isteğe bağlı)

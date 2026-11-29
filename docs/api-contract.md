@@ -97,25 +97,24 @@ points to the model root:
 
 ## 3. GET /api/vehicles
 
-**Owner:** @Belisozcelik (M1)
+**Owner:** @Belisozcelik (M1) — **CONFIRMED**
 
-> [!NOTE]
-> DRAFT – M1 owner to confirm field names, pagination style, and filter params.
-
-Returns the filtered vehicle catalogue.
+Returns the filtered vehicle catalogue from SQLite (`app/catalog/router.py`).
 
 ### Query parameters
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
+| `brand` | string | No | Filter by brand name (case-insensitive exact match) |
 | `fuel_type` | string | No | Filter by fuel type (`petrol`, `diesel`, `hybrid`, `electric`) |
 | `body_type` | string | No | Filter by body type (`hatchback`, `sedan`, `suv`, `wagon`, `mpv`) |
 | `transmission` | string | No | Filter by transmission (`manual`, `automatic`) |
-| `max_price` | integer | No | Maximum price in TRY |
-| `limit` | integer | No | Max results to return (default 20) |
-| `offset` | integer | No | Pagination offset (default 0) |
+| `min_price` | integer | No | Minimum price in TRY (`>= 0`) |
+| `max_price` | integer | No | Maximum price in TRY (`> 0`, must be `>= min_price`) |
+| `limit` | integer | No | Max results to return (default 20, range 1–100) |
+| `offset` | integer | No | Pagination offset (default 0, `>= 0`) |
 
-### Response `200 OK` — DRAFT
+### Response `200 OK`
 
 ```json
 {
@@ -150,18 +149,17 @@ Returns the filtered vehicle catalogue.
 
 ## 4. GET /api/vehicles/{id}
 
-**Owner:** @Belisozcelik (M1)
+**Owner:** @Belisozcelik (M1) — **CONFIRMED**
 
-> [!NOTE]
-> DRAFT – M1 owner to confirm. Same Vehicle object shape as above, single item.
+Returns a single vehicle variant by its catalogue ID (`app/catalog/router.py`).
 
 ### Path parameter
 
 | Parameter | Type | Description |
 |---|---|---|
-| `id` | integer | Vehicle ID from the catalogue |
+| `id` | integer | Vehicle ID from the catalogue (`>= 1`) |
 
-### Response `200 OK` — DRAFT
+### Response `200 OK`
 
 ```json
 {
