@@ -53,6 +53,9 @@ def test_post_recommendations_endpoint_returns_top_5(client: TestClient) -> None
         assert 0.0 <= rec["score"] <= 100.0
         assert len(rec["strengths"]) > 0
         assert rec["explanation"]
+        # T40 / FR-11: estimated_annual_cost_try is calculated for cars with valid consumption
+        if rec["estimated_annual_cost_try"] is not None:
+            assert rec["estimated_annual_cost_try"] > 0
 
 
 @pytest.mark.parametrize(
@@ -77,7 +80,7 @@ def test_post_recommendations_rejects_invalid_input_with_422(
 def test_post_recommendations_conflict_report(client: TestClient) -> None:
     """Unsatisfiable constraints return ConflictReport with actionable suggestions."""
     payload = {
-        "budget_max_try": 1_000_000,
+        "budget_max_try": 2_150_000,
         "fuel_types": ["electric"],
         "body_types": ["suv"],
     }
@@ -88,8 +91,12 @@ def test_post_recommendations_conflict_report(client: TestClient) -> None:
     assert body["status"] == "conflict"
     assert body["has_conflict"] is True
     assert "budget_max" in body["conflicting_constraints"]
+    assert "fuel_types" in body["conflicting_constraints"]
+    assert "body_types" in body["conflicting_constraints"]
     assert len(body["suggestions"]) > 0
     assert body["suggestions"][0]["additional_matches_unlocked"] >= 1
+    assert any(s["constraint"] == "fuel_types" for s in body["suggestions"])
+    assert any(s["constraint"] == "body_types" for s in body["suggestions"])
 
 
 def test_min_seats_hard_filter_is_applied(client: TestClient) -> None:
@@ -151,3 +158,146 @@ def test_service_accepts_preference_instance() -> None:
     assert isinstance(result, (RecommendationResult, ConflictReport))
     assert isinstance(result, RecommendationResult)
     assert len(result.recommendations) == 5
+
+
+def test_english_language_support(client: TestClient) -> None:
+    """When language='en', strengths, weaknesses, explanations, and conflict reports are in English."""
+    # 1. Success case via endpoint (compatible with M4 router override on explanation)
+    payload = {
+        "budget_max_try": 3_000_000,
+        "language": "en",
+    }
+    response = client.post("/api/recommendations", json=payload)
+    assert response.status_code == 200
+    body = response.json()
+    assert body["status"] == "success"
+    first = body["recommendations"][0]
+    assert first["explanation"]
+    en_strength_markers = (
+        "High fuel/energy efficiency",
+        "High price advantage within budget",
+        "Spacious boot and passenger room",
+        "Strong engine performance",
+        "5-star Euro NCAP safety rating",
+        "Balanced overall features",
+    )
+    assert any(s in en_strength_markers for s in first["strengths"])
+
+    # M3 service-level fallback template explanation in English
+    service_result = generate_recommendations(Preference.model_validate(payload))
+    assert isinstance(service_result, RecommendationResult)
+    assert "is the most balanced option matching your criteria" in (
+        service_result.recommendations[0].explanation or ""
+    )
+
+    # 2. Conflict case with English (endpoint + service fallback)
+    conflict_payload = {
+        "budget_max_try": 500_000,
+        "fuel_types": ["electric"],
+        "language": "en",
+    }
+    conflict_res = client.post("/api/recommendations", json=conflict_payload)
+    assert conflict_res.status_code == 200
+    conflict_body = conflict_res.json()
+    assert conflict_body["status"] == "conflict"
+    assert "No vehicles matched" in conflict_body["reason"]
+    assert conflict_body["explanation"]
+    assert any("unlocks" in s["message"] for s in conflict_body["suggestions"])
+
+    service_conflict = generate_recommendations(Preference.model_validate(conflict_payload))
+    assert isinstance(service_conflict, ConflictReport)
+    assert "The combination of criteria selected" in (service_conflict.explanation or "")
+
+
+def _make_vehicle_dict(**overrides: object) -> dict:
+    base = {
+        "id": 1,
+        "brand": "TestBrand",
+        "model": "TestModel",
+        "variant": "1.0",
+        "year": 2025,
+        "price_try": 1_500_000,
+        "body_type": "hatchback",
+        "fuel_type": "petrol",
+        "transmission": "automatic",
+        "power_hp": 110,
+        "consumption_l_100km": 6.0,
+        "consumption_kwh_100km": None,
+        "trunk_l": 350,
+        "seats": 5,
+        "euro_ncap_stars": 5,
+    }
+    base.update(overrides)
+    return base
+
+
+def test_estimated_annual_cost_calculation_and_scaling() -> None:
+    """T40: Verify exact TRY values for petrol & electric, default 15k km, scaling, and missing consumption."""
+    vehicles = [
+        _make_vehicle_dict(
+            id=1,
+            model="PetrolCar",
+            fuel_type="petrol",
+            consumption_l_100km=6.0,
+            consumption_kwh_100km=None,
+        ),
+        _make_vehicle_dict(
+            id=2,
+            model="ElectricCar",
+            fuel_type="electric",
+            consumption_l_100km=None,
+            consumption_kwh_100km=19.7,
+        ),
+        _make_vehicle_dict(
+            id=3,
+            model="MissingConsCar",
+            fuel_type="petrol",
+            consumption_l_100km=None,
+            consumption_kwh_100km=None,
+        ),
+    ]
+
+    # 1. Default annual_km = 15,000
+    pref_default = Preference(budget_max_try=2_000_000)
+    res_default = generate_recommendations(pref_default, vehicles=vehicles)
+    assert isinstance(res_default, RecommendationResult)
+
+    by_model = {r.model: r for r in res_default.recommendations}
+    # 15000 / 100 * 6.0 * 71.20 = 64080.0
+    assert by_model["PetrolCar"].estimated_annual_cost_try == 64080.0
+    # 15000 / 100 * 19.7 * 8.50 = 25117.5
+    assert by_model["ElectricCar"].estimated_annual_cost_try == 25117.5
+    # Missing consumption -> None
+    assert by_model["MissingConsCar"].estimated_annual_cost_try is None
+
+    # 2. Explicit annual_km = 30,000 scales proportionally (2x)
+    pref_scaled = Preference(budget_max_try=2_000_000, annual_km=30_000)
+    res_scaled = generate_recommendations(pref_scaled, vehicles=vehicles)
+    assert isinstance(res_scaled, RecommendationResult)
+    by_model_scaled = {r.model: r for r in res_scaled.recommendations}
+    assert by_model_scaled["PetrolCar"].estimated_annual_cost_try == 128160.0
+    assert by_model_scaled["ElectricCar"].estimated_annual_cost_try == 50235.0
+
+
+def test_estimated_annual_cost_handles_invalid_inputs_gracefully() -> None:
+    """Invalid fuel_type or non-finite consumption must yield None instead of raising ValueError (500)."""
+    vehicles = [
+        _make_vehicle_dict(id=1, model="LpgCar", fuel_type="lpg", consumption_l_100km=7.0),
+        _make_vehicle_dict(
+            id=2, model="InfConsCar", fuel_type="petrol", consumption_l_100km=float("inf")
+        ),
+    ]
+    pref = Preference(budget_max_try=2_000_000)
+    result = generate_recommendations(pref, vehicles=vehicles)
+    assert isinstance(result, RecommendationResult)
+    for rec in result.recommendations:
+        assert rec.estimated_annual_cost_try is None
+
+
+def test_turkish_conflict_message_uses_dot_thousands_separator() -> None:
+    """Turkish conflict message must format prices with dots (e.g., 1.820.000 TL)."""
+    vehicles = [_make_vehicle_dict(id=1, price_try=2_101_000)]
+    pref = Preference(budget_max_try=1_500_000, language="tr")
+    result = generate_recommendations(pref, vehicles=vehicles)
+    assert isinstance(result, ConflictReport)
+    assert any("2.101.000 TL" in s.message for s in result.suggestions)

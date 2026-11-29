@@ -517,7 +517,7 @@ The engine reads:
   "status": "conflict",
   "has_conflict": true,
   "reason": "Belirttiğiniz kriterlere uyan hiçbir araç bulunamadı.",
-  "conflicting_constraints": ["budget_max", "fuel_type"],
+  "conflicting_constraints": ["budget_max", "fuel_types"],
   "suggestions": [
     {
       "constraint": "budget_max",
