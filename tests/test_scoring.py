@@ -205,6 +205,47 @@ class TestWeightedScoringEngine(unittest.TestCase):
             [(x["vehicle"]["id"], x["rank"], x["score"], x["sub_scores"]) for x in second],
         )
 
+    def test_worked_example_from_algorithm_doc(self):
+        """T27: Locks the worked example in docs/algorithm.md (§9) against fixed snapshot bounds."""
+        snapshot_bounds = {
+            "consumption": (1.69, 6.30),
+            "price": (1_390_000.0, 4_077_000.0),
+            "power": (90.0, 530.0),
+            "space": (554.0, 1025.0),
+        }
+        octavia = {
+            "id": 22,
+            "brand": "Skoda",
+            "model": "Octavia",
+            "fuel_type": "hybrid",
+            "price_try": 2_780_000,
+            "consumption_l_100km": 5.2,
+            "power_hp": 150,
+            "trunk_l": 600,
+            "seats": 5,
+            "euro_ncap_stars": 5,
+        }
+        weights = {
+            "fuel_economy": 3,
+            "budget_fit": 3,
+            "interior_space": 2,
+            "performance": 1,
+            "safety": 2,
+        }
+        ranked = score_and_rank_vehicles([octavia], weights=weights, custom_bounds=snapshot_bounds)
+        self.assertEqual(len(ranked), 1)
+        self.assertEqual(
+            ranked[0]["sub_scores"],
+            {
+                "fuel_economy": 23.9,
+                "budget_fit": 48.3,
+                "interior_space": 62.8,
+                "performance": 13.6,
+                "safety": 100.0,
+            },
+        )
+        self.assertEqual(ranked[0]["score"], 50.5)
+
 
 if __name__ == "__main__":
     unittest.main()
