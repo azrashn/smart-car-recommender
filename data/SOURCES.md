@@ -28,7 +28,7 @@
 | 10 | Togg T10X V1 RWD Uzun Menzil | suv / electric / automatic | 2.219.668 | 5 (2025) |
 | 11 | BYD Seal 390 kW AWD Excellence | sedan / electric / automatic | 4.077.000 | 5 (2023) |
 | 21 | Dacia Jogger Extreme TCe 110 7 Koltuk | mpv / petrol / manual | 1.550.000 | 1 (2021) |
-| 22 | Skoda Octavia Elite 1.5 TSI mHEV 150 PS DSG | hatchback / hybrid / automatic | 2.780.000 | boş (2019 derecesi sona erdi) |
+| 22 | Skoda Octavia Elite 1.5 TSI mHEV 150 PS DSG | hatchback / hybrid / automatic | 2.780.000 | 5 (2025) |
 | 23 | Peugeot Rifter Allure 1.5 BlueHDi 130hp 6MT | mpv / diesel / manual | 1.690.000 | boş (2019 derecesi sona erdi) |
 | 24 | Renault Duster evolution Turbo TCe EDC 145 hp | suv / petrol / automatic | 2.050.000 | boş (Renault Duster adıyla test yok) |
 | 25 | Honda Jazz e:HEV 1.5L Hibrit Crosstar | hatchback / hybrid / automatic | 2.665.000 | 5 (2020) |
@@ -116,7 +116,7 @@
 - **Teknik:** <https://www.skoda.com.tr/modeller/octavia/yakit-ekonomisi-ve-co2-emisyonu> → 110 kW (**150 PS**), WLTP birleşik **4,9–5,2 l/100 km** (üst değer 5,2 yazıldı), bagaj **600 / 1.555 dm³** (koltuklar yukarıda 600 yazıldı).
 - **Yakıt:** 48V hafif hibrit (mHEV) → sözlüğe göre `hybrid`.
 - **Gövde:** Octavia bir liftback; sözlükte karşılığı olmadığı için `hatchback` yazıldı (M1 onayı bekleniyor). Koltuk sayısı sayfada yazmıyor; 5 varsayıldı.
-- **Euro NCAP:** 5 yıldız (2019); derecenin geçerliliği sona erdiği için boş bırakıldı.
+- **Euro NCAP:** 5 yıldız (2025) — <https://www.euroncap.com/assessments/skoda/octavia/1143/> (test edilen sürüm 1.5 TSI; ilk sürümde 2019 derecesi esas alınıp yanlışlıkla boş bırakılmıştı).
 
 ### 23 · Peugeot Rifter Allure 1.5 BlueHDi 130hp 6MT (T38)
 
