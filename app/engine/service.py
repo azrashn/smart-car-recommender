@@ -46,6 +46,7 @@ DEFAULT_ENERGY_PRICES = EnergyPrices(
 # 1. Araç Verisini Yükleme (data/vehicles.csv — T04 gelince DB kullanılacak)
 # ==============================================================================
 
+
 def load_catalog_vehicles(csv_path: Optional[Path] = None) -> List[Vehicle]:
     """Katalogdaki gerçek araçları ``data/vehicles.csv`` dosyasından yükler.
 
@@ -86,6 +87,7 @@ def _to_optional_float(value: Any) -> Optional[float]:
 # 2. Güçlü ve Zayıf Yönleri Belirleme (Deterministik Kural Tabanlı, TR/EN)
 # ==============================================================================
 
+
 def _extract_strengths_and_weaknesses(
     vehicle: Any,
     sub_scores: Dict[str, Optional[float]],
@@ -104,14 +106,18 @@ def _extract_strengths_and_weaknesses(
             )
         elif fuel_score <= 40.0:
             weaknesses.append(
-                "High fuel consumption for its class" if is_en else "Sınıfına göre yüksek yakıt tüketimi"
+                "High fuel consumption for its class"
+                if is_en
+                else "Sınıfına göre yüksek yakıt tüketimi"
             )
 
     budget_score = sub_scores.get("budget_fit")
     if budget_score is not None:
         if budget_score >= 80.0:
             strengths.append(
-                "High price advantage within budget" if is_en else "Bütçeye göre yüksek fiyat avantajı"
+                "High price advantage within budget"
+                if is_en
+                else "Bütçeye göre yüksek fiyat avantajı"
             )
         elif budget_score <= 35.0:
             weaknesses.append(
@@ -125,31 +131,25 @@ def _extract_strengths_and_weaknesses(
                 "Spacious boot and passenger room" if is_en else "Geniş bagaj ve yaşam alanı"
             )
         elif space_score <= 40.0:
-            weaknesses.append(
-                "Limited boot capacity" if is_en else "Sınırlı bagaj hacmi"
-            )
+            weaknesses.append("Limited boot capacity" if is_en else "Sınırlı bagaj hacmi")
 
     perf_score = sub_scores.get("performance")
     if perf_score is not None:
         if perf_score >= 80.0:
-            strengths.append(
-                "Strong engine performance" if is_en else "Güçlü motor performansı"
-            )
+            strengths.append("Strong engine performance" if is_en else "Güçlü motor performansı")
         elif perf_score <= 40.0:
-            weaknesses.append(
-                "Low engine power" if is_en else "Düşük motor gücü"
-            )
+            weaknesses.append("Low engine power" if is_en else "Düşük motor gücü")
 
     safety_score = sub_scores.get("safety")
     if safety_score is not None:
         if safety_score >= 90.0:
             strengths.append(
-                "5-star Euro NCAP safety rating" if is_en else "5 yıldızlı Euro NCAP güvenlik derecesi"
+                "5-star Euro NCAP safety rating"
+                if is_en
+                else "5 yıldızlı Euro NCAP güvenlik derecesi"
             )
         elif safety_score <= 60.0:
-            weaknesses.append(
-                "Moderate safety score" if is_en else "Orta seviye güvenlik skoru"
-            )
+            weaknesses.append("Moderate safety score" if is_en else "Orta seviye güvenlik skoru")
 
     if not strengths:
         strengths.append("Balanced overall features" if is_en else "Dengeli genel özellikler")
@@ -173,6 +173,7 @@ def _generate_template_explanation(
 # ==============================================================================
 # 3. Çelişki ve Gevşetme Analizi (Hiç Araç Bulunamadığında)
 # ==============================================================================
+
 
 def _build_conflict_report(
     vehicles: Sequence[Any],
@@ -198,12 +199,17 @@ def _build_conflict_report(
             cheapest_price = int(_get_attr(cheapest, "price_try"))
             if cheapest_price > budget_max:
                 unlocked_count = len(
-                    [c for c in candidates_without_budget if int(_get_attr(c, "price_try")) <= cheapest_price]
+                    [
+                        c
+                        for c in candidates_without_budget
+                        if int(_get_attr(c, "price_try")) <= cheapest_price
+                    ]
                 )
+                cheapest_price_tr = f"{cheapest_price:,}".replace(",", ".")
                 msg = (
                     f"Increasing your budget to {cheapest_price:,} TRY unlocks {unlocked_count} new vehicle option(s)."
                     if is_en
-                    else f"Bütçenizi {cheapest_price:,} TL seviyesine çıkarırsanız {unlocked_count} yeni araç seçeneği açılacaktır."
+                    else f"Bütçenizi {cheapest_price_tr} TL seviyesine çıkarırsanız {unlocked_count} yeni araç seçeneği açılacaktır."
                 )
                 suggestions.append(
                     RelaxationSuggestion(
@@ -329,6 +335,7 @@ def _build_conflict_report(
 # 4. Ana Öneri Üretim Fonksiyonu
 # ==============================================================================
 
+
 def generate_recommendations(
     preference: Union[Preference, Dict[str, Any]],
     vehicles: Optional[Sequence[Any]] = None,
@@ -339,7 +346,9 @@ def generate_recommendations(
     - preference: Doğrulanmış ``Preference`` nesnesi (sözlük verilirse doğrulanır).
     - vehicles: Test için opsiyonel araç havuzu (verilmezse ``data/vehicles.csv``'den yüklenir).
     """
-    pref = preference if isinstance(preference, Preference) else Preference.model_validate(preference)
+    pref = (
+        preference if isinstance(preference, Preference) else Preference.model_validate(preference)
+    )
     candidate_pool: Sequence[Any] = vehicles if vehicles is not None else load_catalog_vehicles()
     lang = getattr(pref, "language", "tr") or "tr"
 
@@ -392,13 +401,16 @@ def generate_recommendations(
         # Yıllık enerji maliyeti hesabı (T40 / FR-11)
         cons_l = _to_optional_float(_get_attr(v, "consumption_l_100km"))
         cons_kwh = _to_optional_float(_get_attr(v, "consumption_kwh_100km"))
-        calc_cost = annual_cost_for_vehicle(
-            fuel_type,
-            annual_km,
-            cons_l,
-            cons_kwh,
-            DEFAULT_ENERGY_PRICES,
-        )
+        try:
+            calc_cost = annual_cost_for_vehicle(
+                fuel_type,
+                annual_km,
+                cons_l,
+                cons_kwh,
+                DEFAULT_ENERGY_PRICES,
+            )
+        except ValueError:
+            calc_cost = None
         estimated_cost = round(calc_cost, 2) if calc_cost is not None else None
 
         top_5_items.append(
