@@ -32,6 +32,11 @@
 | 23 | Peugeot Rifter Allure 1.5 BlueHDi 130hp 6MT | mpv / diesel / manual | 1.690.000 | boş (2019 derecesi sona erdi) |
 | 24 | Renault Duster evolution Turbo TCe EDC 145 hp | suv / petrol / automatic | 2.050.000 | boş (Renault Duster adıyla test yok) |
 | 25 | Honda Jazz e:HEV 1.5L Hibrit Crosstar | hatchback / hybrid / automatic | 2.665.000 | 5 (2020) |
+| 26 | Honda HR-V e:HEV 1.5L Hibrit Elegance | suv / hybrid / automatic | 2.820.000 | 4 (2022) |
+| 27 | Honda CR-V e:HEV 2.0L Hibrit Advance | suv / hybrid / automatic | 5.530.000 | boş |
+| 28 | Peugeot 308 Allure 1.5 BlueHDi 130hp EAT8 | hatchback / diesel / automatic | 2.360.000 | 4 (2022) |
+| 29 | Peugeot E-208 GT 100kW | hatchback / electric / automatic | 2.080.000 | boş (2019 derecesi sona erdi) |
+| 30 | Peugeot E-2008 Allure 115kW | suv / electric / automatic | 2.245.000 | boş (2019 derecesi sona erdi) |
 | 31–35 | Toyota Corolla ×2, Corolla Cross, Renault Clio, Dacia Sandero | — | — | T57 (PR #70) |
 
 ---
@@ -139,6 +144,36 @@
 - **Euro NCAP:** 5 yıldız (2020) — <https://www.euroncap.com/assessments/honda/jazz/0830/>. Derece hâlâ geçerli.
 
 ---
+
+### 26 · Honda HR-V e:HEV 1.5L Hibrit Elegance (T28)
+
+- **Fiyat:** <https://www.honda.com.tr/otomobil/otomobil-fiyat-listesi-2026/honda-hr-v-hibrit-2026-fiyat-listesi> → 2026 model yılı Elegance tavsiye edilen satış fiyatı **2.820.000 TL** (kampanyalı 2.389.000 TL kullanılmadı).
+- **Teknik:** <https://www.honda.com.tr/otomobil/modeller/honda-hr-v-hibrit/ozellikler> → 1.5L e:HEV, elektrik motoru **131 PS** (sistem gücü olarak yazıldı), WLTP birleşik **5,4 l/100 km**, bagaj **319 l**, koltuk **5**.
+- **Euro NCAP:** 4 yıldız (2022) — <https://www.euroncap.com/en/results/honda/hr-v/47746>
+
+### 27 · Honda CR-V e:HEV 2.0L Hibrit Advance (T28)
+
+- **Fiyat:** <https://www.honda.com.tr/otomobil/otomobil-fiyat-listesi-2026/honda-cr-v-hibrit-2026-fiyat-listesi> → 2026 model yılı Advance tavsiye edilen satış fiyatı **5.530.000 TL**.
+- **Teknik:** <https://www.honda.com.tr/otomobil/modeller/honda-cr-v-hibrit/ozellikler> → 2.0L e:HEV, elektrik motoru **184 PS** (sistem gücü olarak yazıldı), WLTP birleşik **6,7 l/100 km**, bagaj **579 l**, koltuk **5**.
+- **Euro NCAP:** 2024 derecesi donanım paketine göre 4/5 yıldız ayrımı içerdiğinden tahmin edilmedi, boş bırakıldı (NFR-04).
+
+### 28 · Peugeot 308 Allure 1.5 BlueHDi 130hp EAT8 (T28)
+
+- **Fiyat:** <https://kampanya.peugeot.com.tr/fiyat-listesi/> → 2026 MY Allure tavsiye edilen anahtar teslim fiyatı **2.360.000 TL**.
+- **Teknik:** <https://www.peugeot.com.tr/peugeot-modelleri/308.html> → 1.5 BlueHDi **130 hp**, EAT8 otomatik, WLTP birleşik **4,9–5,1 l/100 km** (üst değer 5,1 yazıldı), bagaj **412 l**, koltuk **5**.
+- **Euro NCAP:** 4 yıldız (2022) — <https://www.euroncap.com/en/results/peugeot/308/45873>
+
+### 29 · Peugeot E-208 GT 100kW (T28)
+
+- **Fiyat:** <https://kampanya.peugeot.com.tr/fiyat-listesi/> → 2026 MY GT 100kW tavsiye edilen anahtar teslim fiyatı **2.080.000 TL**.
+- **Teknik:** <https://www.peugeot.com.tr/peugeot-modelleri/e-208.html> → 100 kW (**136 hp**), WLTP birleşik menzil **363 km**, tüketim **14,8–15,4 kWh/100 km** (üst değer 15,4 yazıldı), bagaj **309 l**, koltuk **5**.
+- **Euro NCAP:** 4 yıldız (2019); derecenin geçerliliği sona erdiği için boş bırakıldı.
+
+### 30 · Peugeot E-2008 Allure 115kW (T28)
+
+- **Fiyat:** <https://kampanya.peugeot.com.tr/fiyat-listesi/> → 2026 MY Allure 115kW tavsiye edilen anahtar teslim fiyatı **2.245.000 TL**.
+- **Teknik:** <https://www.peugeot.com.tr/peugeot-modelleri/2008.html> → 115 kW (**156 hp**), WLTP birleşik menzil **406 km**, tüketim **15,3–15,5 kWh/100 km** (üst değer 15,5 yazıldı), bagaj **434 l**, koltuk **5**.
+- **Euro NCAP:** 4 yıldız (2019); derecenin geçerliliği sona erdiği için boş bırakıldı.
 
 ## Mevcut satırlar (T57 — PR #70 ile eklendi)
 
