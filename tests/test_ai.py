@@ -522,8 +522,9 @@ def test_suggested_value_meaning_no_constraint_uses_removal_wording(conflict_rep
 
 
 def test_numeric_suggestions_keep_change_wording():
+    # The largest vehicles in data/vehicles.csv have 7 seats, so 9 is relaxed to 7.
     report = _engine_conflict(budget_max_try=5_000_000, min_seats=9)
-    assert "En az koltuk sayısı 9 yerine 5 olursa" in build_conflict_template(report, "tr")
+    assert "En az koltuk sayısı 9 yerine 7 olursa" in build_conflict_template(report, "tr")
 
 
 # --- T35: hallucination guard ------------------------------------------------

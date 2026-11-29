@@ -2,6 +2,7 @@
 
 > **Modül:** M1 — Araç Verisi ve Katalog · **Sorumlu:** @Belisozcelik · **Görev:** T03
 > **Kontrol tarihi (id 2–11):** 2026-11-19
+> **Kontrol tarihi (id 36–40, T18):** 2026-11-29
 > Kolon tanımları ve birimler: [`docs/data-dictionary.md`](../docs/data-dictionary.md)
 
 ## Genel kurallar
@@ -28,6 +29,11 @@
 | 10 | Togg T10X V1 RWD Uzun Menzil | suv / electric / automatic | 2.219.668 | 5 (2025) |
 | 11 | BYD Seal 390 kW AWD Excellence | sedan / electric / automatic | 4.077.000 | 5 (2023) |
 | 31–35 | Toyota Corolla ×2, Corolla Cross, Renault Clio, Dacia Sandero | — | — | T57 (PR #70) |
+| 36 | Skoda Octavia Combi Sportline 1.5 TSI mHEV 150 PS DSG | wagon / hybrid / automatic | 3.560.000 | 5 (2025) |
+| 37 | Skoda Superb Combi Laurin & Klement Crystal 2.0 TDI SCR 193 PS DSG 4x4 | wagon / diesel / automatic | 7.360.000 | 5 (2024) |
+| 38 | Peugeot 5008 Allure 1.2 Hybrid 145 eDCS6 | suv / hybrid / automatic | 3.426.000 | 4 (2025) |
+| 39 | Fiat Egea Sedan Easy 1.6 MultiJet 130 HP MT | sedan / diesel / manual | 1.499.900 | boş |
+| 40 | Hyundai Bayon 1.0 T-GDI 90 PS MT Jump | suv / petrol / manual | 1.672.000 | 4 (2021) |
 
 ---
 
@@ -96,6 +102,49 @@
 - **Teknik:** Resmî teknik broşür (PDF): <https://www.bydauto.com.tr/storage/pdf/teknik/byd-seal-teknik-ozellikler-ve-donanim-tablosu-23-01-26.pdf> → **18,2 kWh/100 km**, WLTP karma menzil **520 km**, 390 kW (**530 PS**), bagaj **400 l** (+53 l ön bagaj, CSV'ye yazılmadı).
 - **Fiyat:** <https://www.bydauto.com.tr/fiyat-listesi> → "19 Kasım 2026 tarihli liste", 2025 model yılı, tavsiye edilen liste **4.077.000 TL** (kampanyalı 3.772.000 TL, kullanılmadı). Bu yüzden `year` = 2025.
 - **Euro NCAP:** 5 yıldız (2023) — <https://www.euroncap.com/en/results/byd/seal/50012> (test edilen sürüm Design 4x2; derece model ailesi için yayımlandı).
+
+### T18 ortak notları (id 36–40, kontrol 2026-11-29)
+
+- **Koltuk sayısı:** Skoda, Fiat ve Hyundai sayfalarında koltuk sayısı rakamla yazmıyor; bu araçlar standart 5 kişilik gövde olarak `seats = 5` girildi. 5008'de resmî sayfa "7 kişilik oturma kapasitesi" diyor.
+- **Skoda fiyatları:** "5 Kasım 2026 MY 2026 azami fiyat listesi", "2026 Model Fiyatı" kolonu kullanıldı (kampanyalı fiyat değil).
+- **Skoda tüketimi motor bazlı:** Skoda teknik tablosu tüketimi gövdeye göre değil **motora göre** veriyor (sedan ve Combi ayrı değil). Bu yüzden aralığın **üst değeri** yazıldı.
+- **Combi bagajı boş:** Skoda teknik tablosundaki bagaj hacmi (Octavia 600 dm³, Superb 645 dm³) sedan/liftback gövdeye ait; Combi için ayrı değer resmî sayfada yok. Sedan değeri Combi'ye **yazılmadı**, `trunk_l` boş bırakıldı.
+
+### 36 · Skoda Octavia Combi Sportline 1.5 TSI mHEV 150 PS DSG
+
+- **Teknik:** <https://www.skoda.com.tr/modeller/octavia/yakit-ekonomisi-ve-co2-emisyonu> → 1.5 TSI mHEV 150 PS DSG: 110 kW (**150 PS**), WLTP birleşik **4,9–5,2 l/100 km** (üst değer **5,2** yazıldı, motor bazlı değer). 48V hafif hibrit (mHEV) → sözlüğe göre `hybrid`.
+- **Fiyat:** <https://www.skoda.com.tr/fiyat-listesi> → "Combi Sportline 1.5 TSI mHEV 150 PS DSG" **3.560.000 TL**.
+- **Euro NCAP:** 5 yıldız (2025, yeniden değerlendirme) — <https://www.euroncap.com/assessments/skoda/octavia/1143/>. Derece "5 door 1.5 petrol mild hybrid - 1.5 TSI m-HEV" (Combi) için geçerli. Eski 2019 derecesi sona erdi, kullanılmadı.
+- **Boş alan:** `trunk_l` — tablodaki 600 dm³ sedan değeri, Combi'ye yazılmadı.
+
+### 37 · Skoda Superb Combi Laurin & Klement Crystal 2.0 TDI SCR 193 PS DSG 4x4
+
+- **Teknik:** <https://www.skoda.com.tr/modeller/superb/yakit-ekonomisi-ve-co2-emisyonu> → 2.0 TDI 193 PS DSG 4x4: 142 kW (**193 PS**), WLTP birleşik **5,8–5,9 l/100 km** (üst değer **5,9** yazıldı, motor bazlı değer).
+- **Fiyat:** <https://www.skoda.com.tr/fiyat-listesi> → "Combi Laurin & Klement Crystal 2,0 TDI SCR 193 PS DSG 4x4" **7.360.000 TL**.
+- **Euro NCAP:** 5 yıldız (2024) — <https://www.euroncap.com/assessments/skoda/superb/1022/>. Testler ikiz model VW Passat üzerinde yapıldı, derece Skoda için de geçerli; "5 door 2.0 diesel - 2.0 TDI 4x4" varyantı listede.
+- **Boş alan:** `trunk_l` — tablodaki 645 dm³ liftback değeri, Combi'ye yazılmadı.
+- **Not:** 4 milyon TL altında resmî TR listelerinde dizel station wagon bulunamadı (Octavia Combi'nin TDI'ı yok; Peugeot listesinde 308 SW, Opel listesinde Astra Sports Tourer, Fiat listesinde Egea wagon yok; Renault ve Citroën listelerinde dizel yok). Bu yüzden Superb Combi TDI seçildi.
+
+### 38 · Peugeot 5008 Allure 1.2 Hybrid 145 eDCS6
+
+- **Teknik:** <https://www.peugeot.com.tr/peugeot-modelleri/5008.html> → WLTP ortalama **5,9 l/100 km**, 133 g/km; bileşik maksimum güç **145 hp** (136 hp içten yanmalı + 21 hp e-motor); "**7 kişilik** oturma kapasitesi". 48V hafif hibrit → `hybrid`.
+- **Fiyat:** <https://kampanya.peugeot.com.tr/fiyat-listesi/> → "Yeni 5008 Allure 1.2 Hybrid 145hp eDCS6" 2026 MY tavsiye edilen anahtar teslim **3.426.000 TL** (liste 30/11/2026'ya kadar geçerli).
+- **Euro NCAP:** 4 yıldız (2025) — <https://www.euroncap.com/assessments/peugeot/5008/1191/>. Test edilen varyant "Hybrid 145 e-DSC6".
+- **Boş alan:** `trunk_l` — sitede yalnızca "3. sıra koltuklar katlandığında yaklaşık 916 l" yazıyor; bu tüm koltuklar açıkken ölçü değil, yazılmadı.
+
+### 39 · Fiat Egea Sedan Easy 1.6 MultiJet 130 HP MT
+
+- **Teknik:** <https://www.fiat.com.tr/modeller/egea/sedan> → Dizel Manuel 1.6: 96 kW (**130 HP**), 6 ileri manuel, bagaj **520 l**.
+- **Fiyat:** <https://talep.fiat.com.tr/fiyat-listesi/Binek-Ara%C3%A7-Fiyat-Listesi/Egea-Sedan> → 2026 Model "Easy 1.6 Manuel MultiJet 130 HP GSR", tavsiye edilen anahtar teslim **1.499.900 TL** (nakit kampanyalı 1.449.900 TL, kullanılmadı).
+- **Boş alan — tüketim:** Fiat Türkiye dizel Egea için WLTP tüketimi yayımlamıyor. <https://www.fiat.com.tr/modeller/egea/technical-data> yalnızca 1.5 Turbo T4 Hybrid için 5,2 l/100 km veriyor; bu farklı motor, kullanılmadı. `consumption_l_100km` boş: araç yakıt ekonomisi puanı (M3) ve yıllık maliyet (M5) almaz.
+- **Boş alan — Euro NCAP:** Egea'nın Avrupa ikizi Fiat Tipo'nun 2016 derecesi var; geçerliliği süren bir derece doğrulanamadı, boş bırakıldı.
+
+### 40 · Hyundai Bayon 1.0 T-GDI 90 PS MT Jump
+
+- **Teknik:** Resmî yakıt ekonomisi etiketi (PDF): <https://dmassets.hyundai.com/is/content/hyundaiautoever/BAYON-1-0-T-GDI-6MT-90-PSpdf> (bağlantı sayfası: <https://www.hyundai.com/tr/tr/satis/brosurler/yakit-ekonomisi-ve-co2-emisyonu.html>) → WLTP birleşik **6,3 l/100 km**, 141 g/km, 998 cc, 6 ileri MT, **90 PS**.
+- **Bagaj:** <https://www.hyundai.com/tr/tr/modeller/bayon/donanimlar.html> → "**411 litrelik** bagaj hacmi".
+- **Fiyat:** <https://www.hyundai.com/tr/tr/satis/fiyat-listesi.html> → "1.0 T-GDI 90 PS MT Jump (GSR2C & E-Call)" 2026, azami liste fiyatı **1.672.000 TL** (kampanyalı 1.645.000 TL, kullanılmadı).
+- **Euro NCAP:** 4 yıldız (2021; 2024 makyaj incelemesiyle sürdürüldü) — <https://www.euroncap.com/assessments/hyundai/bayon/0891/>. "1.0 T-GDI" varyantı listede.
 
 ---
 

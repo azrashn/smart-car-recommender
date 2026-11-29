@@ -94,10 +94,10 @@ def test_post_recommendations_conflict_report(client: TestClient) -> None:
 
 def test_min_seats_hard_filter_is_applied(client: TestClient) -> None:
     """Preference.min_seats must be mapped via hard_filter_criteria() and filter vehicles."""
-    # All vehicles in data/vehicles.csv currently have 5 seats -> min_seats=7 yields conflict
+    # The largest vehicles in data/vehicles.csv have 7 seats -> min_seats=8 yields conflict
     payload = {
         "budget_max_try": 5_000_000,
-        "min_seats": 7,
+        "min_seats": 8,
     }
     response = client.post("/api/recommendations", json=payload)
 
