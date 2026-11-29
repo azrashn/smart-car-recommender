@@ -80,9 +80,7 @@ class GeminiProvider(LLMProvider):
         except Exception as exc:  # SDK, network and timeout errors
             # Log only the error type: messages may echo request details.
             logger.warning("Gemini request failed: %s", type(exc).__name__)
-            raise LLMProviderError(
-                f"Gemini request failed ({type(exc).__name__})."
-            ) from exc
+            raise LLMProviderError(f"Gemini request failed ({type(exc).__name__}).") from exc
 
         text = getattr(response, "text", None)
         if not isinstance(text, str) or not text.strip():
