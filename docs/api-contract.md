@@ -372,6 +372,39 @@ and listed in `missing_fields`.
 > 3. If `budget_max_try` (or any other required field) is in `missing_fields`, the frontend asks the user to fill it in.
 > 4. Once `budget_max_try` is supplied, the draft is converted to a complete `Preference` and submitted to `POST /api/recommendations`.
 
+### Rule-based parser — supported phrases (`method: "rule"`)
+
+The fallback parser is deterministic and works on Turkish and English text
+(case, diacritics and apostrophes are ignored). Anything it cannot read stays empty.
+
+| Field | Examples |
+|---|---|
+| `budget_min_try` / `budget_max_try` | `1,5 milyona kadar`, `en fazla 800 bin`, `1-1,5 milyon arası`, `en az 900 bin`, `under 2 million`, `up to 900k`, `between 1 and 1.5 million` |
+| `transmission` | `otomatik`, `manuel`, `düz vites`, `automatic`; `manuel olmasın` → automatic; both / `vites fark etmez` → none |
+| `fuel_types` | `benzinli`, `dizel`, `hibrit`, `elektrikli`, `petrol`, `diesel`, `hybrid`, `EV` (English text only); `dizel olmasın` removes it |
+| `body_types` | `SUV`, `sedan`, `hatchback`/`hb`, `station wagon`/`estate`, `mpv`/`minivan` |
+| `usage_type` | `şehir içi` → city, `uzun yol`/`şehir dışı` → highway, `karışık` → mixed, `aile`/`family` → family (wins over others) |
+| `min_seats` | `7 kişilik`, `7 koltuk`, `7-seater`, `yedi kişilik` (2–9) |
+| `annual_km` | `yılda 20 bin km`, `20.000 km/yıl`, `15k km a year` |
+| `priorities` | see below |
+
+**Priorities.** A mentioned criterion becomes `high`; unmentioned ones stay `medium`.
+If it is followed by an indifference phrase (`önemli değil`, `umurumda değil`, `fark etmez`,
+`don't care about …`, `doesn't matter`, `not important`) in the same clause, it becomes `low`.
+When a criterion is mentioned more than once, the last mention wins.
+
+| Criterion | Raises to `high` |
+|---|---|
+| `fuel_economy` | `az yakan`, `yakıt tasarrufu`, `ekonomik`, `fuel efficient` |
+| `interior_space` | `geniş`, `ferah`, `bagaj`, `spacious` |
+| `performance` | `güçlü`, `hızlı`, `performans`, `powerful` |
+| `safety` | `güvenli`, `güvenlik`, `safe` |
+| `budget_fit` | `ucuz`, `uygun fiyatlı`, `bütçe dostu`, `affordable` |
+
+> [!NOTE]
+> `ekonomik` is ambiguous (fuel or price); the parser reads it as `fuel_economy`.
+> `ucuz` / `cheap` only sets the `budget_fit` priority and never produces a budget amount.
+
 ### Response `422 Unprocessable Entity`
 
 FastAPI default format (see §2):
@@ -484,7 +517,7 @@ The engine reads:
   "status": "conflict",
   "has_conflict": true,
   "reason": "Belirttiğiniz kriterlere uyan hiçbir araç bulunamadı.",
-  "conflicting_constraints": ["budget_max", "fuel_type"],
+  "conflicting_constraints": ["budget_max", "fuel_types"],
   "suggestions": [
     {
       "constraint": "budget_max",
@@ -657,14 +690,15 @@ format (see §2):
 **Owner:** @azrashn (M6)
 
 > [!NOTE]
-> DRAFT – M6 owner (@azrashn) to confirm. The request body extends `Preference`
-> with scenario-specific overrides; the response mirrors `RecommendationResult`.
+> Implemented in T50 (`app/scenarios/`). The request wraps a base `Preference` with
+> scenario overrides; the response mirrors `RecommendationResult` and adds rank-change
+> fields (`base_rank`, `rank_change`) and the values actually used.
 
 Reruns the recommendation engine with overridden `annual_km`, fuel price,
 and/or priority weights — without re-submitting the full preference form.
-Designed for Scenario Lab live sliders (T41, T42).
+Designed for Scenario Lab live sliders (T50, T51).
 
-### Request body — DRAFT
+### Request body
 
 ```json
 {
@@ -685,6 +719,7 @@ Designed for Scenario Lab live sliders (T41, T42).
   "overrides": {
     "annual_km": 40000,
     "fuel_price_try": 55.0,
+    "electricity_price_try": 8.5,
     "priorities": {
       "fuel_economy": "high",
       "budget_fit": "low"
@@ -696,14 +731,53 @@ Designed for Scenario Lab live sliders (T41, T42).
 | Field | Type | Description |
 |---|---|---|
 | `preference` | Preference | Base preference (from form or text endpoint) |
-| `overrides.annual_km` | integer | Override annual mileage for cost recalculation |
-| `overrides.fuel_price_try` | number | Override fuel price (TRY/litre or TRY/kWh) |
+| `overrides.annual_km` | integer (1 000 – 200 000) | Override annual mileage for cost recalculation |
+| `overrides.fuel_price_try` | number (> 0, ≤ 1000) | Petrol price in TRY/litre. Hybrid uses it as-is; diesel keeps its default ratio to petrol. |
+| `overrides.electricity_price_try` | number (> 0, ≤ 1000) | Electricity price in TRY/kWh (electric cars). |
 | `overrides.priorities` | object | Partial priority override; unset keys keep base values |
 
-### Response `200 OK` — `RecommendationResult` — DRAFT
+All `overrides` fields are optional. `annual_km` is 1 000 – 200 000. If neither
+`overrides.annual_km` nor `preference.annual_km` is given, 15 000 km is assumed.
+Defaults: petrol 71.20, diesel 95.20 TRY/L, electricity 8.50 TRY/kWh (see
+`app/scenarios/service.py` for sources and dates). The `*_used` response fields return
+the values that were applied, so a client can initialise its controls from a call with
+empty `overrides`.
 
-Same shape as §7 `RecommendationResult`. Rankings may differ from the
-base recommendation due to the applied overrides.
+`fuel_price_try` is the **petrol** price. Hybrid cars use it as-is; the diesel price is
+derived from it with the default diesel/petrol ratio and returned as `diesel_price_try_used`.
+(There is no separate diesel override; §8 `/api/compare` uses its own price parameters.)
+
+### What each override changes (FR-12)
+
+Only the priority weights change the **ranking**. Mileage and prices change the
+**cost estimate** only, because the score is computed from consumption and the other
+vehicle attributes, not from TRY amounts (see `docs/algorithm.md`).
+
+| Override | Changes the ranking? | Changes `estimated_annual_cost_try`? |
+|---|---|---|
+| `priorities` | Yes | No |
+| `annual_km` | No | Yes (linear in km) |
+| `fuel_price_try` | No | Yes (petrol, hybrid, diesel) |
+| `electricity_price_try` | No | Yes (electric cars) |
+
+FR-12 wording: *"Priority weights update the ranking; annual mileage and fuel/electricity
+price update the annual cost estimate."* Making cost part of the score would change the
+scoring formula and this contract, so it is tracked separately as an `idea` issue.
+
+### Response `200 OK` — `RecommendationResult` + rank changes
+
+Same shape as §7 `RecommendationResult`. Rankings may differ from the base recommendation
+only because of the priority overrides. The km and price overrides change only the
+`estimated_annual_cost_try` of each item (see the table above). Extra fields:
+
+| Field | Description |
+|---|---|
+| `recommendations[].base_rank` | Rank in the base run (no overrides); `null` if not in the base top 5 |
+| `recommendations[].rank_change` | `base_rank - rank`; positive = moved up; `null` if `base_rank` is `null` |
+| `annual_km_used`, `fuel_price_try_used`, `diesel_price_try_used`, `electricity_price_try_used` | Values applied to the cost estimate |
+
+If no vehicle passes the hard filters, the response is the same `ConflictReport` as in §7.
+Invalid input (e.g. `annual_km` < 1 000, unknown override key) returns `422`.
 
 ```json
 {
@@ -727,7 +801,9 @@ base recommendation due to the applied overrides.
       "strengths": ["Yüksek yıllık km'de hibrit avantajı"],
       "weaknesses": [],
       "explanation": null,
-      "estimated_annual_cost_try": 63000.0
+      "estimated_annual_cost_try": 63000.0,
+      "base_rank": 2,
+      "rank_change": 1
     }
   ],
   "applied_filters": {
@@ -740,7 +816,11 @@ base recommendation due to the applied overrides.
     "performance": 1,
     "budget_fit": 1,
     "safety": 2
-  }
+  },
+  "annual_km_used": 40000,
+  "fuel_price_try_used": 55.0,
+  "diesel_price_try_used": 73.54,
+  "electricity_price_try_used": 8.5
 }
 ```
 
@@ -790,7 +870,7 @@ Helper: `app.schemas.preference.priority_weight(Priority.high)` → `3`
 | # | Question | Affects | Owner |
 |---|---|---|---|
 | 1 | `transmission` in Preference is currently a **single value** (`manual`\|`automatic`\|`null`), matching `filter_by_transmission` in `filters.py` which takes a single string. If M3 needs to accept *multiple* transmissions (e.g. `["manual","automatic"]`), the field must change to `list[Literal[...]]`. | M2, M3 | @karya-karya, @fatihoguzkaya |
-| 2 | `POST /api/scenarios` overrides only partial priorities. Should unset priority keys fall back to the base preference, or always to `medium`? | M2, M6 | @azrashn, @fatihoguzkaya |
+| 2 | ~~`POST /api/scenarios` partial priorities~~ **Resolved (T50):** unset keys keep the base preference value. | M2, M6 | @azrashn, @fatihoguzkaya |
 
 **Resolved**
 

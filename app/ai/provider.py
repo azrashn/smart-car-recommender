@@ -62,9 +62,7 @@ def create_provider(settings: AISettings) -> LLMProvider:
 
     if settings.provider == "gemini":
         if not settings.gemini_api_key:
-            logger.warning(
-                "AI_PROVIDER=gemini but GEMINI_API_KEY is missing; AI disabled."
-            )
+            logger.warning("AI_PROVIDER=gemini but GEMINI_API_KEY is missing; AI disabled.")
             return NoneProvider()
         try:
             from app.ai.gemini import GeminiProvider
@@ -75,9 +73,7 @@ def create_provider(settings: AISettings) -> LLMProvider:
                 timeout_seconds=settings.timeout_seconds,
             )
         except LLMError as exc:
-            logger.warning(
-                "Gemini provider could not be created (%s); AI disabled.", exc
-            )
+            logger.warning("Gemini provider could not be created (%s); AI disabled.", exc)
             return NoneProvider()
 
     return NoneProvider()
