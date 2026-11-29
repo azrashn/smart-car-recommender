@@ -53,7 +53,7 @@ Buying a car means weighing budget, fuel consumption, usage, space and safety at
 
 | Feature | Description | Screenshot |
 | --- | --- | --- |
-| Vehicle catalog | <!-- M1 --> | |
+| Vehicle catalog | `catalog.html` lists every vehicle with brand, fuel, body, transmission and price-range filters and pagination. Each vehicle's details show links to the technical-data and price sources and the price check date; values the source does not publish are shown as "no data". Filters are kept in the URL (`?fuel_type=electric&id=10`). | |
 | Needs analysis | <!-- M2 --> | |
 | Recommendation engine | Hard constraint filtering (budget, transmission, fuel type, seats, body type), 0–100 weighted scoring, strengths/weaknesses detection, and constraint relaxation suggestions. `app/engine/filters.py` is a pure Python module with no database dependency. | |
 | AI explanations | <!-- M4 --> | |

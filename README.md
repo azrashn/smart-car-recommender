@@ -53,7 +53,7 @@ Araç alırken bütçe, yakıt tüketimi, kullanım amacı, iç hacim ve güvenl
 
 | Özellik | Açıklama | Ekran görüntüsü |
 | --- | --- | --- |
-| Araç kataloğu | <!-- M1 --> | <!-- docs/img/catalog.png --> |
+| Araç kataloğu | `catalog.html`: tüm araçları marka, yakıt, kasa, vites ve fiyat aralığına göre filtreleyip sayfalar halinde listeler. Her aracın detayında teknik veri ve fiyat kaynağı bağlantıları ile fiyatın kontrol tarihi görünür; kaynakta olmayan değerler "veri yok" olarak gösterilir. Filtreler adres çubuğunda tutulur (`?fuel_type=electric&id=10`). | <!-- docs/img/catalog.png --> |
 | İhtiyaç analizi | <!-- M2 --> | |
 | Öneri motoru | Sert kısıt filtreleme (bütçe, vites, yakıt, koltuk, kasa), 0–100 ağırlıklı puanlama, güçlü/zayıf yan tespiti ve kısıt gevşetme önerileri. `app/engine/filters.py` saf Python fonksiyonları; veritabanı bağımlılığı yoktur. | |
 | AI açıklamaları | <!-- M4 --> | |
