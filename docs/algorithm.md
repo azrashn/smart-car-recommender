@@ -118,7 +118,7 @@ Returns both the final matched list and a per-filter elimination count:
 ```python
 matched, eliminated = evaluate_hard_filters(vehicles, criteria)
 # Example output:
-# eliminated = {"budget_max": 8, "transmission": 4, "fuel_type": 2}
+# eliminated = {"budget_max": 8, "transmission": 4, "fuel_types": 2}
 ```
 
 This is used by **T24 Conflict Detection** to determine which constraint is most restrictive and suggest targeted relaxations to the user.
@@ -223,19 +223,27 @@ The recommendation pipeline runs end-to-end via `POST /api/recommendations`:
 
 ## 8. Thresholds & Deterministic Tagging (T23 / T27)
 
-| Rule / Parameter | Threshold / Value | Behaviour |
-|---|---|---|
-| Strength tag (`strengths`) | `sub_score >= 80.0` (or `euro_ncap_stars == 5`) | Emits localized strength label (`tr` / `en`) |
-| Weakness tag (`weaknesses`) | `sub_score <= 35.0` (or `euro_ncap_stars <= 3`) | Emits localized weakness label (`tr` / `en`) |
-| Fallback strength | `strengths` is empty | `"Balanced overall features"` / `"Dengeli genel özellikler"` |
-| Default annual distance | `15,000 km` | Used when `preference.annual_km` is not provided |
-| Top-N cutoff | `5` | At most 5 ranked recommendations returned |
+Thresholds implemented in `app/engine/service.py` (`_extract_strengths_and_weaknesses`):
+
+| Criterion / Parameter | Strength (`strengths`) | Weakness (`weaknesses`) | Behaviour |
+|---|---|---|---|
+| **Fuel Economy** (`fuel_economy`) | `sub_score >= 80.0` | `sub_score <= 40.0` | Emits localized fuel/energy efficiency label (`tr` / `en`) |
+| **Interior Space** (`interior_space`) | `sub_score >= 80.0` | `sub_score <= 40.0` | Emits localized boot & passenger room label (`tr` / `en`) |
+| **Performance** (`performance`) | `sub_score >= 80.0` | `sub_score <= 40.0` | Emits localized engine performance label (`tr` / `en`) |
+| **Budget Fit** (`budget_fit`) | `sub_score >= 80.0` | `sub_score <= 35.0` | Emits localized price advantage / budget limit label (`tr` / `en`) |
+| **Safety** (`safety`) | `sub_score >= 90.0` | `sub_score <= 60.0` | Evaluates normalized `safety` sub-score (`5★ = 100.0`, `≤ 3★ = ≤ 60.0`) |
+| **Fallback strength** | `strengths` is empty | — | `"Balanced overall features"` / `"Dengeli genel özellikler"` |
+| **Default annual distance** | `15,000 km` | — | Used when `preference.annual_km` is not provided |
+| **Top-N cutoff** | `5` | — | At most 5 ranked recommendations returned |
 
 ---
 
 ## 9. Worked Example — Hand-Calculated Score (T27)
 
-Using the 20-vehicle production catalogue (`data/vehicles.csv`), `compute_catalogue_bounds` produces:
+> [!NOTE]
+> **Catalogue snapshot (29 Nov 2026, 20 vehicles):** The bounds below come from the 20-vehicle `data/vehicles.csv` snapshot as of 29 Nov 2026. As new vehicles are added to the catalogue, live bounds will shift; the exact arithmetic below is locked against the scoring engine with fixed snapshot bounds in `tests/test_scoring.py` (`test_worked_example_from_algorithm_doc`).
+
+Using the 20-vehicle catalogue snapshot (29 Nov 2026), `compute_catalogue_bounds` produces:
 
 - `consumption`: $\min = 1.69$, $\max = 6.30$ (equivalent L/100 km)
 - `price`: $\min = 1{,}390{,}000$, $\max = 4{,}077{,}000$ TRY
@@ -275,5 +283,5 @@ $$\text{score} = \frac{(3 \times 23.9) + (3 \times 48.3) + (2 \times 62.8) + (1 
 
 $$\text{score} = \frac{71.7 + 144.9 + 125.6 + 13.6 + 200.0}{11} = \frac{555.8}{11} = 50.527\dots \rightarrow \mathbf{50.5}$$
 
-This matches `score_and_rank_vehicles(...)` output (`50.5`) exactly.
+For these fixed snapshot bounds and weights, `score_and_rank_vehicles(...)` produces the exact same sub-scores (`23.9`, `48.3`, `62.8`, `13.6`, `100.0`) and final score (`50.5`).
 
