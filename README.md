@@ -107,6 +107,8 @@ uvicorn app.main:app --reload
 
 Tarayıcıda: <http://127.0.0.1:8000> — API dokümanı: <http://127.0.0.1:8000/docs>
 
+> **Not (`app.db.seed`):** `data/vehicles.csv` dosyasını `app.schemas.vehicle.Vehicle` şemasına göre doğrular (`vehicles` tablosu, `app/db/models.py`). Başlık uyuşmazlığı, tekrarlanan `id`, boş zorunlu kaynak/tarih alanları veya geçersiz enum değerleri varsa hata verir ve veritabanına yazmaz; tekrar çalıştırıldığında idempotent olarak günceller.
+
 ### AI'ı açmak (isteğe bağlı)
 
 1. [Google AI Studio](https://aistudio.google.com/)'dan bir API anahtarı alın.
