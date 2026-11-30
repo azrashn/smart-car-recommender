@@ -10,16 +10,33 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app.catalog.router import get_catalog_db
-from app.config import DATA_DIR
+from app.config import DATA_DIR, get_settings
 from app.db.seed import seed_from_csv
-from app.db.session import create_engine_from_url, get_session_factory
+from app.db.session import create_engine_from_url, get_engine, get_session_factory
 from app.main import create_app
 
 
 @pytest.fixture
-def client(tmp_path: Path) -> Generator[TestClient, None, None]:
+def isolated_settings(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> Generator[Path, None, None]:
+    """Point DATABASE_URL and VEHICLES_CSV_PATH at tmp_path so startup never touches automatch.db."""
+    csv_path = tmp_path / "vehicles.csv"
+    csv_path.write_text((DATA_DIR / "vehicles.csv").read_text(encoding="utf-8"), encoding="utf-8")
+    monkeypatch.setenv("DATABASE_URL", f"sqlite:///{(tmp_path / 'catalog_test.db').as_posix()}")
+    monkeypatch.setenv("VEHICLES_CSV_PATH", str(csv_path))
+    get_settings.cache_clear()
+    get_engine.cache_clear()
+    yield csv_path
+    get_engine().dispose()
+    get_settings.cache_clear()
+    get_engine.cache_clear()
+
+
+@pytest.fixture
+def client(isolated_settings: Path, tmp_path: Path) -> Generator[TestClient, None, None]:
     db_url = f"sqlite:///{(tmp_path / 'catalog_test.db').as_posix()}"
-    seed_from_csv(csv_path=DATA_DIR / "vehicles.csv", database_url=db_url)
+    seed_from_csv(csv_path=isolated_settings, database_url=db_url)
     engine = create_engine_from_url(db_url)
     session_factory = get_session_factory(engine)
 
@@ -109,3 +126,41 @@ def test_openapi_docs_include_catalog_routes(client: TestClient) -> None:
     schema = client.get("/openapi.json").json()
     assert "/api/vehicles" in schema["paths"]
     assert "/api/vehicles/{vehicle_id}" in schema["paths"]
+
+
+# --- Startup sync (CSV changes reach /api/vehicles) ------------------------------
+
+
+def _csv_without_last_row(csv_path: Path) -> tuple[str, str]:
+    full = csv_path.read_text(encoding="utf-8")
+    lines = full.rstrip("\n").split("\n")
+    return full, "\n".join(lines[:-1]) + "\n"
+
+
+def test_startup_reloads_catalogue_when_csv_changes(isolated_settings: Path) -> None:
+    full_csv, shorter_csv = _csv_without_last_row(isolated_settings)
+    expected_total = full_csv.rstrip("\n").count("\n")  # data rows, header excluded
+
+    # An existing database built from an older CSV with one vehicle less.
+    isolated_settings.write_text(shorter_csv, encoding="utf-8")
+    seed_from_csv(csv_path=isolated_settings, engine=get_engine())
+    isolated_settings.write_text(full_csv, encoding="utf-8")
+
+    with TestClient(create_app()) as client:
+        body = client.get("/api/vehicles", params={"limit": 100}).json()
+
+    assert body["total"] == expected_total
+
+
+def test_startup_keeps_catalogue_when_csv_is_invalid(isolated_settings: Path) -> None:
+    full_csv, _ = _csv_without_last_row(isolated_settings)
+    seed_from_csv(csv_path=isolated_settings, engine=get_engine())
+    seeded_total = full_csv.rstrip("\n").count("\n")
+
+    isolated_settings.write_text(full_csv.replace("id,", "vehicle_id,", 1), encoding="utf-8")
+
+    with TestClient(create_app()) as client:
+        response = client.get("/api/vehicles", params={"limit": 100})
+
+    assert response.status_code == 200
+    assert response.json()["total"] == seeded_total
