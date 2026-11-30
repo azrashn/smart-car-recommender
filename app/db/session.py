@@ -32,7 +32,9 @@ def get_engine() -> Engine:
 def get_session_factory(engine: Engine | None = None) -> sessionmaker[Session]:
     """Build a session factory bound to the given (or default) engine."""
     target_engine = engine if engine is not None else get_engine()
-    return sessionmaker(bind=target_engine, autoflush=False, autocommit=False, expire_on_commit=False)
+    return sessionmaker(
+        bind=target_engine, autoflush=False, autocommit=False, expire_on_commit=False
+    )
 
 
 def init_db(engine: Engine | None = None) -> None:
