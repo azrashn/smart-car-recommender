@@ -431,7 +431,7 @@ def test_conflict_template_handles_unknown_constraint_and_lists(conflict_report)
 
 def test_conflict_facts_exclude_free_text(conflict_report):
     facts = conflict_facts(conflict_report)
-    assert facts["conflicting_constraints"] == ["budget_max", "body_type", "fuel_type"]
+    assert facts["conflicting_constraints"] == ["budget_max", "body_types", "fuel_types"]
     assert all("message" not in s for s in facts["suggestions"])
     assert "explanation" not in facts
 
@@ -522,8 +522,9 @@ def test_suggested_value_meaning_no_constraint_uses_removal_wording(conflict_rep
 
 
 def test_numeric_suggestions_keep_change_wording():
+    # The largest vehicles in data/vehicles.csv have 7 seats, so 9 is relaxed to 7.
     report = _engine_conflict(budget_max_try=5_000_000, min_seats=9)
-    assert "En az koltuk sayısı 9 yerine 5 olursa" in build_conflict_template(report, "tr")
+    assert "En az koltuk sayısı 9 yerine 7 olursa" in build_conflict_template(report, "tr")
 
 
 # --- T35: hallucination guard ------------------------------------------------

@@ -2,7 +2,7 @@
 
 > **Module:** M3 — Recommendation Engine (`app/engine/`)  
 > **Author:** @karya-karya  
-> **Related tasks:** T21 (hard filters), T22 (weighted scoring), T24 (conflict detection)
+> **Related tasks:** T21 (hard filters), T22 (weighted scoring), T23 (strengths/weaknesses), T24 (conflict detection), T25 (API), T27 (thresholds & worked example)
 
 ---
 
@@ -118,16 +118,16 @@ Returns both the final matched list and a per-filter elimination count:
 ```python
 matched, eliminated = evaluate_hard_filters(vehicles, criteria)
 # Example output:
-# eliminated = {"budget_max": 8, "transmission": 4, "fuel_type": 2}
+# eliminated = {"budget_max": 8, "transmission": 4, "fuel_types": 2}
 ```
 
 This is used by **T24 Conflict Detection** to determine which constraint is most restrictive and suggest targeted relaxations to the user.
 
 ---
 
-## 5. Conflict Detection Logic (T24 — upcoming)
+## 5. Conflict Detection Logic (T24)
 
-If `len(matched) == 0`, the engine will:
+If `len(matched) == 0`, the engine:
 1. Identify which constraints individually produce `0` results.
 2. For each blocking constraint, calculate how many vehicles are unlocked by relaxing it by a minimum step.
 3. Return a `ConflictReport` with ranked `RelaxationSuggestion` objects (defined in `app/schemas/recommendation.py`).
@@ -216,4 +216,72 @@ The recommendation pipeline runs end-to-end via `POST /api/recommendations`:
    - Takes top 5 recommendations.
    - Extracts deterministic `strengths` and `weaknesses` tags.
    - Adds template explanation (fallback for when AI is disabled).
+   - Computes `estimated_annual_cost_try` via `app.cost.calculator.annual_cost_for_vehicle` (using `annual_km` or `15,000 km` default; `None` if consumption is missing or invalid).
    - Returns a `RecommendationResult` containing up to 5 ranked `RecommendationItem` objects.
+
+---
+
+## 8. Thresholds & Deterministic Tagging (T23 / T27)
+
+Thresholds implemented in `app/engine/service.py` (`_extract_strengths_and_weaknesses`):
+
+| Criterion / Parameter | Strength (`strengths`) | Weakness (`weaknesses`) | Behaviour |
+|---|---|---|---|
+| **Fuel Economy** (`fuel_economy`) | `sub_score >= 80.0` | `sub_score <= 40.0` | Emits localized fuel/energy efficiency label (`tr` / `en`) |
+| **Interior Space** (`interior_space`) | `sub_score >= 80.0` | `sub_score <= 40.0` | Emits localized boot & passenger room label (`tr` / `en`) |
+| **Performance** (`performance`) | `sub_score >= 80.0` | `sub_score <= 40.0` | Emits localized engine performance label (`tr` / `en`) |
+| **Budget Fit** (`budget_fit`) | `sub_score >= 80.0` | `sub_score <= 35.0` | Emits localized price advantage / budget limit label (`tr` / `en`) |
+| **Safety** (`safety`) | `sub_score >= 90.0` | `sub_score <= 60.0` | Evaluates normalized `safety` sub-score (`5★ = 100.0`, `≤ 3★ = ≤ 60.0`) |
+| **Fallback strength** | `strengths` is empty | — | `"Balanced overall features"` / `"Dengeli genel özellikler"` |
+| **Default annual distance** | `15,000 km` | — | Used when `preference.annual_km` is not provided |
+| **Top-N cutoff** | `5` | — | At most 5 ranked recommendations returned |
+
+---
+
+## 9. Worked Example — Hand-Calculated Score (T27)
+
+> [!NOTE]
+> **Catalogue snapshot (29 Nov 2026, 20 vehicles):** The bounds below come from the 20-vehicle `data/vehicles.csv` snapshot as of 29 Nov 2026. As new vehicles are added to the catalogue, live bounds will shift; the exact arithmetic below is locked against the scoring engine with fixed snapshot bounds in `tests/test_scoring.py` (`test_worked_example_from_algorithm_doc`).
+
+Using the 20-vehicle catalogue snapshot (29 Nov 2026), `compute_catalogue_bounds` produces:
+
+- `consumption`: $\min = 1.69$, $\max = 6.30$ (equivalent L/100 km)
+- `price`: $\min = 1{,}390{,}000$, $\max = 4{,}077{,}000$ TRY
+- `power`: $\min = 90.0$, $\max = 530.0$ HP
+- `space`: $\min = 554.0$, $\max = 1025.0$ (`trunk_l + seats * 50`)
+
+**Target Vehicle (`id=22`):** Skoda Octavia Elite 1.5 TSI mHEV 150 PS DSG
+- `price_try = 2,780,000 TRY`
+- `consumption_l_100km = 5.2 L/100 km`
+- `power_hp = 150 HP`
+- `trunk_l = 600 L`, `seats = 5` $\rightarrow \text{space} = 600 + (5 \times 50) = 850.0$
+- `euro_ncap_stars = 5`
+
+**User Weights:**
+`fuel_economy = 3`, `budget_fit = 3`, `interior_space = 2`, `performance = 1`, `safety = 2` (Total weight = $3 + 3 + 2 + 1 + 2 = 11$)
+
+### Step 1: Sub-Scores (0–100, rounded to 1 decimal place)
+
+1. **Fuel Economy:**
+   $$\frac{6.30 - 5.20}{6.30 - 1.69} \times 100 = \frac{1.10}{4.61} \times 100 = 23.861\dots \rightarrow \mathbf{23.9}$$
+
+2. **Budget Fit:**
+   $$\frac{4{,}077{,}000 - 2{,}780{,}000}{4{,}077{,}000 - 1{,}390{,}000} \times 100 = \frac{1{,}297{,}000}{2{,}687{,}000} \times 100 = 48.269\dots \rightarrow \mathbf{48.3}$$
+
+3. **Interior Space:**
+   $$\frac{850.0 - 554.0}{1025.0 - 554.0} \times 100 = \frac{296.0}{471.0} \times 100 = 62.845\dots \rightarrow \mathbf{62.8}$$
+
+4. **Performance:**
+   $$\frac{150.0 - 90.0}{530.0 - 90.0} \times 100 = \frac{60.0}{440.0} \times 100 = 13.636\dots \rightarrow \mathbf{13.6}$$
+
+5. **Safety:**
+   $$\frac{5}{5} \times 100 = \mathbf{100.0}$$
+
+### Step 2: Weighted Total Score
+
+$$\text{score} = \frac{(3 \times 23.9) + (3 \times 48.3) + (2 \times 62.8) + (1 \times 13.6) + (2 \times 100.0)}{11}$$
+
+$$\text{score} = \frac{71.7 + 144.9 + 125.6 + 13.6 + 200.0}{11} = \frac{555.8}{11} = 50.527\dots \rightarrow \mathbf{50.5}$$
+
+For these fixed snapshot bounds and weights, `score_and_rank_vehicles(...)` produces the exact same sub-scores (`23.9`, `48.3`, `62.8`, `13.6`, `100.0`) and final score (`50.5`).
+

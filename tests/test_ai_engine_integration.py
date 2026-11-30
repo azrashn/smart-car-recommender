@@ -1,4 +1,4 @@
-"""POST /api/recommendations uses M4 explanations (T33 integration with M3's T25)."""
+"""POST /api/recommendations uses M4 explanations (T33/T34 integration with M3's T25)."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 
 import app.ai.explanation as explanation
 from app.ai import reset_provider
+from app.ai.conflict import build_conflict_template
 from app.ai.explanation import build_template_explanation
 from app.engine.service import generate_recommendations
 from app.main import create_app
@@ -71,8 +72,25 @@ def test_ai_explanation_is_used_when_available(client, monkeypatch):
     assert {r["explanation"] for r in body["recommendations"]} == {"Dengeli ve güvenli bir seçim."}
 
 
-def test_conflict_report_is_returned_unchanged(client):
-    payload = {"budget_max_try": 900_000, "fuel_types": ["electric"], "body_types": ["suv"]}
-    body = client.post(URL, json=payload).json()
+CONFLICT = {"budget_max_try": 900_000, "fuel_types": ["electric"], "body_types": ["suv"]}
+
+
+def test_conflict_explanation_comes_from_m4(client):
+    body = client.post(URL, json=CONFLICT).json()
+    report = engine_result(CONFLICT)
     assert body["status"] == "conflict"
-    assert body == engine_result(payload).model_dump(mode="json")
+    assert body["explanation"] == build_conflict_template(report, "tr")
+    assert "yerine" in body["explanation"] or "kaldırılırsa" in body["explanation"]
+
+
+def test_conflict_only_explanation_changes(client):
+    body = client.post(URL, json=CONFLICT).json()
+    engine = engine_result(CONFLICT).model_dump(mode="json")
+    body.pop("explanation")
+    engine.pop("explanation")
+    assert body == engine
+
+
+def test_conflict_language_follows_preference(client):
+    body = client.post(URL, json={**CONFLICT, "language": "en"}).json()
+    assert body["explanation"].startswith("No vehicle matches all of your criteria.")
