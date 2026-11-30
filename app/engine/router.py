@@ -12,6 +12,7 @@ from typing import Union
 
 from fastapi import APIRouter
 
+from app.ai.conflict import explain_conflict_report
 from app.ai.explanation import explain_recommendations
 from app.engine.service import generate_recommendations
 from app.schemas.preference import Preference
@@ -34,8 +35,8 @@ def post_recommendations(
     Hiç araç bulunamazsa nedenlerini ve esnetme önerilerini içeren ConflictReport döner.
     """
     result = generate_recommendations(preference)
+    # M4 fills only ``explanation`` (T33/T34): AI when enabled, otherwise its
+    # TR/EN template. Ranks, scores, suggestions and counts stay unchanged.
     if isinstance(result, RecommendationResult):
-        # M4 (T33) fills only ``explanation``: AI when enabled, otherwise its
-        # TR/EN template. Rank, scores and all other fields stay unchanged.
         return explain_recommendations(result, preference.language)
-    return result
+    return explain_conflict_report(result, preference.language)

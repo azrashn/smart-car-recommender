@@ -184,7 +184,7 @@ def evaluate_hard_filters(
     fuel = criteria.get("fuel_types") or criteria.get("fuel_type")
     if fuel not in (None, "", "any", []):
         passed = filter_by_fuel_type(vehicles, fuel)
-        eliminated_counts["fuel_type"] = total - len(passed)
+        eliminated_counts["fuel_types"] = total - len(passed)
 
     if criteria.get("seats_min") is not None and criteria["seats_min"] > 0:
         passed = filter_by_seats(vehicles, criteria["seats_min"])
@@ -193,7 +193,7 @@ def evaluate_hard_filters(
     body = criteria.get("body_types") or criteria.get("body_type")
     if body not in (None, "", "any", []):
         passed = filter_by_body_type(vehicles, body)
-        eliminated_counts["body_type"] = total - len(passed)
+        eliminated_counts["body_types"] = total - len(passed)
 
     matched = apply_hard_filters(vehicles, criteria)
     return matched, eliminated_counts

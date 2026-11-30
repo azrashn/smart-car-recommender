@@ -8,6 +8,7 @@ Run from the project root::
 from __future__ import annotations
 
 import csv
+import logging
 import sys
 from pathlib import Path
 
@@ -16,8 +17,10 @@ from sqlalchemy import Engine, delete
 
 from app.config import get_settings
 from app.db.models import VehicleRecord
-from app.db.session import create_engine_from_url, get_session_factory, init_db
+from app.db.session import create_engine_from_url, get_engine, get_session_factory, init_db
 from app.schemas.vehicle import VEHICLE_CSV_COLUMNS, Vehicle
+
+logger = logging.getLogger(__name__)
 
 
 class SeedValidationError(ValueError):
@@ -53,9 +56,7 @@ def load_and_validate_vehicles(csv_path: Path) -> list[Vehicle]:
                 ) from exc
 
             if vehicle.id in seen_ids:
-                raise SeedValidationError(
-                    f"Row {row_num}: duplicate vehicle id={vehicle.id}"
-                )
+                raise SeedValidationError(f"Row {row_num}: duplicate vehicle id={vehicle.id}")
             seen_ids.add(vehicle.id)
             vehicles.append(vehicle)
 
@@ -88,11 +89,29 @@ def seed_from_csv(
 
     with session_factory.begin() as session:
         session.execute(delete(VehicleRecord))
-        session.add_all(
-            [VehicleRecord(**vehicle.model_dump()) for vehicle in vehicles]
-        )
+        session.add_all([VehicleRecord(**vehicle.model_dump()) for vehicle in vehicles])
 
     return len(vehicles)
+
+
+def sync_catalog_from_csv() -> int | None:
+    """Reload the catalogue table from ``data/vehicles.csv`` (called at application startup).
+
+    Keeps ``/api/vehicles`` in step with the CSV that ``/api/recommendations`` reads.
+    ``seed_from_csv`` validates the whole file before deleting anything, so a missing or
+    invalid CSV leaves the existing rows untouched: the error is logged and the app still
+    starts. Returns the number of loaded vehicles, or ``None`` when nothing was reloaded.
+    """
+    settings = get_settings()
+    try:
+        count = seed_from_csv(csv_path=settings.vehicles_csv_path, engine=get_engine())
+    except (FileNotFoundError, SeedValidationError) as exc:
+        logger.error("Vehicle catalogue not reloaded from %s: %s", settings.vehicles_csv_path, exc)
+        return None
+    logger.info(
+        "Vehicle catalogue reloaded: %d vehicles from %s", count, settings.vehicles_csv_path
+    )
+    return count
 
 
 def main() -> int:
