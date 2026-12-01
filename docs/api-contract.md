@@ -21,6 +21,7 @@
 7. [POST /api/recommendations](#7-post-apirecommendations)
 8. [GET /api/compare](#8-get-apicompare)
 9. [POST /api/scenarios](#9-post-apiscenarios)
+10. [GET /api/scenarios/break-even](#10-get-apiscenariosbreak-even)
 
 ---
 
@@ -823,6 +824,82 @@ Invalid input (e.g. `annual_km` < 1 000, unknown override key) returns `422`.
   "electricity_price_try_used": 8.5
 }
 ```
+
+---
+
+## 10. GET /api/scenarios/break-even
+
+**Module:** M6 (Scenario Lab) · **Task:** T53
+
+Compares the purchase price of two cars with the energy cost they save per km. After how
+many km does the pricier car pay back its extra price through lower energy cost? If it
+never does, the response says so. Only **energy cost** is included; insurance, tax,
+maintenance, resale value and financing are not.
+
+### Query parameters
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `vehicle_a` | integer (≥ 1) | yes | ID of the first vehicle. |
+| `vehicle_b` | integer (≥ 1) | yes | ID of the second vehicle. Must differ from `vehicle_a`. |
+| `annual_km` | integer (1 000 – 200 000) | no | Only used to turn km into years. Default 15 000. |
+| `fuel_price_try` | number (> 0, ≤ 1 000) | no | Petrol TRY/L. Diesel keeps its default ratio to petrol (same rule as §9). |
+| `electricity_price_try` | number (> 0, ≤ 1 000) | no | Electricity TRY/kWh (electric cars). |
+
+Defaults for prices are the same as in §9, so the numbers match the Scenario Lab sliders.
+
+### Calculation
+
+```
+energy_cost_per_km    = consumption_per_100km / 100 * unit_price     (M5 cost calculator)
+saving_per_km         = energy_cost_per_km(cheaper car) - energy_cost_per_km(pricier car)
+break_even_km         = |price_a - price_b| / saving_per_km          (only if saving_per_km > 0)
+break_even_years      = break_even_km / annual_km
+```
+
+`annual_km` does not change `break_even_km`, only `break_even_years`.
+
+### Response `200 OK` — `BreakEvenResult`
+
+```json
+{
+  "status": "ok",
+  "vehicle_a": {
+    "id": 10, "brand": "Togg", "model": "T10X", "variant": "V1 RWD Uzun Menzil",
+    "fuel_type": "electric", "price_try": 2219668, "energy_cost_per_km_try": 1.6745
+  },
+  "vehicle_b": {
+    "id": 30, "brand": "Peugeot", "model": "E-2008", "variant": "Allure 115kW",
+    "fuel_type": "electric", "price_try": 2245000, "energy_cost_per_km_try": 1.3175
+  },
+  "pricier_vehicle_id": 30,
+  "price_difference_try": 25332,
+  "saving_per_km_try": 0.357,
+  "break_even_km": 70958,
+  "break_even_years": 4.7,
+  "annual_km_used": 15000,
+  "fuel_price_try_used": 71.2,
+  "diesel_price_try_used": 95.2,
+  "electricity_price_try_used": 8.5
+}
+```
+
+| `status` | Meaning | `break_even_km`, `break_even_years` |
+|---|---|---|
+| `ok` | The pricier car saves energy cost and pays back after `break_even_km`. | set |
+| `never` | The pricier car saves nothing (`saving_per_km_try` ≤ 0): the price difference is never paid back. | `null` |
+| `no_price_difference` | Both cars cost the same, there is nothing to pay back. | `null` |
+| `missing_consumption` | A car has no consumption value. Nothing is estimated (NFR-04). | `null` |
+
+`never` is a normal `200` answer, not an error. `energy_cost_per_km_try` is `null` for a car
+without consumption data.
+
+### Errors
+
+| Status | When |
+|---|---|
+| `404` | A vehicle ID is not in the catalogue (`detail` lists the missing IDs). |
+| `422` | Same ID twice, missing or non-integer ID, or a value outside the bounds above. |
 
 ---
 
