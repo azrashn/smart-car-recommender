@@ -182,7 +182,9 @@ pytest tests/test_cost.py -v
 pytest --cov=app/cost --cov-report=term-missing --cov-fail-under=70
 ```
 
-<!-- TODO (T56): Test özeti ve docs/test-report.md bağlantısı; ablation sonucu (T37) -->
+Sonuç özeti ve elle test tablosu: [docs/test-report.md](docs/test-report.md). 3–5 dakikalık demo akışı: [docs/demo-script.md](docs/demo-script.md).
+
+<!-- TODO (T37): ablation sonucu -->
 
 ## Veri kaynakları
 
