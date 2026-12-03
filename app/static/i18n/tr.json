@@ -66,5 +66,85 @@
       "unlocks": "Açılacak ek araç sayısı:",
       "editPreferences": "Tercihleri düzenle"
     }
+  },
+  "compare": {
+    "title": "Araç karşılaştırma",
+    "subtitle": "Seçtiğiniz 2 veya 3 aracı yan yana inceleyin.",
+    "selector": {
+      "title": "Araç seçimi",
+      "label": "Araç kimlikleri",
+      "hint": "2 veya 3 araç kimliğini virgülle ayırarak girin (ör. 2,6,10).",
+      "submit": "Karşılaştır"
+    },
+    "loading": "Karşılaştırma yükleniyor...",
+    "error": "Karşılaştırma alınamadı. Lütfen tekrar deneyin.",
+    "notFound": "Seçilen araçlardan bazıları bulunamadı.",
+    "retry": "Tekrar dene",
+    "empty": {
+      "message": "Karşılaştırmak için 2 veya 3 araç seçin.",
+      "link": "Sonuçlara dön"
+    },
+    "noData": "veri yok",
+    "best": "En iyi",
+    "table": {
+      "caption": "Seçilen araçların karşılaştırması",
+      "feature": "Özellik"
+    },
+    "rows": {
+      "year": "Yıl",
+      "bodyType": "Kasa tipi",
+      "fuelType": "Yakıt tipi",
+      "transmission": "Vites",
+      "price": "Fiyat",
+      "annualCost": "Yıllık enerji maliyeti",
+      "consumption": "Tüketim",
+      "power": "Güç (hp)",
+      "seats": "Koltuk",
+      "trunk": "Bagaj (L)",
+      "ncap": "Euro NCAP yıldızı",
+      "sources": "Kaynaklar"
+    },
+    "priceNote": "Örnek fiyat, {date} tarihinde kontrol edildi",
+    "sources": {
+      "spec": "Teknik özellikler",
+      "price": "Fiyat listesi"
+    },
+    "fuel": {
+      "petrol": "Benzin",
+      "diesel": "Dizel",
+      "hybrid": "Hibrit",
+      "electric": "Elektrik"
+    },
+    "body": {
+      "hatchback": "Hatchback",
+      "sedan": "Sedan",
+      "suv": "SUV",
+      "wagon": "Station wagon",
+      "mpv": "MPV"
+    },
+    "transmission": {
+      "manual": "Manuel",
+      "automatic": "Otomatik"
+    },
+    "charts": {
+      "title": "Grafikler",
+      "costTitle": "Yıllık enerji maliyeti (TRY)",
+      "priceTitle": "Fiyat (TRY)",
+      "costAria": "Araçların yıllık enerji maliyetini gösteren çubuk grafik",
+      "priceAria": "Araçların fiyatını gösteren çubuk grafik",
+      "axisVehicle": "Araç",
+      "axisTry": "TL",
+      "missing": "{vehicle}: veri yok",
+      "fallback": "Değerler yukarıdaki tabloda yer alır."
+    },
+    "assumptions": {
+      "title": "Varsayımlar",
+      "annualKm": "Yıllık mesafe: {km} km",
+      "petrol": "Benzin fiyatı: {price}/L",
+      "diesel": "Dizel fiyatı: {price}/L",
+      "electricity": "Elektrik fiyatı: {price}/kWh",
+      "checked": "Yakıt ve elektrik birim fiyatları örnek değerdir, {date} tarihinde kontrol edildi.",
+      "hybrid": "Hibrit araçların maliyeti benzin fiyatıyla hesaplanır."
+    }
   }
 }
