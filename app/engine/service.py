@@ -16,7 +16,8 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
 from app.config import get_settings
-from app.cost.calculator import EnergyPrices, annual_cost_for_vehicle
+from app.cost.calculator import annual_cost_for_vehicle
+from app.cost.defaults import DEFAULT_ANNUAL_KM, DEFAULT_ENERGY_PRICES
 from app.engine.filters import evaluate_hard_filters
 from app.engine.scoring import compute_catalogue_bounds, score_and_rank_vehicles
 from app.schemas.preference import Preference
@@ -28,18 +29,6 @@ from app.schemas.recommendation import (
     ScoreBreakdown,
 )
 from app.schemas.vehicle import Vehicle
-
-# --- Varsayılan Enerji Fiyatları ve Yıllık Kilometre (T40 / M5 / M6 ile uyumlu) ---
-DEFAULT_PETROL_PER_L = 71.20
-DEFAULT_DIESEL_PER_L = 95.20
-DEFAULT_ELECTRICITY_PER_KWH = 8.50
-DEFAULT_ANNUAL_KM = 15_000
-
-DEFAULT_ENERGY_PRICES = EnergyPrices(
-    petrol_per_l=DEFAULT_PETROL_PER_L,
-    diesel_per_l=DEFAULT_DIESEL_PER_L,
-    electricity_per_kwh=DEFAULT_ELECTRICITY_PER_KWH,
-)
 
 
 # ==============================================================================
@@ -372,7 +361,8 @@ def generate_recommendations(
     )
 
     # 5. İlk 5 aracı RecommendationItem formatına çevir
-    annual_km = getattr(pref, "annual_km", None) or DEFAULT_ANNUAL_KM
+    raw_annual_km = getattr(pref, "annual_km", None)
+    annual_km = DEFAULT_ANNUAL_KM if raw_annual_km is None else raw_annual_km
     top_5_items: List[RecommendationItem] = []
     for item in ranked_results[:5]:
         v = item["vehicle"]
