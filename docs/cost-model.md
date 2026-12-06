@@ -62,9 +62,12 @@ All functions are in `app/cost/calculator.py`.
 A hybrid is calculated like a petrol car: `consumption_l_100km` and `petrol_per_l`. The kWh value is
 ignored. This fits self-charging hybrids such as the Toyota Corolla 1.8 Hybrid.
 
-**Limitation:** plug-in hybrids are not modelled. If one is added to the catalogue, the electricity
-part of its energy use is not counted, and the result would be too low. The catalogue should only
-contain hybrids that report a single L/100 km value.
+**Limitation:** plug-in hybrids are not modelled. If one were added to the catalogue, the electricity
+part of its energy use would not be counted, and the result would be too low.
+
+Plug-in hybrids are out of scope for the MVP according to `docs/data-dictionary.md`, so the catalogue
+should only contain hybrids that report a single L/100 km value. This section therefore describes the
+intended behaviour, not a gap that needs a fix.
 
 ---
 
@@ -105,7 +108,8 @@ Notes:
 
 ## 7. Default Assumptions
 
-Defaults live in `app/cost/defaults.py`.
+Defaults live in `app/cost/defaults.py`. This file is the single source: Compare, recommendations
+and Scenario Lab all import from it.
 
 | Name | Value | Meaning |
 |---|---|---|
@@ -131,6 +135,12 @@ about a third of the public AC price. An electric car's cost for a user who char
 therefore clearly lower than the default shows. The user can change the electricity price in
 Compare and in Scenario Lab (FR-12).
 
+**Diesel in Scenario Lab.** Scenario Lab has one fuel-price slider, which sets the petrol price. The
+diesel price is not a separate input: `build_prices` in `app/scenarios/service.py` scales it by the
+default diesel/petrol ratio (84.60 / 68.43), so diesel moves together with petrol. With the slider
+untouched, diesel is exactly the default 84.60 TRY/L and matches Compare. The electricity slider is
+independent. In Compare, the three prices are separate query parameters.
+
 ---
 
 ## 8. Rounding and Presentation
@@ -152,8 +162,9 @@ See section 11 for the inconsistency between these formats.
 | Consumer | Module | Annual km | Prices |
 |---|---|---|---|
 | `GET /api/compare` | M5 (`app/compare/`) | query parameter, `0`-`1,000,000`, default 15,000 | query parameters `0`-`10,000`, defaults from `app/cost/defaults.py`; applied with `dataclasses.replace` |
-| `POST /api/recommendations` | M3 (`app/engine/service.py`) | `Preference.annual_km`, `1,000`-`200,000` | module-level defaults (see section 11) |
-| `POST /api/scenarios` | M6 (`app/scenarios/`) | override or `Preference.annual_km`, `1,000`-`200,000` | `build_prices`: petrol override; diesel is scaled by the default diesel/petrol ratio |
+| `POST /api/recommendations` | M3 (`app/engine/service.py`) | `Preference.annual_km`, `1,000`-`200,000` | defaults from `app/cost/defaults.py` |
+| `POST /api/scenarios` | M6 (`app/scenarios/`) | override or `Preference.annual_km`, `1,000`-`200,000` | `build_prices`: defaults from `app/cost/defaults.py`; petrol override; diesel is scaled by the default diesel/petrol ratio (section 7) |
+| `GET /api/scenarios/break-even` | M6 (`app/scenarios/`) | query parameter, `1,000`-`200,000`, default 15,000 | `fuel_price_try` and `electricity_price_try` (`> 0`, `<= 1,000`) go through `build_prices`, same rules as Scenario Lab (section 7) |
 
 A value outside an allowed range gives `422` (FastAPI default format). The compare endpoint accepts
 `annual_km = 0` and returns a cost of `0`. The preference and scenario endpoints require at least
@@ -177,6 +188,11 @@ All results use `annual_cost = annual_km / 100 * consumption * price`.
 **Petrol car with default prices:** Hyundai i20, 15,000 km, 6.3 L/100 km, 68.43 TRY/L.
 `15,000 / 100 * 6.3 * 68.43 = 64,666.35` TRY (64,666 in Compare).
 
+**Diesel car with default prices:** Opel Astra 1.5 130 HP Diesel AT8 Edition, 15,000 km,
+4.9 L/100 km, 84.60 TRY/L.
+`15,000 / 100 * 4.9 * 84.60 = 62,181` TRY. Compare, recommendations and Scenario Lab show this same
+value.
+
 **Electric car with default prices:** 15,000 km, 16 kWh/100 km, 9.95 TRY/kWh.
 `15,000 / 100 * 16 * 9.95 = 23,880` TRY.
 
@@ -187,34 +203,27 @@ shown as `0`, even when `annual_km` is `0`.
 
 ## 11. Known Issues
 
-Status on 5 December 2026. Remove an item here when it is fixed.
+Status on 7 December 2026. Remove an item here when it is fixed.
 
-1. **Default prices are duplicated.** `app/cost/defaults.py` is meant to be the single source, but
-   `app/engine/service.py` and `app/scenarios/service.py` keep their own constants:
+**Resolved**
 
-   | Location | Petrol | Diesel | Electricity |
-   |---|---|---|---|
-   | `app/cost/defaults.py` | 68.43 | 84.60 | 9.95 |
-   | `app/engine/service.py` | 71.20 | 95.20 | 8.50 |
-   | `app/scenarios/service.py` | 71.20 | 95.20 | 8.50 |
+- **Duplicated default prices** (fixed in #111 for `app/engine/service.py` and in #112 for
+  `app/scenarios/service.py`). Both modules now import `DEFAULT_ANNUAL_KM` and the default prices
+  from `app/cost/defaults.py`, so Compare, recommendations and Scenario Lab use the same values
+  (68.43 / 84.60 / 9.95) and show the same yearly cost for the same car.
+- **`or` fallback for annual km** (fixed in #111 and #112). Both modules now use an `is None` check,
+  so `0` is no longer replaced by 15,000. This was not reachable before, because the schema requires
+  at least 1,000 km.
 
-   The same car can therefore show different costs on the Compare page and on the results page
-   (for example, at 15,000 km a 4.9 L/100 km diesel car costs 62,181 TRY in Compare and 69,972 TRY
-   in the recommendation results). Owners: M3 (engine) and M6 (scenarios). Fix: import the defaults
-   from `app.cost.defaults`.
+**Open**
 
-2. **Inconsistent rounding.** Compare returns whole TRY, recommendations and scenarios return two
+1. **Inconsistent rounding.** Compare returns whole TRY, recommendations and scenarios return two
    decimals (section 8).
 
-3. **Inconsistent km limits.** Compare accepts `0`-`1,000,000` km, preferences and scenarios accept
+2. **Inconsistent km limits.** Compare accepts `0`-`1,000,000` km, preferences and scenarios accept
    `1,000`-`200,000` km (section 9).
 
-4. **`or` fallback for annual km.** `app/engine/service.py` and `app/scenarios/service.py` use
-   `annual_km or DEFAULT_ANNUAL_KM`, which would turn `0` into 15,000. This cannot happen today
-   because the schema requires at least 1,000 km. It would matter if `0` were ever allowed. Use an
-   `is None` check instead.
-
-5. **Hidden errors in recommendations.** `app/engine/service.py` catches `ValueError` from the cost
+3. **Hidden errors in recommendations.** `app/engine/service.py` catches `ValueError` from the cost
    function and shows no cost, so invalid catalogue data looks the same as missing data.
 
 ---
