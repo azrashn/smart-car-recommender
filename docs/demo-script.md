@@ -19,7 +19,7 @@
 | 1:15–2:15 | Sonuçlar | İlk 5 araç, 0–100 skor. Her araçta güçlü ve zayıf yan, yıllık enerji maliyeti ve açıklama var. Skoru motor hesaplar, açıklamayı AI yazar. AI kapalıyken kural tabanlı açıklama gelir. | 1. aracın gerekçesini aç. "Skor hesaplaması deterministik, AI sıralamayı değiştirmez" de. |
 | 2:15–3:00 | Karşılaştırma | İlk 2–3 aracı yan yana: fiyat, tüketim, güvenlik, yıllık maliyet; en iyi değer işaretli. | 3 araç seç, karşılaştır. (Karşılaştırma sayfası merge edildikten sonra; değilse `GET /api/compare?ids=…` çıktısı gösterilir.) |
 | 3:00–4:15 | Scenario Lab | "Ya önceliğim değişirse?" Sürgüleri oynatıyoruz, sıralama anında yeniden hesaplanıyor, ▲/▼ ile kim yükseldi görünüyor. | "Performans"ı 3, "Yakıt ekonomisi"ni 1 yap. Özet cümleyi oku. Yıllık km'yi 40.000 yap: maliyet büyür, sıralama değişmez. |
-| 4:15–4:45 | Başa baş km (PR #104) | Pahalı hibrit/elektrikli kendini kaç km'de amorti eder? Kazanç yoksa "kapanmaz" der. | İki araç seç, cümleyi oku. |
+| 4:15–4:45 | Başa baş km | Pahalı hibrit/elektrikli kendini kaç km'de amorti eder? Kazanç yoksa "kapanmaz" der. | İki araç seç, cümleyi oku. |
 | 4:45–5:00 | Kapanış | Veriler resmi kaynaklı ve tarihli; eksik veri tahmin edilmez; AI isteğe bağlı. | Katalogdaki kaynak bağlantısını göster (varsa). |
 
 ## Çelişki gösterimi (isteğe bağlı, +30 sn)
