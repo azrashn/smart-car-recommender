@@ -9,6 +9,7 @@ from __future__ import annotations
 from typing import Dict, Optional, Sequence
 
 from app.cost.calculator import EnergyPrices, annual_cost_for_vehicle
+from app.cost.defaults import DEFAULT_ANNUAL_KM, DEFAULT_ENERGY_PRICES
 from app.engine.service import generate_recommendations, load_catalog_vehicles
 from app.scenarios.schemas import (
     ScenarioItem,
@@ -21,14 +22,12 @@ from app.schemas.preference import Preference, ScoringPriorities
 from app.schemas.recommendation import ConflictReport
 from app.schemas.vehicle import Vehicle
 
-# --- Defaults (assumptions; overridable per request) -----------------------------
-# Istanbul (European side) pump prices incl. VAT on 17 Nov 2026 (Dünya, Petrol Ofisi list).
-DEFAULT_PETROL_PER_L = 71.20
-DEFAULT_DIESEL_PER_L = 95.20
-# Public AC charging average, about 8.5 TRY/kWh (Sözcü, Jan 2026). Home tariffs differ.
-DEFAULT_ELECTRICITY_PER_KWH = 8.50
-# Used only when neither the preference nor the overrides give an annual mileage.
-DEFAULT_ANNUAL_KM = 15_000
+# --- Defaults ----------------------------------------------------------------------
+# One source of truth: app/cost/defaults.py (M5). The names below are kept as aliases
+# because tests and breakeven.py import them from this module.
+DEFAULT_PETROL_PER_L = DEFAULT_ENERGY_PRICES.petrol_per_l
+DEFAULT_DIESEL_PER_L = DEFAULT_ENERGY_PRICES.diesel_per_l
+DEFAULT_ELECTRICITY_PER_KWH = DEFAULT_ENERGY_PRICES.electricity_per_kwh
 
 
 def merge_priorities(base: ScoringPriorities, override) -> ScoringPriorities:
@@ -93,7 +92,12 @@ def run_scenario(
         else {r.vehicle_id: r.rank for r in base.recommendations}
     )
 
-    annual_km = overrides.annual_km or base_pref.annual_km or DEFAULT_ANNUAL_KM
+    if overrides.annual_km is not None:
+        annual_km = overrides.annual_km
+    elif base_pref.annual_km is not None:
+        annual_km = base_pref.annual_km
+    else:
+        annual_km = DEFAULT_ANNUAL_KM
     prices = build_prices(overrides.fuel_price_try, overrides.electricity_price_try)
 
     items = []
