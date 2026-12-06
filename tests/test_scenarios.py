@@ -18,6 +18,7 @@ from app.scenarios.schemas import PriorityOverrides, ScenarioRequest
 from app.scenarios.service import (
     DEFAULT_ANNUAL_KM,
     DEFAULT_DIESEL_PER_L,
+    DEFAULT_ELECTRICITY_PER_KWH,
     DEFAULT_PETROL_PER_L,
     build_prices,
     merge_priorities,
@@ -200,7 +201,15 @@ def test_diesel_cost_scales_with_the_derived_diesel_price(catalogue):
 
 def test_electricity_price_changes_only_electric_cost(catalogue):
     base = _by_id(_run(catalogue, overrides={"annual_km": 20_000}))
-    pricey = _by_id(_run(catalogue, overrides={"annual_km": 20_000, "electricity_price_try": 17.0}))
+    pricey = _by_id(
+        _run(
+            catalogue,
+            overrides={
+                "annual_km": 20_000,
+                "electricity_price_try": 2 * DEFAULT_ELECTRICITY_PER_KWH,
+            },
+        )
+    )
     electric = [vid for vid, i in base.items() if i.fuel_type == "electric"]
     assert electric, "fixture has electric cars in the top 5"
     for vid, item in base.items():
@@ -296,3 +305,15 @@ def test_api_override_bounds(client, overrides, ok):
 @pytest.mark.parametrize("payload", [{"preference": {"budget_max_try": -1}}, {"overrides": {}}])
 def test_api_rejects_invalid_body(client, payload):
     assert client.post("/api/scenarios", json=payload).status_code == 422
+
+
+def test_scenario_defaults_are_the_shared_cost_defaults():
+    """Scenario Lab must use app.cost.defaults, same as /api/compare and /api/recommendations."""
+    from app.cost.defaults import DEFAULT_ANNUAL_KM as SHARED_KM
+    from app.cost.defaults import DEFAULT_ENERGY_PRICES
+
+    prices = build_prices(None, None)
+    assert prices.petrol_per_l == DEFAULT_ENERGY_PRICES.petrol_per_l
+    assert prices.diesel_per_l == pytest.approx(DEFAULT_ENERGY_PRICES.diesel_per_l)
+    assert prices.electricity_per_kwh == DEFAULT_ENERGY_PRICES.electricity_per_kwh
+    assert DEFAULT_ANNUAL_KM == SHARED_KM
