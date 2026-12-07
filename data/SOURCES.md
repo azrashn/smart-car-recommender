@@ -38,8 +38,8 @@
 | 29 | Peugeot E-208 GT 100kW | hatchback / electric / automatic | 2.080.000 | boş (2019 derecesi sona erdi) |
 | 30 | Peugeot E-2008 Allure 115kW | suv / electric / automatic | 2.245.000 | boş (2019 derecesi sona erdi) |
 | 31–35 | Toyota Corolla ×2, Corolla Cross, Renault Clio, Dacia Sandero | — | — | T57 (PR #70) |
-| 41 | Renault Boreal evolution Turbo TCe EDC 145 hp | suv / petrol / automatic | 2.269.000 | boş (Euro NCAP testi yok) |
-| 42 | Dacia Logan essential TCe 100 | sedan / petrol / manual | 1.328.000 | 2 (2021) |
+| 41 | Renault Boreal evolution Turbo TCe EDC 145 hp | suv / petrol / automatic | 2.379.000 | boş (Euro NCAP testi yok) |
+| 42 | Dacia Logan essential TCe 100 | sedan / petrol / manual | 1.470.000 | 2 (2021) |
 | 43 | Citroën ë-C3 Aircross 83 kW Uzun Menzil Collection | suv / electric / automatic | 1.990.000 | boş (yıldızlı derece yok) |
 | 44 | Citroën ë-C4 115 kW Max | hatchback / electric / automatic | 2.375.000 | 4 (2021) |
 | 45 | Renault Captur techno 1.3 mild hybrid EDC 140 hp | suv / hybrid / automatic | 2.325.000 | 4 (2024) |
@@ -182,14 +182,14 @@
 
 ### 41 · Renault Boreal evolution Turbo TCe EDC 145 hp (T08)
 
-- **Fiyat:** <https://www.renault.com.tr/hybrid-araclar/boreal/konfigurator-yeni.html> → başlangıç fiyatı **2.269.000 TL** (evolution, kontrol 2026-12-07).
+- **Fiyat:** Renault Aralık 2026 fiyat listesi, evolution Turbo TCe EDC 145 hp → tavsiye edilen anahtar teslim (liste) **2.379.000 TL**. Konfigüratörde (<https://www.renault.com.tr/hybrid-araclar/boreal/konfigurator-yeni.html>) görünen 2.269.000 TL **kampanyalı** fiyat olduğu için kullanılmadı (kontrol 2026-12-07).
 - **Teknik:** <https://www.renault.com.tr/hybrid-araclar/boreal/teknik-bilgiler.html> → 106 kW (**145 bg**), 6 ileri EDC çift kavramalı otomatik, koltuk **5**.
 - **Tüketim:** konfigüratör WLTP birleşik **6,5**, motorlar sayfası (<https://www.renault.com.tr/hybrid-araclar/boreal/motorlar-guc-aktarma.html>) **6,6 l/100 km** → üst değer **6,6** yazıldı.
 - **Boş alanlar:** `trunk_l` — sitede "630 dm3/litre" yazıyor ama VDA ölçüsü olup olmadığı belirtilmiyor (Renault, Logan için aynı alanda litre değerini veriyor). `euro_ncap_stars` — Boreal Euro NCAP'te test edilmedi. Model yılı sayfada yazmıyor; güncel satış konfigüratörü olduğu için 2026 kabul edildi.
 
 ### 42 · Dacia Logan essential TCe 100 (T08)
 
-- **Fiyat:** <https://www.dacia.com.tr/modeller/yeni-logan/konfigurator-yeni.html> → essential TCe 100 başlangıç fiyatı **1.328.000 TL**.
+- **Fiyat:** Dacia Aralık 2026 fiyat listesi, essential TCe 100 → liste fiyatı **1.470.000 TL**. Konfigüratörde (<https://www.dacia.com.tr/modeller/yeni-logan/konfigurator-yeni.html>) görünen 1.328.000 TL **kampanyalı** fiyat olduğu için kullanılmadı.
 - **Teknik:** <https://www.dacia.com.tr/modeller/yeni-logan/karsilastirma.html> → **100 bg**, 6 ileri manuel, WLTP birleşik **5,5 l/100 km**, koltuk **5**.
 - **Bagaj:** <https://www.dacia.com.tr/modeller/yeni-logan/boyutlar.html> → **528 dm³ VDA** / 628 litre. Veri sözlüğü VDA istediği için **528** yazıldı (konfigüratördeki 628 litre değeridir).
 - **Euro NCAP:** 2 yıldız (2021). Sandero Stepway'in derecesi Euro NCAP tarafından Logan'a da uygulandı: <https://www.euroncap.com/assessments/dacia/logan/0861pm/>. Katalogdaki Sandero (id 35) ile tutarlı.
@@ -204,7 +204,7 @@
 ### 44 · Citroën ë-C4 115 kW Max (T08)
 
 - **Fiyat:** <https://talep.citroen.com.tr/fiyat-listesi/arac/e-c4> → 2026 MY Max tavsiye edilen anahtar teslim **2.375.000 TL** (Aralık kampanyalı 2.150.000 TL, kullanılmadı).
-- **Teknik:** <https://talep.citroen.com.tr/dijital-katalog/e-c4> → 115 kW (**156 hp**), WLTP ortalama menzil **408 km**, birleşik **15,2 kWh/100 km**, bagaj **380 l**. (Eski katalog PDF'inde 406 km yazıyor; güncel dijital katalog esas alındı.)
+- **Teknik:** <https://talep.citroen.com.tr/dijital-katalog/e-c4> → 115 kW (**156 hp**), WLTP ortalama menzil **408 km**, birleşik **15,2 kWh/100 km**, bagaj **380 l**. (Eski katalog PDF'inde 406 km yazıyor; 417 km ise ë-C4 X'in değeri. Güncel resmî dijital katalogdaki tek değer olan 408 km esas alındı, 2026-12-07'de tekrar kontrol edildi.)
 - **Euro NCAP:** 4 yıldız (2021). Derece ë-C4 sürümünü de kapsıyor: <https://www.euroncap.com/en/results/citro%C3%ABn/c4/42889>.
 
 ### 45 · Renault Captur techno 1.3 mild hybrid EDC 140 hp (T08)
