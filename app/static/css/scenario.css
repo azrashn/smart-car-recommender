@@ -57,5 +57,24 @@
 .cost-value { text-align: right; font-variant-numeric: tabular-nums; }
 @media (max-width: 700px) { .cost-row { grid-template-columns: 1fr; gap: 0.15rem; } .cost-value { text-align: left; } }
 
+/* Rank shifts (T52): arrow + text + colour, never colour alone. */
+.shift-summary { margin: 0; font-weight: 600; }
+.rank-item { border-left: 4px solid var(--color-border-subtle); }
+.rank-item.is-up { border-left-color: var(--color-success); background: var(--color-success-bg); }
+.rank-item.is-down { border-left-color: var(--color-danger); background: var(--color-danger-bg); }
+.rank-item.is-new { border-left-color: var(--color-warning); background: var(--color-warning-bg); }
+.rank-item.is-out { border-left-color: var(--color-danger); background: var(--color-danger-bg); opacity: 0.85; }
+.badge-out { color: var(--color-danger); background: var(--color-danger-bg); border: 1px solid var(--color-danger); }
+
+/* Break-even km (T53). */
+.be-pickers { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-3); margin-bottom: var(--space-3); }
+.be-result { display: grid; gap: var(--space-2); }
+.be-headline { margin: 0; font-weight: 600; }
+.be-headline.is-never { color: var(--color-danger); }
+.be-facts { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 0.15rem var(--space-3); font-size: var(--font-size-sm); }
+.be-facts dt { color: var(--color-text-muted); }
+.be-facts dd { margin: 0; font-variant-numeric: tabular-nums; }
+@media (max-width: 700px) { .be-pickers { grid-template-columns: 1fr; } }
+
 /* `display` rules above must not override the HTML `hidden` attribute. */
 [hidden] { display: none !important; }

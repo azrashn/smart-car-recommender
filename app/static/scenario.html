@@ -57,6 +57,7 @@
       <section class="scenario-results" aria-labelledby="resultsTitle" aria-live="polite" aria-busy="false" id="resultsRegion">
         <h2 class="card-title" id="resultsTitle" data-i18n="scenario.ranking">Sıralama: önce / sonra</h2>
         <p id="status" class="form-hint" role="status"></p>
+        <p id="shiftSummary" class="shift-summary" role="status"></p>
         <div class="card" id="costChartCard">
           <h3 class="card-subtitle" data-i18n="scenario.cost_chart">Yıllık maliyet tahmini (TL)</h3>
           <div id="costChart" class="cost-chart" role="img" aria-label="Yıllık maliyet çubuk grafiği"></div>
@@ -71,6 +72,22 @@
             <ol id="afterList" class="rank-list"></ol>
           </div>
         </div>
+
+        <section class="card" id="breakEvenCard" aria-labelledby="breakEvenTitle" hidden>
+          <h3 class="card-subtitle" id="breakEvenTitle">Başa baş km: iki araç</h3>
+          <p class="form-hint">Daha pahalı araç, düşük enerji maliyetiyle fiyat farkını kaç km sonra kapatır? Yalnızca enerji maliyeti hesaplanır; sigorta, vergi, bakım ve değer kaybı dahil değildir. Yıllık km ve fiyatlar yukarıdaki varsayımlardan alınır.</p>
+          <div class="be-pickers">
+            <div>
+              <label class="form-label" for="beA">1. araç</label>
+              <select id="beA" class="form-select"></select>
+            </div>
+            <div>
+              <label class="form-label" for="beB">2. araç</label>
+              <select id="beB" class="form-select"></select>
+            </div>
+          </div>
+          <div id="breakEvenResult" class="be-result" role="status" aria-live="polite"></div>
+        </section>
       </section>
     </div>
   </main>

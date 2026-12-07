@@ -112,8 +112,8 @@
     "reason": "Belirttiğiniz kriterlere (Maks. 1.500.000 TL bütçe, SUV kasa ve Elektrikli motor) uyan hiçbir araç bulunamadı.",
     "conflicting_constraints": [
       "budget_max",
-      "body_type",
-      "fuel_type"
+      "body_types",
+      "fuel_types"
     ],
     "suggestions": [
       {
@@ -124,7 +124,7 @@
         "additional_matches_unlocked": 1
       },
       {
-        "constraint": "fuel_type",
+        "constraint": "fuel_types",
         "current_value": "electric",
         "suggested_value": "petrol",
         "message": "Yakıt tercihini benzinli olarak esnetirseniz Dacia Duster (1.250.000 TL) bütçenize dahil olacaktır.",

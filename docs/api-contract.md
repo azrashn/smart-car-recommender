@@ -21,6 +21,7 @@
 7. [POST /api/recommendations](#7-post-apirecommendations)
 8. [GET /api/compare](#8-get-apicompare)
 9. [POST /api/scenarios](#9-post-apiscenarios)
+10. [GET /api/scenarios/break-even](#10-get-apiscenariosbreak-even)
 
 ---
 
@@ -517,7 +518,7 @@ The engine reads:
   "status": "conflict",
   "has_conflict": true,
   "reason": "Belirttiğiniz kriterlere uyan hiçbir araç bulunamadı.",
-  "conflicting_constraints": ["budget_max", "fuel_type"],
+  "conflicting_constraints": ["budget_max", "fuel_types"],
   "suggestions": [
     {
       "constraint": "budget_max",
@@ -537,73 +538,147 @@ The engine reads:
 
 **Owner:** @SudeKarakoc1 (M5)
 
-> [!NOTE]
-> DRAFT – M5 owner (@SudeKarakoc1) to confirm fields and cost calculation details.
-
-Returns a side-by-side comparison of 2–3 vehicles with estimated annual costs.
+Returns a side-by-side comparison of 2–3 vehicles with their estimated annual energy cost
+(FR-10, FR-11). Vehicles are returned in the same order as in `ids`.
 
 ### Query parameters
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `ids` | string | **Yes** | Comma-separated vehicle IDs, e.g. `1,2,3` (2–3 IDs) |
-| `annual_km` | integer | No | Used for fuel cost estimate; default 15 000 |
-| `fuel_price_try` | number | No | Fuel price per litre/kWh in TRY; default from config |
+| `ids` | string | **Yes** | Comma-separated vehicle IDs, e.g. `1,2,3` (2–3 IDs). Spaces are allowed (`1, 2`). |
+| `annual_km` | integer | No | Annual distance in km; default `15000`, allowed `0`–`1000000`. `0` is valid and gives a cost of `0`. |
+| `petrol_price_try` | number | No | Petrol price in TRY per litre (also used for hybrids); `0`–`10000`; default from `app/cost/defaults.py` |
+| `diesel_price_try` | number | No | Diesel price in TRY per litre; `0`–`10000`; default from `app/cost/defaults.py` |
+| `electricity_price_try` | number | No | Electricity price in TRY per kWh; `0`–`10000`; default from `app/cost/defaults.py` |
 
-### Response `200 OK` — DRAFT
+### Error rules
+
+| Case | Status |
+|---|---|
+| `ids` missing | `422` (FastAPI default format, see §2) |
+| 1 ID, or 4 or more IDs | `422` |
+| Duplicate ID (e.g. `1,1`) | `422` |
+| Invalid ID format: empty item (`1,,2`), non-integer (`1,abc`), ID < 1 (`0,1`, `-1,2`) | `422` |
+| `annual_km` or a price outside its allowed range | `422` (FastAPI default format, see §2) |
+| One or more IDs not in the catalogue | `404` |
+
+There is **no silent truncation**: extra IDs are an error, never dropped.
+
+### Response `200 OK` — `CompareResponse`
 
 ```json
 {
   "vehicles": [
     {
-      "id": 3,
-      "brand": "Toyota",
-      "model": "Corolla",
-      "variant": "1.8 Hybrid Dream",
-      "price_try": 1820000,
-      "fuel_type": "hybrid",
-      "transmission": "automatic",
-      "consumption_l_100km": 4.5,
-      "power_hp": 140,
-      "seats": 5,
-      "trunk_l": 471,
-      "euro_ncap_stars": 5,
-      "estimated_annual_cost_try": 31500.0
-    },
-    {
-      "id": 5,
-      "brand": "Peugeot",
-      "model": "2008",
-      "variant": "1.2 PureTech Allure",
-      "price_try": 1750000,
+      "id": 2,
+      "brand": "Hyundai",
+      "model": "i20",
+      "variant": "1.0 T-GDI 90 PS 7DCT Jump",
+      "year": 2026,
+      "body_type": "hatchback",
       "fuel_type": "petrol",
       "transmission": "automatic",
-      "consumption_l_100km": 5.9,
+      "price_try": 1759000,
+      "price_checked_at": "2026-11-19",
+      "consumption_l_100km": 6.3,
+      "consumption_kwh_100km": null,
+      "power_hp": 90,
+      "seats": 5,
+      "trunk_l": 352,
+      "euro_ncap_stars": 4,
+      "spec_source_url": "https://www.hyundai.com/...",
+      "price_source_url": "https://www.hyundai.com/tr/tr/satis/fiyat-listesi.html",
+      "annual_cost_try": 64666
+    },
+    {
+      "id": 4,
+      "brand": "Opel",
+      "model": "Astra",
+      "variant": "1.5 130 HP Dizel AT8 Edition",
+      "year": 2026,
+      "body_type": "hatchback",
+      "fuel_type": "diesel",
+      "transmission": "automatic",
+      "price_try": 2350000,
+      "price_checked_at": "2026-11-19",
+      "consumption_l_100km": 4.9,
+      "consumption_kwh_100km": null,
       "power_hp": 130,
       "seats": 5,
-      "trunk_l": 434,
-      "euro_ncap_stars": 4,
-      "estimated_annual_cost_try": 41300.0
+      "trunk_l": null,
+      "euro_ncap_stars": null,
+      "spec_source_url": "https://www.opel.com.tr/...",
+      "price_source_url": "https://fiyatlisteleri.opel.com.tr/tum-araclar",
+      "annual_cost_try": 62181
     }
   ],
-  "annual_km_used": 15000,
-  "fuel_price_try_used": 47.0
+  "differences": {
+    "price_try": [2],
+    "annual_cost_try": [4],
+    "power_hp": [4],
+    "trunk_l": [],
+    "seats": [],
+    "euro_ncap_stars": []
+  },
+  "assumptions": {
+    "annual_km": 15000,
+    "petrol_price_try": 68.43,
+    "diesel_price_try": 84.6,
+    "electricity_price_try": 9.95,
+    "prices_checked_at": "2026-11-27"
+  }
+}
+```
+
+**Notes**
+
+- `annual_cost_try = annual_km / 100 × consumption × unit price`, rounded half up to an
+  integer TRY. Electric vehicles use `consumption_kwh_100km` and the electricity price;
+  all others use `consumption_l_100km`. Units are never converted.
+- Hybrids use the **petrol** price.
+- If a vehicle has no consumption value, `annual_cost_try` is `null` (never `0`, NFR-04),
+  even when `annual_km` is `0`.
+- `differences` maps a field name to the IDs of the vehicles with the best value. It only
+  contains unit-independent fields: lower is better for `price_try` and `annual_cost_try`;
+  higher is better for `power_hp`, `trunk_l`, `seats` and `euro_ncap_stars`. Consumption
+  fields are **not** compared (L/100 km and kWh/100 km are different units).
+- In `differences`, vehicles with a `null` value are skipped. The list is empty when fewer
+  than two vehicles have a value or when all values are equal. On a tie for the best value
+  (but not all equal), every tied ID is listed.
+- `assumptions` echoes the inputs actually used. Default prices are example values from
+  `app/cost/defaults.py`; the UI shows them as "example price, checked on
+  `prices_checked_at`".
+
+### Response `404 Not Found`
+
+```json
+{
+  "detail": "Vehicles not found: [999999]"
 }
 ```
 
 ### Response `422 Unprocessable Entity`
 
-FastAPI default format (see §2):
+Invalid `ids` values return a plain message:
+
+```json
+{
+  "detail": "ids must contain 2 to 3 vehicle IDs."
+}
+```
+
+A missing `ids` parameter or an out-of-range `annual_km` / price uses the FastAPI default
+format (see §2):
 
 ```json
 {
   "detail": [
     {
-      "type": "value_error",
-      "loc": ["query", "ids"],
-      "msg": "Value error, ids must contain 2 to 3 vehicle IDs.",
-      "input": "1,2,3,4",
-      "ctx": {"error": "ids must contain 2 to 3 vehicle IDs."}
+      "type": "greater_than_equal",
+      "loc": ["query", "annual_km"],
+      "msg": "Input should be greater than or equal to 0",
+      "input": "-1",
+      "ctx": {"ge": 0}
     }
   ]
 }
@@ -664,8 +739,9 @@ Designed for Scenario Lab live sliders (T50, T51).
 
 All `overrides` fields are optional. `annual_km` is 1 000 – 200 000. If neither
 `overrides.annual_km` nor `preference.annual_km` is given, 15 000 km is assumed.
-Defaults: petrol 71.20, diesel 95.20 TRY/L, electricity 8.50 TRY/kWh (see
-`app/scenarios/service.py` for sources and dates). The `*_used` response fields return
+Defaults: petrol 68.43, diesel 84.60 TRY/L, electricity 9.95 TRY/kWh, checked on
+27 Nov 2026 (single source: `app/cost/defaults.py`, shared with `/api/compare` and
+`/api/recommendations`; sources in `docs/cost-model.md`). The `*_used` response fields return
 the values that were applied, so a client can initialise its controls from a call with
 empty `overrides`.
 
@@ -745,10 +821,86 @@ Invalid input (e.g. `annual_km` < 1 000, unknown override key) returns `422`.
   },
   "annual_km_used": 40000,
   "fuel_price_try_used": 55.0,
-  "diesel_price_try_used": 73.54,
+  "diesel_price_try_used": 68.0,
   "electricity_price_try_used": 8.5
 }
 ```
+
+---
+
+## 10. GET /api/scenarios/break-even
+
+**Module:** M6 (Scenario Lab) · **Task:** T53
+
+Compares the purchase price of two cars with the energy cost they save per km. After how
+many km does the pricier car pay back its extra price through lower energy cost? If it
+never does, the response says so. Only **energy cost** is included; insurance, tax,
+maintenance, resale value and financing are not.
+
+### Query parameters
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `vehicle_a` | integer (≥ 1) | yes | ID of the first vehicle. |
+| `vehicle_b` | integer (≥ 1) | yes | ID of the second vehicle. Must differ from `vehicle_a`. |
+| `annual_km` | integer (1 000 – 200 000) | no | Only used to turn km into years. Default 15 000. |
+| `fuel_price_try` | number (> 0, ≤ 1 000) | no | Petrol TRY/L. Diesel keeps its default ratio to petrol (same rule as §9). |
+| `electricity_price_try` | number (> 0, ≤ 1 000) | no | Electricity TRY/kWh (electric cars). |
+
+Defaults for prices are the same as in §9, so the numbers match the Scenario Lab sliders.
+
+### Calculation
+
+```
+energy_cost_per_km    = consumption_per_100km / 100 * unit_price     (M5 cost calculator)
+saving_per_km         = energy_cost_per_km(cheaper car) - energy_cost_per_km(pricier car)
+break_even_km         = |price_a - price_b| / saving_per_km          (only if saving_per_km > 0)
+break_even_years      = break_even_km / annual_km
+```
+
+`annual_km` does not change `break_even_km`, only `break_even_years`.
+
+### Response `200 OK` — `BreakEvenResult`
+
+```json
+{
+  "status": "ok",
+  "vehicle_a": {
+    "id": 10, "brand": "Togg", "model": "T10X", "variant": "V1 RWD Uzun Menzil",
+    "fuel_type": "electric", "price_try": 2219668, "energy_cost_per_km_try": 1.9601
+  },
+  "vehicle_b": {
+    "id": 30, "brand": "Peugeot", "model": "E-2008", "variant": "Allure 115kW",
+    "fuel_type": "electric", "price_try": 2245000, "energy_cost_per_km_try": 1.5422
+  },
+  "pricier_vehicle_id": 30,
+  "price_difference_try": 25332,
+  "saving_per_km_try": 0.4179,
+  "break_even_km": 60617,
+  "break_even_years": 4.0,
+  "annual_km_used": 15000,
+  "fuel_price_try_used": 68.43,
+  "diesel_price_try_used": 84.6,
+  "electricity_price_try_used": 9.95
+}
+```
+
+| `status` | Meaning | `break_even_km`, `break_even_years` |
+|---|---|---|
+| `ok` | The pricier car saves energy cost and pays back after `break_even_km`. | set |
+| `never` | The pricier car saves nothing (`saving_per_km_try` ≤ 0): the price difference is never paid back. | `null` |
+| `no_price_difference` | Both cars cost the same, there is nothing to pay back. | `null` |
+| `missing_consumption` | A car has no consumption value. Nothing is estimated (NFR-04). | `null` |
+
+`never` is a normal `200` answer, not an error. `energy_cost_per_km_try` is `null` for a car
+without consumption data.
+
+### Errors
+
+| Status | When |
+|---|---|
+| `404` | A vehicle ID is not in the catalogue (`detail` lists the missing IDs). |
+| `422` | Same ID twice, missing or non-integer ID, or a value outside the bounds above. |
 
 ---
 
@@ -797,4 +949,7 @@ Helper: `app.schemas.preference.priority_weight(Priority.high)` → `3`
 |---|---|---|---|
 | 1 | `transmission` in Preference is currently a **single value** (`manual`\|`automatic`\|`null`), matching `filter_by_transmission` in `filters.py` which takes a single string. If M3 needs to accept *multiple* transmissions (e.g. `["manual","automatic"]`), the field must change to `list[Literal[...]]`. | M2, M3 | @karya-karya, @fatihoguzkaya |
 | 2 | ~~`POST /api/scenarios` partial priorities~~ **Resolved (T50):** unset keys keep the base preference value. | M2, M6 | @azrashn, @fatihoguzkaya |
-| 3 | `GET /api/compare` takes `ids` as a comma-separated query string. Confirm 2–3 vehicle limit and whether a 4th vehicle should return 422 or silently truncate. | M5 | @SudeKarakoc1 |
+
+**Resolved**
+
+- Q3: 2-3 vehicles; 1 or 4+ returns 422, no silent truncation.

@@ -6,6 +6,7 @@ Bu servis, kullanıcı tercihlerini (Preference) alarak:
 3. Eşleşen araçlar varsa TAM katalog sınırları üzerinden ağırlıklı puanlama (T22) ile
    en yüksek puanlı ilk 5 aracı seçer.
 4. Güçlü/zayıf yan etiketlerini ve şablon açıklamasını ekleyerek RecommendationResult döner.
+5. Yıllık tahmini enerji maliyetini (T40 / FR-11) ``app.cost.calculator`` ile hesaplar.
 """
 
 from __future__ import annotations
@@ -15,6 +16,8 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
 from app.config import get_settings
+from app.cost.calculator import annual_cost_for_vehicle
+from app.cost.defaults import DEFAULT_ANNUAL_KM, DEFAULT_ENERGY_PRICES
 from app.engine.filters import evaluate_hard_filters
 from app.engine.scoring import compute_catalogue_bounds, score_and_rank_vehicles
 from app.schemas.preference import Preference
@@ -31,6 +34,7 @@ from app.schemas.vehicle import Vehicle
 # ==============================================================================
 # 1. Araç Verisini Yükleme (data/vehicles.csv — T04 gelince DB kullanılacak)
 # ==============================================================================
+
 
 def load_catalog_vehicles(csv_path: Optional[Path] = None) -> List[Vehicle]:
     """Katalogdaki gerçek araçları ``data/vehicles.csv`` dosyasından yükler.
@@ -57,55 +61,87 @@ def _get_attr(vehicle: Any, field: str) -> Any:
     return getattr(vehicle, field)
 
 
+def _to_optional_float(value: Any) -> Optional[float]:
+    """Sayısal tüketim verilerini doğrular; eksik veya geçersizse None döner."""
+    if value is None or value == "":
+        return None
+    try:
+        val = float(value)
+        return val if val > 0 else None
+    except (ValueError, TypeError):
+        return None
+
+
 # ==============================================================================
-# 2. Güçlü ve Zayıf Yönleri Belirleme (Deterministik Kural Tabanlı)
+# 2. Güçlü ve Zayıf Yönleri Belirleme (Deterministik Kural Tabanlı, TR/EN)
 # ==============================================================================
+
 
 def _extract_strengths_and_weaknesses(
     vehicle: Any,
     sub_scores: Dict[str, Optional[float]],
+    language: str = "tr",
 ) -> Tuple[List[str], List[str]]:
     """Bir aracın alt puanlarına göre güçlü ve zayıf yön etiketlerini üretir."""
+    is_en = language == "en"
     strengths: List[str] = []
     weaknesses: List[str] = []
 
     fuel_score = sub_scores.get("fuel_economy")
     if fuel_score is not None:
         if fuel_score >= 80.0:
-            strengths.append("Yüksek yakıt/enerji verimliliği")
+            strengths.append(
+                "High fuel/energy efficiency" if is_en else "Yüksek yakıt/enerji verimliliği"
+            )
         elif fuel_score <= 40.0:
-            weaknesses.append("Sınıfına göre yüksek yakıt tüketimi")
+            weaknesses.append(
+                "High fuel consumption for its class"
+                if is_en
+                else "Sınıfına göre yüksek yakıt tüketimi"
+            )
 
     budget_score = sub_scores.get("budget_fit")
     if budget_score is not None:
         if budget_score >= 80.0:
-            strengths.append("Bütçeye göre yüksek fiyat avantajı")
+            strengths.append(
+                "High price advantage within budget"
+                if is_en
+                else "Bütçeye göre yüksek fiyat avantajı"
+            )
         elif budget_score <= 35.0:
-            weaknesses.append("Bütçe sınırına yakın fiyat")
+            weaknesses.append(
+                "Price close to budget limit" if is_en else "Bütçe sınırına yakın fiyat"
+            )
 
     space_score = sub_scores.get("interior_space")
     if space_score is not None:
         if space_score >= 80.0:
-            strengths.append("Geniş bagaj ve yaşam alanı")
+            strengths.append(
+                "Spacious boot and passenger room" if is_en else "Geniş bagaj ve yaşam alanı"
+            )
         elif space_score <= 40.0:
-            weaknesses.append("Sınırlı bagaj hacmi")
+            weaknesses.append("Limited boot capacity" if is_en else "Sınırlı bagaj hacmi")
 
     perf_score = sub_scores.get("performance")
     if perf_score is not None:
         if perf_score >= 80.0:
-            strengths.append("Güçlü motor performansı")
+            strengths.append("Strong engine performance" if is_en else "Güçlü motor performansı")
         elif perf_score <= 40.0:
-            weaknesses.append("Düşük motor gücü")
+            weaknesses.append("Low engine power" if is_en else "Düşük motor gücü")
 
     safety_score = sub_scores.get("safety")
     if safety_score is not None:
         if safety_score >= 90.0:
-            strengths.append("5 yıldızlı Euro NCAP güvenlik derecesi")
+            strengths.append(
+                "5-star Euro NCAP safety rating"
+                if is_en
+                else "5 yıldızlı Euro NCAP güvenlik derecesi"
+            )
         elif safety_score <= 60.0:
-            weaknesses.append("Orta seviye güvenlik skoru")
+            weaknesses.append("Moderate safety score" if is_en else "Orta seviye güvenlik skoru")
 
     if not strengths:
-        strengths.append("Dengeli genel özellikler")
+        strengths.append("Balanced overall features" if is_en else "Dengeli genel özellikler")
 
     return strengths, weaknesses
 
@@ -114,9 +150,12 @@ def _generate_template_explanation(
     brand: str,
     model: str,
     strengths: List[str],
+    language: str = "tr",
 ) -> str:
-    """Yapay zeka kapalıyken dönecek şablon açıklama metni."""
+    """Yapay zeka kapalıyken dönecek şablon açıklama metni (TR/EN)."""
     strength_text = ", ".join(strengths[:2]).lower()
+    if language == "en":
+        return f"{brand} {model} is the most balanced option matching your criteria, especially with its {strength_text}."
     return f"{brand} {model}, özellikle {strength_text} ile belirlediğiniz kriterlere en uygun dengeli seçenektir."
 
 
@@ -124,12 +163,15 @@ def _generate_template_explanation(
 # 3. Çelişki ve Gevşetme Analizi (Hiç Araç Bulunamadığında)
 # ==============================================================================
 
+
 def _build_conflict_report(
     vehicles: Sequence[Any],
     criteria: Dict[str, Any],
     eliminated_counts: Dict[str, int],
+    language: str = "tr",
 ) -> ConflictReport:
     """Kriterlere uyan araç çıkmadığında detaylı çelişki raporu oluşturur."""
+    is_en = language == "en"
     conflicting_keys = [k for k, count in eliminated_counts.items() if count > 0]
     suggestions: List[RelaxationSuggestion] = []
 
@@ -146,17 +188,24 @@ def _build_conflict_report(
             cheapest_price = int(_get_attr(cheapest, "price_try"))
             if cheapest_price > budget_max:
                 unlocked_count = len(
-                    [c for c in candidates_without_budget if int(_get_attr(c, "price_try")) <= cheapest_price]
+                    [
+                        c
+                        for c in candidates_without_budget
+                        if int(_get_attr(c, "price_try")) <= cheapest_price
+                    ]
+                )
+                cheapest_price_tr = f"{cheapest_price:,}".replace(",", ".")
+                msg = (
+                    f"Increasing your budget to {cheapest_price:,} TRY unlocks {unlocked_count} new vehicle option(s)."
+                    if is_en
+                    else f"Bütçenizi {cheapest_price_tr} TL seviyesine çıkarırsanız {unlocked_count} yeni araç seçeneği açılacaktır."
                 )
                 suggestions.append(
                     RelaxationSuggestion(
                         constraint="budget_max",
                         current_value=budget_max,
                         suggested_value=cheapest_price,
-                        message=(
-                            f"Bütçenizi {cheapest_price:,} TL seviyesine çıkarırsanız "
-                            f"{unlocked_count} yeni araç seçeneği açılacaktır."
-                        ),
+                        message=msg,
                         additional_matches_unlocked=unlocked_count,
                     )
                 )
@@ -167,12 +216,17 @@ def _build_conflict_report(
         relaxed_criteria = dict(criteria, fuel_types=[])
         unlocked, _ = evaluate_hard_filters(vehicles, relaxed_criteria)
         if unlocked:
+            msg = (
+                f"Relaxing your fuel preference unlocks {len(unlocked)} new vehicle(s) within your budget."
+                if is_en
+                else f"Yakıt tercihinizi esnetirseniz {len(unlocked)} yeni araç bütçenize dahil olacaktır."
+            )
             suggestions.append(
                 RelaxationSuggestion(
                     constraint="fuel_types",
                     current_value=fuel_types,
                     suggested_value="any",
-                    message=f"Yakıt tercihinizi esnetirseniz {len(unlocked)} yeni araç bütçenize dahil olacaktır.",
+                    message=msg,
                     additional_matches_unlocked=len(unlocked),
                 )
             )
@@ -183,12 +237,17 @@ def _build_conflict_report(
         relaxed_criteria = dict(criteria, transmission=None)
         unlocked, _ = evaluate_hard_filters(vehicles, relaxed_criteria)
         if unlocked:
+            msg = (
+                f"Setting transmission to 'Any' unlocks {len(unlocked)} new vehicle(s)."
+                if is_en
+                else f"Vites tercihini 'Farketmez' olarak esnetirseniz {len(unlocked)} yeni araç açılacaktır."
+            )
             suggestions.append(
                 RelaxationSuggestion(
                     constraint="transmission",
                     current_value=transmission,
                     suggested_value="any",
-                    message=f"Vites tercihini 'Farketmez' olarak esnetirseniz {len(unlocked)} yeni araç açılacaktır.",
+                    message=msg,
                     additional_matches_unlocked=len(unlocked),
                 )
             )
@@ -199,12 +258,17 @@ def _build_conflict_report(
         relaxed_criteria = dict(criteria, body_types=[])
         unlocked, _ = evaluate_hard_filters(vehicles, relaxed_criteria)
         if unlocked:
+            msg = (
+                f"Considering other body types unlocks {len(unlocked)} new vehicle option(s)."
+                if is_en
+                else f"Farklı kasa tiplerini de değerlendirirseniz {len(unlocked)} yeni araç seçeneği bulunabilir."
+            )
             suggestions.append(
                 RelaxationSuggestion(
                     constraint="body_types",
                     current_value=body_types,
                     suggested_value="any",
-                    message=f"Farklı kasa tiplerini de değerlendirirseniz {len(unlocked)} yeni araç seçeneği bulunabilir.",
+                    message=msg,
                     additional_matches_unlocked=len(unlocked),
                 )
             )
@@ -216,23 +280,34 @@ def _build_conflict_report(
         unlocked, _ = evaluate_hard_filters(vehicles, relaxed_criteria)
         if unlocked:
             max_available_seats = max(int(_get_attr(v, "seats")) for v in unlocked)
+            msg = (
+                f"Lowering minimum seats to {max_available_seats} unlocks {len(unlocked)} new vehicle option(s)."
+                if is_en
+                else f"Minimum koltuk sayısını {max_available_seats} olarak esnetirseniz {len(unlocked)} yeni araç seçeneği açılacaktır."
+            )
             suggestions.append(
                 RelaxationSuggestion(
                     constraint="seats_min",
                     current_value=seats_min,
                     suggested_value=max_available_seats,
-                    message=(
-                        f"Minimum koltuk sayısını {max_available_seats} olarak esnetirseniz "
-                        f"{len(unlocked)} yeni araç seçeneği açılacaktır."
-                    ),
+                    message=msg,
                     additional_matches_unlocked=len(unlocked),
                 )
             )
 
-    reason = "Belirttiğiniz sert kısıtlara (bütçe, vites, yakıt, koltuk veya kasa) uyan hiçbir araç bulunamadı."
+    reason = (
+        "No vehicles matched the specified hard constraints (budget, transmission, fuel, seats, or body type)."
+        if is_en
+        else "Belirttiğiniz sert kısıtlara (bütçe, vites, yakıt, koltuk veya kasa) uyan hiçbir araç bulunamadı."
+    )
     explanation = (
-        "Seçtiğiniz kriter kombinasyonu mevcut pazar seçeneklerini tamamen daraltmaktadır. "
-        "Yukarıdaki esnetme önerilerini değerlendirebilirsiniz."
+        "The combination of criteria selected eliminates all available market options. "
+        "You can consider the relaxation suggestions above."
+        if is_en
+        else (
+            "Seçtiğiniz kriter kombinasyonu mevcut pazar seçeneklerini tamamen daraltmaktadır. "
+            "Yukarıdaki esnetme önerilerini değerlendirebilirsiniz."
+        )
     )
 
     return ConflictReport(
@@ -249,6 +324,7 @@ def _build_conflict_report(
 # 4. Ana Öneri Üretim Fonksiyonu
 # ==============================================================================
 
+
 def generate_recommendations(
     preference: Union[Preference, Dict[str, Any]],
     vehicles: Optional[Sequence[Any]] = None,
@@ -259,8 +335,11 @@ def generate_recommendations(
     - preference: Doğrulanmış ``Preference`` nesnesi (sözlük verilirse doğrulanır).
     - vehicles: Test için opsiyonel araç havuzu (verilmezse ``data/vehicles.csv``'den yüklenir).
     """
-    pref = preference if isinstance(preference, Preference) else Preference.model_validate(preference)
+    pref = (
+        preference if isinstance(preference, Preference) else Preference.model_validate(preference)
+    )
     candidate_pool: Sequence[Any] = vehicles if vehicles is not None else load_catalog_vehicles()
+    lang = getattr(pref, "language", "tr") or "tr"
 
     # 1. Sert kısıt filtrelerini Preference.hard_filter_criteria() ile uygula
     criteria = pref.hard_filter_criteria()
@@ -268,7 +347,7 @@ def generate_recommendations(
 
     # 2. Hiç araç kalmadıysa -> Çelişki raporu (ConflictReport)
     if not filtered_vehicles:
-        return _build_conflict_report(candidate_pool, criteria, eliminated)
+        return _build_conflict_report(candidate_pool, criteria, eliminated, language=lang)
 
     # 3. Öncelik ağırlıklarını ScoringPriorities.weights() üzerinden al (low=1, medium=2, high=3)
     weights = pref.priorities.weights()
@@ -282,11 +361,13 @@ def generate_recommendations(
     )
 
     # 5. İlk 5 aracı RecommendationItem formatına çevir
+    raw_annual_km = getattr(pref, "annual_km", None)
+    annual_km = DEFAULT_ANNUAL_KM if raw_annual_km is None else raw_annual_km
     top_5_items: List[RecommendationItem] = []
     for item in ranked_results[:5]:
         v = item["vehicle"]
         sub_scores = item["sub_scores"]
-        strengths, weaknesses = _extract_strengths_and_weaknesses(v, sub_scores)
+        strengths, weaknesses = _extract_strengths_and_weaknesses(v, sub_scores, language=lang)
 
         brand = str(_get_attr(v, "brand"))
         model = str(_get_attr(v, "model"))
@@ -307,6 +388,21 @@ def generate_recommendations(
             safety=sub_scores.get("safety"),
         )
 
+        # Yıllık enerji maliyeti hesabı (T40 / FR-11)
+        cons_l = _to_optional_float(_get_attr(v, "consumption_l_100km"))
+        cons_kwh = _to_optional_float(_get_attr(v, "consumption_kwh_100km"))
+        try:
+            calc_cost = annual_cost_for_vehicle(
+                fuel_type,
+                annual_km,
+                cons_l,
+                cons_kwh,
+                DEFAULT_ENERGY_PRICES,
+            )
+        except ValueError:
+            calc_cost = None
+        estimated_cost = round(calc_cost, 2) if calc_cost is not None else None
+
         top_5_items.append(
             RecommendationItem(
                 rank=item["rank"],
@@ -323,7 +419,8 @@ def generate_recommendations(
                 score_breakdown=breakdown,
                 strengths=strengths,
                 weaknesses=weaknesses,
-                explanation=_generate_template_explanation(brand, model, strengths),
+                explanation=_generate_template_explanation(brand, model, strengths, language=lang),
+                estimated_annual_cost_try=estimated_cost,
             )
         )
 
