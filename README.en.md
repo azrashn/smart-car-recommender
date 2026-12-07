@@ -107,6 +107,10 @@ uvicorn app.main:app --reload
 
 Open <http://127.0.0.1:8000> — API docs: <http://127.0.0.1:8000/docs>
 
+- **Catalogue API (T05):** `GET /api/vehicles` (`brand`, `fuel_type`, `body_type`, `transmission`, `min_price`, `max_price`, `limit`, `offset`) and `GET /api/vehicles/{id}` endpoints are enabled.
+
+> **Note (`app.db.seed`):** Validates `data/vehicles.csv` against `app.schemas.vehicle.Vehicle` before seeding the `vehicles` table (`app/db/models.py`). Fails fast without writing if the header is invalid, duplicate IDs exist, required source/date fields are empty, or enum values are invalid; safe to re-run idempotently.
+
 ### Enabling AI (optional)
 
 1. Get an API key from [Google AI Studio](https://aistudio.google.com/).

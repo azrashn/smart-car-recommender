@@ -87,3 +87,51 @@ class ScenarioResult(BaseModel):
 
 # Response union for the endpoint (no matches -> same ConflictReport as /api/recommendations).
 ScenarioResponse = ScenarioResult | ConflictReport
+
+
+# --- Break-even km between two vehicles (T53) ----------------------------------------
+class BreakEvenVehicle(BaseModel):
+    """One of the two compared vehicles, with its energy cost per km."""
+
+    id: int
+    brand: str
+    model: str
+    variant: str
+    fuel_type: str
+    price_try: int
+    energy_cost_per_km_try: Optional[float] = Field(
+        None, description="Energy cost per km (TRY); null if consumption data is missing."
+    )
+
+
+class BreakEvenResult(BaseModel):
+    """Does the higher purchase price of one car pay back through lower energy cost?
+
+    Energy cost only: insurance, tax, maintenance, resale value and financing are not included.
+    """
+
+    status: Literal["ok", "never", "no_price_difference", "missing_consumption"] = Field(
+        description=(
+            "ok = pays back after break_even_km; never = the more expensive car does not save "
+            "energy cost; no_price_difference = same price; missing_consumption = cannot be "
+            "calculated (never estimated)."
+        )
+    )
+    vehicle_a: BreakEvenVehicle
+    vehicle_b: BreakEvenVehicle
+    pricier_vehicle_id: Optional[int] = Field(
+        None, description="ID of the vehicle with the higher price; null if prices are equal."
+    )
+    price_difference_try: int
+    saving_per_km_try: Optional[float] = Field(
+        None,
+        description="Energy cost the pricier car saves per km (negative = it costs more to run).",
+    )
+    break_even_km: Optional[int] = Field(
+        None, description="Km after which the extra price is paid back."
+    )
+    break_even_years: Optional[float] = Field(None, description="break_even_km / annual_km_used.")
+    annual_km_used: int
+    fuel_price_try_used: float
+    diesel_price_try_used: float
+    electricity_price_try_used: float
