@@ -92,10 +92,15 @@
       option.textContent = language.name;
       select.appendChild(option);
     });
-    select.value = htmlLang === "en" ? "en" : "tr";
-
-    // TODO(T15): i18n.js handles the "change" event (load tr.json / en.json,
-    // update data-i18n texts and <html lang>). Until then it does nothing.
+    var i18n = window.AutoMatchI18n;
+    select.value = i18n ? i18n.getLanguage() : (htmlLang === "en" ? "en" : "tr");
+    select.addEventListener("change", function () {
+      if (!i18n) { return; }
+      // If loading the language fails, setLanguage keeps the old one; resync.
+      i18n.setLanguage(select.value).then(function () {
+        select.value = i18n.getLanguage();
+      });
+    });
 
     wrapper.appendChild(label);
     wrapper.appendChild(select);
