@@ -13,7 +13,10 @@ from app.catalog.router import get_catalog_db
 from app.config import DATA_DIR, get_settings
 from app.db.seed import seed_from_csv
 from app.db.session import create_engine_from_url, get_engine, get_session_factory
+from app.engine.service import load_catalog_vehicles
 from app.main import create_app
+
+MAX_LIMIT = 100  # API maximum page size; the whole catalogue fits in one page.
 
 
 @pytest.fixture
@@ -54,14 +57,18 @@ def client(isolated_settings: Path, tmp_path: Path) -> Generator[TestClient, Non
     app.dependency_overrides.clear()
 
 
-def test_list_vehicles_returns_all_seeded_items(client: TestClient) -> None:
-    response = client.get("/api/vehicles")
+def test_list_vehicles_returns_all_seeded_items(
+    client: TestClient, isolated_settings: Path
+) -> None:
+    # Count comes from the CSV itself, so data PRs that add vehicles never break this test.
+    expected_ids = sorted(v.id for v in load_catalog_vehicles(isolated_settings))
+
+    response = client.get("/api/vehicles", params={"limit": MAX_LIMIT})
+
     assert response.status_code == 200
     body = response.json()
-    assert body["total"] >= 10
-    assert len(body["items"]) == body["total"]
-    ids = [item["id"] for item in body["items"]]
-    assert ids == sorted(ids)
+    assert body["total"] == len(expected_ids)
+    assert [item["id"] for item in body["items"]] == expected_ids
 
 
 def test_filter_by_brand_fuel_body_transmission_and_price(client: TestClient) -> None:
@@ -88,7 +95,7 @@ def test_filter_by_brand_fuel_body_transmission_and_price(client: TestClient) ->
 
 
 def test_pagination_limit_and_offset(client: TestClient) -> None:
-    all_items = client.get("/api/vehicles").json()["items"]
+    all_items = client.get("/api/vehicles", params={"limit": MAX_LIMIT}).json()["items"]
     page = client.get("/api/vehicles", params={"limit": 2, "offset": 1}).json()
     assert page["total"] == len(all_items)
     assert [item["id"] for item in page["items"]] == [
