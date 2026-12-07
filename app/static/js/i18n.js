@@ -3,6 +3,7 @@
  *
  * HTML:  <h1 data-i18n="results.title">Sonuçlar</h1>
  *        <input data-i18n-attr="placeholder:survey.x;aria-label:survey.y">
+ *        <p data-i18n="a.note" data-i18n-params='{"date":"07.12.2026"}'>  ({date} in the text)
  * JS:    AutoMatchI18n.t("results.count", { n: 3 })
  *
  * The text inside the HTML is only a fallback (Turkish) shown until the JSON
@@ -116,6 +117,19 @@
     return interpolate(value, params);
   }
 
+  // data-i18n-params='{"date":"07.12.2026"}' fills {date} in the text.
+  // Broken JSON is ignored (text applied without params) and warned once.
+  function readParams(element) {
+    var raw = element.getAttribute("data-i18n-params");
+    if (!raw) { return null; }
+    try {
+      var params = JSON.parse(raw);
+      if (params !== null && typeof params === "object" && !Array.isArray(params)) { return params; }
+    } catch (e) { /* handled below */ }
+    warnOnce("params:" + raw, 'invalid data-i18n-params "' + raw + '"');
+    return null;
+  }
+
   function translateElement(element) {
     var dictionary = dictionaries[language];
     if (!dictionary) { return; }
@@ -125,8 +139,9 @@
       var text = lookup(dictionary, key);
       if (text === undefined) {
         warnOnce("key:" + key, 'missing key "' + key + '" for "' + language + '"');
-      } else if (element.textContent !== text) {
-        element.textContent = text;
+      } else {
+        text = interpolate(text, readParams(element));
+        if (element.textContent !== text) { element.textContent = text; }
       }
     }
 
@@ -178,7 +193,7 @@
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ["data-i18n", "data-i18n-attr"]
+      attributeFilter: ["data-i18n", "data-i18n-attr", "data-i18n-params"]
     });
   }
 
