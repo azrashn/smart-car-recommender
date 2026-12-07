@@ -80,9 +80,9 @@ def test_post_recommendations_rejects_invalid_input_with_422(
 def test_post_recommendations_conflict_report(client: TestClient) -> None:
     """Unsatisfiable constraints return ConflictReport with actionable suggestions."""
     payload = {
-        "budget_max_try": 2_150_000,
+        "budget_max_try": 2_050_000,
         "fuel_types": ["electric"],
-        "body_types": ["suv"],
+        "body_types": ["hatchback"],
     }
     response = client.post("/api/recommendations", json=payload)
 
@@ -133,7 +133,7 @@ def test_service_uses_full_catalogue_bounds_not_filtered_subset() -> None:
     """Filtering down to a single vehicle must keep its full-catalogue sub-scores."""
     vehicles = load_catalog_vehicles()
     # Very narrow filter that matches only 1 vehicle (Dacia Sandero at 1,390,000 TL)
-    pref_single = Preference(budget_max_try=1_400_000)
+    pref_single = Preference(budget_max_try=1_400_000, body_types=["hatchback"])
     res_single = generate_recommendations(pref_single, vehicles=vehicles)
 
     assert isinstance(res_single, RecommendationResult)
