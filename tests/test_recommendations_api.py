@@ -130,23 +130,30 @@ def test_missing_data_is_none_not_zero_in_score_breakdown() -> None:
 
 
 def test_service_uses_full_catalogue_bounds_not_filtered_subset() -> None:
-    """Filtering down to a single vehicle must keep its full-catalogue sub-scores."""
+    """Filtering down to the cheapest vehicles must keep their full-catalogue sub-scores."""
     vehicles = load_catalog_vehicles()
-    # Very narrow filter that matches only 1 vehicle (Dacia Sandero at 1,390,000 TL)
-    pref_single = Preference(budget_max_try=1_400_000)
-    res_single = generate_recommendations(pref_single, vehicles=vehicles)
-
+    cheapest_price = min(v.price_try for v in vehicles)
+    # Narrow filter: only the cheapest price point stays (catalogue-size independent).
+    res_single = generate_recommendations(
+        Preference(budget_max_try=cheapest_price), vehicles=vehicles
+    )
     assert isinstance(res_single, RecommendationResult)
-    assert res_single.total_matches == 1
-    sandero_single = res_single.recommendations[0]
+    assert 1 <= res_single.total_matches < len(vehicles)
 
-    # Compare against unrestricted catalogue scoring
-    pref_all = Preference(budget_max_try=10_000_000)
-    res_all = generate_recommendations(pref_all, vehicles=vehicles)
+    res_all = generate_recommendations(Preference(budget_max_try=10_000_000), vehicles=vehicles)
     assert isinstance(res_all, RecommendationResult)
-    # Sandero's performance (100 HP out of 90-530 HP) must NOT be 100.0
-    assert sandero_single.score_breakdown.performance is not None
-    assert sandero_single.score_breakdown.performance < 50.0
+    all_by_id = {r.vehicle_id: r for r in res_all.recommendations}
+
+    # Bounds come from the whole catalogue, so a narrowed run must not renormalise to 0/100.
+    for item in res_single.recommendations:
+        assert item.score_breakdown.performance is not None
+        full = next(v for v in vehicles if v.id == item.vehicle_id)
+        assert full.price_try == cheapest_price
+        if item.vehicle_id in all_by_id:
+            assert (
+                item.score_breakdown.performance
+                == all_by_id[item.vehicle_id].score_breakdown.performance
+            )
 
 
 def test_service_accepts_preference_instance() -> None:
