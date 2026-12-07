@@ -133,7 +133,7 @@ def test_service_uses_full_catalogue_bounds_not_filtered_subset() -> None:
     """Filtering down to a single vehicle must keep its full-catalogue sub-scores."""
     vehicles = load_catalog_vehicles()
     # Very narrow filter that matches only 1 vehicle (Dacia Sandero at 1,390,000 TL)
-    pref_single = Preference(budget_max_try=1_400_000, body_types=["hatchback"])
+    pref_single = Preference(budget_max_try=1_400_000)
     res_single = generate_recommendations(pref_single, vehicles=vehicles)
 
     assert isinstance(res_single, RecommendationResult)
