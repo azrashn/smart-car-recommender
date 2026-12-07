@@ -181,7 +181,7 @@
 | --- | --- | --- |
 | 31–33 | Toyota Corolla HB, Corolla Sedan, Corolla Cross | 2026-11-18 tarihinde PR #70 ile eklendi |
 | 34 | Renault Clio TCe 115 EDC | 2026-11-18 tarihinde PR #70 ile eklendi |
-| 35 | Dacia Sandero TCe 100 Expression | 2026-11-18 tarihinde PR #70 ile eklendi |
+| 35 | Dacia Sandero TCe 100 Expression | 2026-11-18 tarihinde PR #70 ile eklendi. 2026-12-07: fiyat kampanyalı 1.390.000 TL yerine Aralık 2026 liste fiyatı **1.460.000 TL** olarak düzeltildi (veri sözlüğü liste fiyatı ister) |
 
 *(Not: T02 şablonundaki uydurma `id=1 ExampleBrand` satırı T03 kapsamında gerçek araç verileri eklendiği için kaldırıldı.)*
 
