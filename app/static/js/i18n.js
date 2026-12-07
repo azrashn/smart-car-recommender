@@ -3,6 +3,8 @@
  *
  * HTML:  <h1 data-i18n="results.title">Sonuçlar</h1>
  *        <input data-i18n-attr="placeholder:survey.x;aria-label:survey.y">
+ *        <input data-i18n-placeholder="survey.x" data-i18n-aria-label="survey.y">  (shorthand;
+ *               supported: placeholder, aria-label, title, alt)
  *        <p data-i18n="a.note" data-i18n-params='{"date":"07.12.2026"}'>  ({date} in the text)
  * JS:    AutoMatchI18n.t("results.count", { n: 3 })
  *
@@ -26,6 +28,14 @@
   var LANGUAGES = ["tr", "en"];
   var LOCALES = { tr: "tr-TR", en: "en-US" };
   var JSON_BASE = "/i18n/";
+  // data-i18n-<name>="key" shorthand: sets the <name> attribute from the key.
+  var SHORTHAND_ATTRS = ["placeholder", "aria-label", "title", "alt"];
+  var OBSERVED_ATTRS = ["data-i18n", "data-i18n-attr", "data-i18n-params"].concat(
+    SHORTHAND_ATTRS.map(function (name) { return "data-i18n-" + name; })
+  );
+  var ELEMENT_SELECTOR = ["[data-i18n]", "[data-i18n-attr]"].concat(
+    SHORTHAND_ATTRS.map(function (name) { return "[data-i18n-" + name + "]"; })
+  ).join(", ");
 
   var dictionaries = {};
   var pending = {};
@@ -145,6 +155,16 @@
       }
     }
 
+    function setAttributeFromKey(attribute, attrKey) {
+      var value = lookup(dictionary, attrKey);
+      if (value === undefined) {
+        warnOnce("key:" + attrKey, 'missing key "' + attrKey + '" for "' + language + '"');
+        return;
+      }
+      value = interpolate(value, readParams(element));
+      if (element.getAttribute(attribute) !== value) { element.setAttribute(attribute, value); }
+    }
+
     var spec = element.getAttribute("data-i18n-attr");
     if (spec) {
       spec.split(";").forEach(function (pair) {
@@ -152,23 +172,27 @@
         var attribute = pair.slice(0, index).trim();
         var attrKey = pair.slice(index + 1).trim();
         if (index < 1 || !attrKey) { return; }
-        var value = lookup(dictionary, attrKey);
-        if (value === undefined) {
-          warnOnce("key:" + attrKey, 'missing key "' + attrKey + '" for "' + language + '"');
-        } else if (element.getAttribute(attribute) !== value) {
-          element.setAttribute(attribute, value);
-        }
+        setAttributeFromKey(attribute, attrKey);
       });
     }
+
+    SHORTHAND_ATTRS.forEach(function (name) {
+      var shortKey = element.getAttribute("data-i18n-" + name);
+      if (shortKey) { setAttributeFromKey(name, shortKey.trim()); }
+    });
+  }
+
+  function isTranslatable(node) {
+    return OBSERVED_ATTRS.some(function (name) { return name !== "data-i18n-params" && node.hasAttribute(name); });
   }
 
   function apply(root) {
     var scope = root || document;
-    if (scope.nodeType === 1 && (scope.hasAttribute("data-i18n") || scope.hasAttribute("data-i18n-attr"))) {
+    if (scope.nodeType === 1 && isTranslatable(scope)) {
       translateElement(scope);
     }
     if (typeof scope.querySelectorAll === "function") {
-      Array.prototype.forEach.call(scope.querySelectorAll("[data-i18n], [data-i18n-attr]"), translateElement);
+      Array.prototype.forEach.call(scope.querySelectorAll(ELEMENT_SELECTOR), translateElement);
     }
   }
 
@@ -193,7 +217,7 @@
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ["data-i18n", "data-i18n-attr", "data-i18n-params"]
+      attributeFilter: OBSERVED_ATTRS
     });
   }
 

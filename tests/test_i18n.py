@@ -41,6 +41,12 @@ class _KeyCollector(HTMLParser):
                 continue
             if name == "data-i18n":
                 self.keys.add(value.strip())
+            elif name.startswith("data-i18n-") and name not in {
+                "data-i18n-attr",
+                "data-i18n-params",
+            }:
+                # data-i18n-<attribute>="key" shorthand (placeholder, aria-label, title, ...)
+                self.keys.add(value.strip())
             elif name == "data-i18n-attr":
                 for pair in value.split(";"):
                     _, _, key = pair.partition(":")
@@ -92,3 +98,14 @@ def test_html_keys_exist_in_tr_json(page: Path) -> None:
     known = set(_flatten(_load("tr")))
 
     assert sorted(collector.keys - known) == []
+
+
+def test_key_collector_reads_all_attribute_forms() -> None:
+    collector = _KeyCollector()
+    collector.feed(
+        '<input data-i18n-placeholder="a.b" data-i18n-aria-label="c.d" '
+        'data-i18n-attr="title:e.f;alt:g.h" data-i18n-params=\'{"x":1}\'>'
+        '<p data-i18n="i.j"></p>'
+    )
+
+    assert collector.keys == {"a.b", "c.d", "e.f", "g.h", "i.j"}
