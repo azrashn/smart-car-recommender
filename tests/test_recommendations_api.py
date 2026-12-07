@@ -257,16 +257,20 @@ def test_estimated_annual_cost_calculation_and_scaling() -> None:
         ),
     ]
 
-    # 1. Default annual_km = 15,000
+    from app.cost.defaults import DEFAULT_ANNUAL_KM, DEFAULT_ENERGY_PRICES
+
+    # 1. Default annual_km = DEFAULT_ANNUAL_KM (15,000)
     pref_default = Preference(budget_max_try=2_000_000)
     res_default = generate_recommendations(pref_default, vehicles=vehicles)
     assert isinstance(res_default, RecommendationResult)
 
     by_model = {r.model: r for r in res_default.recommendations}
-    # 15000 / 100 * 6.0 * 71.20 = 64080.0
-    assert by_model["PetrolCar"].estimated_annual_cost_try == 64080.0
-    # 15000 / 100 * 19.7 * 8.50 = 25117.5
-    assert by_model["ElectricCar"].estimated_annual_cost_try == 25117.5
+    expected_petrol = round(DEFAULT_ANNUAL_KM / 100 * 6.0 * DEFAULT_ENERGY_PRICES.petrol_per_l, 2)
+    expected_electric = round(
+        DEFAULT_ANNUAL_KM / 100 * 19.7 * DEFAULT_ENERGY_PRICES.electricity_per_kwh, 2
+    )
+    assert by_model["PetrolCar"].estimated_annual_cost_try == expected_petrol
+    assert by_model["ElectricCar"].estimated_annual_cost_try == expected_electric
     # Missing consumption -> None
     assert by_model["MissingConsCar"].estimated_annual_cost_try is None
 
@@ -275,8 +279,12 @@ def test_estimated_annual_cost_calculation_and_scaling() -> None:
     res_scaled = generate_recommendations(pref_scaled, vehicles=vehicles)
     assert isinstance(res_scaled, RecommendationResult)
     by_model_scaled = {r.model: r for r in res_scaled.recommendations}
-    assert by_model_scaled["PetrolCar"].estimated_annual_cost_try == 128160.0
-    assert by_model_scaled["ElectricCar"].estimated_annual_cost_try == 50235.0
+    assert by_model_scaled["PetrolCar"].estimated_annual_cost_try == round(
+        30_000 / 100 * 6.0 * DEFAULT_ENERGY_PRICES.petrol_per_l, 2
+    )
+    assert by_model_scaled["ElectricCar"].estimated_annual_cost_try == round(
+        30_000 / 100 * 19.7 * DEFAULT_ENERGY_PRICES.electricity_per_kwh, 2
+    )
 
 
 def test_estimated_annual_cost_handles_invalid_inputs_gracefully() -> None:
@@ -365,3 +373,28 @@ def test_recommendations_determinism_and_weight_sensitivity() -> None:
     res_perf = generate_recommendations(pref_perf, vehicles=vehicles)
     assert isinstance(res_perf, RecommendationResult)
     assert res_perf.recommendations[0].model == "FastCar"
+
+
+def test_estimated_annual_cost_uses_shared_cost_defaults() -> None:
+    """Engine must use app.cost.defaults so /api/recommendations matches /api/compare."""
+    from app.cost.calculator import annual_cost_for_vehicle
+    from app.cost.defaults import DEFAULT_ANNUAL_KM, DEFAULT_ENERGY_PRICES
+
+    diesel_car = _make_vehicle_dict(
+        id=99,
+        brand="Opel",
+        model="Astra",
+        fuel_type="diesel",
+        consumption_l_100km=4.9,
+        consumption_kwh_100km=None,
+        price_try=2_350_000,
+    )
+    pref = Preference(budget_max_try=3_000_000)
+    res = generate_recommendations(pref, vehicles=[diesel_car])
+    assert isinstance(res, RecommendationResult)
+
+    expected = round(
+        annual_cost_for_vehicle("diesel", DEFAULT_ANNUAL_KM, 4.9, None, DEFAULT_ENERGY_PRICES),
+        2,
+    )
+    assert res.recommendations[0].estimated_annual_cost_try == expected
