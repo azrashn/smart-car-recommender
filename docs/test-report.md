@@ -1,7 +1,7 @@
 # AutoMatch — Test Raporu
 
 > **Görev:** T56 · **Issue:** #55 · **Sorumlu:** @azrashn
-> **Son otomatik çalıştırma:** 6 Aralık 2026, `main` · Python 3.13, pytest
+> **Son otomatik çalıştırma:** 7 Aralık 2026, `main` · Python 3.13, pytest
 
 Bu rapor iki bölümden oluşur: otomatik testlerin sonucu (komutla yeniden üretilebilir) ve elle testlerin sonuç tablosu.
 Elle test sütunları, testi yapan kişi tarafından doldurulur. Boş bırakılan satır "yapıldı" anlamına gelmez.
@@ -15,9 +15,9 @@ ruff check .              # stil ve basit hatalar
 
 | Sonuç | Değer |
 | --- | --- |
-| Çalışan test | 674 geçti, 1 atlandı |
+| Çalışan test | 714 geçti, 1 atlandı |
 | Atlanan test | `tests/test_ai.py::…` (`google-genai` paketi kurulu olmayan ortamda Gemini testi atlanır, beklenen) |
-| Toplam kapsam (`app/`) | %97 (1666 satır, 44 satır kapsam dışı) |
+| Toplam kapsam (`app/`) | %98 (1764 satır, 44 satır kapsam dışı) |
 | `ruff check .` | Temiz |
 | CI | `test` kontrolü her PR'da çalışır, merge için zorunludur |
 
@@ -27,10 +27,10 @@ ruff check .              # stil ve basit hatalar
 | --- | --- | --- | --- |
 | M1 Veri | `test_vehicle_csv.py`, `test_vehicle_schema.py` | 31 + 28 | CSV şeması, zorunlu alanlar, kaynak bağlantıları, benzersiz ID, Vehicle şeması |
 | M2 Tercih | `test_preferences.py`, `test_preferences_api.py`, `test_rule_parser.py`, `test_schemas.py` | 47 + 14 + 200 + 3 | Form doğrulama, normalizasyon, kural tabanlı metin ayrıştırıcı (TR) |
-| M3 Motor | `test_engine.py`, `test_scoring.py`, `test_recommendations_api.py` | 7 + 10 + 18 | Sert filtreler, ağırlıklı puan, çelişki raporu, `POST /api/recommendations` |
-| M4 AI | `test_ai.py`, `test_ai_engine_integration.py` | 85 + 7 | Sağlayıcı soyutlaması, önbellek, güvenlik filtreleri, AI kapalıyken yedek yol |
-| M5 Karşılaştırma ve maliyet | `test_compare.py`, `test_cost.py` | 41 + 104 | `GET /api/compare`, yıllık maliyet formülü, uç değerler |
-| M6 Senaryo ve akış | `test_scenarios.py`, `test_break_even.py`, `test_e2e_flow.py` | 33 + 30 + 9 | `POST /api/scenarios`, `GET /api/scenarios/break-even`, anket→öneri→karşılaştırma→senaryo akışı |
+| M3 Motor | `test_engine.py`, `test_scoring.py`, `test_recommendations_api.py` | 7 + 10 + 19 | Sert filtreler, ağırlıklı puan, çelişki raporu, `POST /api/recommendations` |
+| M4 AI | `test_ai.py`, `test_ai_engine_integration.py`, `test_ai_extraction.py` | 85 + 7 + 37 | Sağlayıcı soyutlaması, önbellek, güvenlik filtreleri, serbest metinden tercih çıkarma (T31), AI kapalıyken yedek yol |
+| M5 Karşılaştırma ve maliyet | `test_compare.py`, `test_cost.py` | 41 + 105 | `GET /api/compare`, yıllık maliyet formülü, uç değerler |
+| M6 Senaryo ve akış | `test_scenarios.py`, `test_break_even.py`, `test_e2e_flow.py` | 34 + 30 + 9 | `POST /api/scenarios`, `GET /api/scenarios/break-even`, anket→öneri→karşılaştırma→senaryo akışı |
 | Sistem | `test_health.py` | 7 | `/health`, ayarlar, `.env` okuma |
 
 ### 1.2 Kapsam notları
