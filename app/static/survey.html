@@ -2,22 +2,14 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title data-i18n="survey.page_title">AutoMatch — Araç Tercih Anketi</title>
+  <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="survey.css">
 </head>
 <body>
 
-  <!-- TODO: T60 ortak nav ile değiştirilecek -->
-  <header class="site-header">
-    <nav class="site-nav" aria-label="Ana Gezinti">
-      <a href="index.html" class="nav-brand" data-i18n="nav.brand">AutoMatch</a>
-      <ul class="nav-links">
-        <li><a href="index.html" data-i18n="nav.home">Ana Sayfa</a></li>
-        <li><a href="survey.html" class="active" data-i18n="nav.survey">Anket</a></li>
-      </ul>
-    </nav>
-  </header>
+  <header class="site-header" data-site-nav></header>
 
   <main class="survey-main">
     <div class="survey-card">
@@ -386,6 +378,8 @@
     </div>
   </main>
 
+  <script src="js/i18n.js"></script>
+  <script src="js/nav.js"></script>
   <script src="js/survey.js"></script>
 </body>
 </html>
