@@ -147,6 +147,8 @@ def test_service_uses_full_catalogue_bounds_not_filtered_subset() -> None:
     # Bounds come from the whole catalogue, so a narrowed run must not renormalise to 0/100.
     for item in res_single.recommendations:
         assert item.score_breakdown.performance is not None
+        # A re-normalised single-vehicle subset would score exactly 100.
+        assert item.score_breakdown.performance < 100.0
         full = next(v for v in vehicles if v.id == item.vehicle_id)
         assert full.price_try == cheapest_price
         if item.vehicle_id in all_by_id:
