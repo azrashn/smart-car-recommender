@@ -2,7 +2,9 @@
  * GET /api/vehicles/{id} (detail with sources and price check date).
  * API text only via textContent; missing values show "veri yok", never 0 (NFR-04).
  * Filters live in the URL (?fuel_type=...&page=2&id=7), so a view can be shared.
- * TODO(T15): i18n.js replaces the Turkish fallbacks through data-i18n. */
+ * Texts carry data-i18n keys; i18n.js (loaded before this file) translates them,
+ * also for cards drawn later. Numbers and dates follow <html lang>, so the list
+ * and an open detail are redrawn on "automatch:languagechange" (docs/i18n.md). */
 (function () {
   "use strict";
 
@@ -29,6 +31,7 @@
 
   var state = { filters: {}, page: 1, total: 0 };
   var lastFocus = null;
+  var detailId = null; // vehicle shown in the dialog, redrawn on a language change
 
   // ---------------------------------------------------------------- helpers
   function byId(id) { return document.getElementById(id); }
@@ -355,12 +358,18 @@
 
   async function openDetail(vehicleId, trigger) {
     lastFocus = trigger || document.activeElement;
+    showDialog();
+    writeUrlState(vehicleId);
+    await renderDetail(vehicleId);
+    byId("dialogClose").focus();
+  }
+
+  async function renderDetail(vehicleId) {
+    detailId = vehicleId;
     byId("dialogTitle").textContent = "";
     byId("dialogBody").replaceChildren();
     byId("dialogStatus").textContent = "Yükleniyor...";
     byId("dialogStatus").setAttribute("data-i18n", "catalog.detail.loading");
-    showDialog();
-    writeUrlState(vehicleId);
 
     try {
       var vehicle = await getJson(API_VEHICLES + "/" + encodeURIComponent(vehicleId));
@@ -373,7 +382,6 @@
       byId("dialogStatus").textContent = notFound ? "Araç bulunamadı." : "Araç bilgisi alınamadı.";
       byId("dialogStatus").setAttribute("data-i18n", notFound ? "catalog.detail.notFound" : "catalog.detail.error");
     }
-    byId("dialogClose").focus();
   }
 
   function closeDetail() {
@@ -401,8 +409,15 @@
     dialog.addEventListener("click", function (event) { if (event.target === dialog) closeDetail(); });
     // "close" also fires on Escape; restore URL and focus in one place.
     dialog.addEventListener("close", function () {
+      detailId = null;
       writeUrlState(null);
       if (lastFocus && typeof lastFocus.focus === "function") lastFocus.focus();
+    });
+
+    // Labels switch through data-i18n; prices, dates and units are redrawn here.
+    document.addEventListener("automatch:languagechange", function () {
+      loadList();
+      if (detailId && dialog.open) renderDetail(detailId);
     });
   }
 

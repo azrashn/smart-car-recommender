@@ -69,6 +69,20 @@ def test_catalog_page_has_list_filters_and_detail(client: TestClient) -> None:
     assert 'src="js/catalog.js"' in html
 
 
+def test_catalog_page_loads_i18n_before_nav(client: TestClient) -> None:
+    html = client.get("/catalog.html").text
+
+    i18n = html.index('src="js/i18n.js"')
+    assert i18n < html.index('src="js/nav.js"') < html.index('src="js/catalog.js"')
+    assert client.get("/js/i18n.js").status_code == 200
+
+
+def test_catalog_script_redraws_on_language_change() -> None:
+    js = (STATIC_DIR / "js" / "catalog.js").read_text(encoding="utf-8")
+
+    assert '"automatch:languagechange"' in js
+
+
 def test_filter_options_match_api_enums() -> None:
     html = (STATIC_DIR / "catalog.html").read_text(encoding="utf-8")
 
