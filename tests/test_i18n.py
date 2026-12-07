@@ -13,10 +13,6 @@ from app.config import STATIC_DIR
 I18N_DIR = Path(STATIC_DIR) / "i18n"
 LANGUAGES = ("tr", "en")
 
-# TODO(T15 phase B): survey.html has no i18n keys yet. Remove this exception
-# when survey.html is migrated to survey.* keys.
-EXCLUDED_PAGES = {"survey.html"}
-
 
 def _load(lang: str) -> dict:
     return json.loads((I18N_DIR / f"{lang}.json").read_text(encoding="utf-8"))
@@ -53,7 +49,7 @@ class _KeyCollector(HTMLParser):
 
 
 def _html_pages() -> list[Path]:
-    return sorted(p for p in Path(STATIC_DIR).rglob("*.html") if p.name not in EXCLUDED_PAGES)
+    return sorted(Path(STATIC_DIR).rglob("*.html"))
 
 
 @pytest.mark.parametrize("lang", LANGUAGES)
@@ -81,7 +77,12 @@ def test_values_are_non_empty_strings(lang: str) -> None:
 
 
 def test_html_pages_are_found() -> None:
-    assert {p.name for p in _html_pages()} >= {"index.html", "results.html", "scenario.html"}
+    assert {p.name for p in _html_pages()} >= {
+        "index.html",
+        "results.html",
+        "scenario.html",
+        "survey.html",
+    }
 
 
 @pytest.mark.parametrize("page", _html_pages(), ids=lambda p: p.name)
