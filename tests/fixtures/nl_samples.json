@@ -45,11 +45,11 @@
   {
     "id": "tr-05",
     "language": "tr",
-    "text": "Şehir içi kullanım için otomatik, az yakan bir araba arıyorum.",
+    "text": "Bütçem bir buçuk milyon, şehir içi için otomatik bir şey bakıyorum.",
     "expected": {
+      "budget_max_try": 1500000,
       "usage_type": "city",
-      "transmission": "automatic",
-      "priorities": {"fuel_economy": "high"}
+      "transmission": "automatic"
     }
   },
   {
@@ -86,9 +86,10 @@
   {
     "id": "tr-09",
     "language": "tr",
-    "text": "Elektrikli araba istiyorum.",
+    "text": "Yüz elli bin liraya kadar eski bir hatchback bakıyorum.",
     "expected": {
-      "fuel_types": ["electric"]
+      "budget_max_try": 150000,
+      "body_types": ["hatchback"]
     }
   },
   {
@@ -147,23 +148,19 @@
   {
     "id": "tr-15",
     "language": "tr",
-    "text": "En az 900 bin, en fazla 1,4 milyon arasında 5 kişilik bir hatchback bakıyorum.",
+    "text": "bi 2 milyonum var, kalabalık bir aileyiz, rahat bi şey olsun",
     "expected": {
-      "budget_min_try": 900000,
-      "budget_max_try": 1400000,
-      "min_seats": 5,
-      "body_types": ["hatchback"]
+      "budget_max_try": 2000000,
+      "usage_type": "family"
     }
   },
   {
     "id": "tr-16",
     "language": "tr",
-    "text": "7 kişilik MPV, 1,6 milyon bütçe, dizel.",
+    "text": "Otomatik değil manuel olsun, dizel olmasın ama hibrit olur.",
     "expected": {
-      "min_seats": 7,
-      "body_types": ["mpv"],
-      "budget_max_try": 1600000,
-      "fuel_types": ["diesel"]
+      "transmission": "manual",
+      "fuel_types": ["hybrid"]
     }
   },
   {
@@ -219,11 +216,11 @@
   {
     "id": "en-02",
     "language": "en",
-    "text": "Need a cheap hatchback, up to 600k.",
+    "text": "gimme something for like 2 mil, auto, and no SUVs please",
     "expected": {
-      "budget_max_try": 600000,
-      "body_types": ["hatchback"],
-      "priorities": {"budget_fit": "high"}
+      "budget_max_try": 2000000,
+      "transmission": "automatic",
+      "body_types": []
     }
   },
   {
@@ -270,11 +267,11 @@
   {
     "id": "en-07",
     "language": "en",
-    "text": "Station wagon, petrol, at least 800k.",
+    "text": "Not automatic, manual please. We're a big family of six so it has to fit everyone, around one and a half million.",
     "expected": {
-      "body_types": ["wagon"],
-      "fuel_types": ["petrol"],
-      "budget_min_try": 800000
+      "transmission": "manual",
+      "usage_type": "family",
+      "budget_max_try": 1500000
     }
   },
   {
