@@ -66,5 +66,21 @@
       "unlocks": "Additional cars unlocked:",
       "editPreferences": "Edit preferences"
     }
+  },
+  "scenario": {
+    "page_title": "AutoMatch — Scenario Lab",
+    "heading": "Scenario Lab",
+    "lead": "Change the assumptions and see how the ranking changes.",
+    "assumptions": "Assumptions",
+    "annual_km": "Annual km",
+    "fuel_price": "Petrol price (TRY/L)",
+    "electricity_price": "Electricity price (TRY/kWh)",
+    "price_hint": "Prices are sample values. Annual km and prices only change the annual cost estimate; the ranking is affected by the priority weights.",
+    "priorities": "Priority weights",
+    "reset": "Reset",
+    "ranking": "Ranking: before / after",
+    "cost_chart": "Estimated annual cost (TRY)",
+    "before": "BEFORE",
+    "after": "AFTER"
   }
 }

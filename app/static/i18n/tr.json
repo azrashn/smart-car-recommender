@@ -66,5 +66,21 @@
       "unlocks": "Açılacak ek araç sayısı:",
       "editPreferences": "Tercihleri düzenle"
     }
+  },
+  "scenario": {
+    "page_title": "AutoMatch — Scenario Lab",
+    "heading": "Scenario Lab",
+    "lead": "Varsayımları değiştirin, sıralamanın nasıl değiştiğini görün.",
+    "assumptions": "Varsayımlar",
+    "annual_km": "Yıllık km",
+    "fuel_price": "Benzin fiyatı (TL/L)",
+    "electricity_price": "Elektrik fiyatı (TL/kWh)",
+    "price_hint": "Fiyatlar örnek değerlerdir. Yıllık km ve fiyatlar yalnızca yıllık maliyet tahminini değiştirir; sıralama öncelik ağırlıklarından etkilenir.",
+    "priorities": "Öncelik ağırlıkları",
+    "reset": "Sıfırla",
+    "ranking": "Sıralama: önce / sonra",
+    "cost_chart": "Yıllık maliyet tahmini (TL)",
+    "before": "ÖNCE",
+    "after": "SONRA"
   }
 }
