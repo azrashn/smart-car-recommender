@@ -1,4 +1,5 @@
-/* Scenario Lab (T51): sliders -> POST /api/scenarios (debounced) -> before/after ranking + cost chart.
+/* Scenario Lab (T51, T52, T53): sliders -> POST /api/scenarios (debounced) -> before/after ranking,
+ * rank shifts (arrows + colour + summary) and cost chart; break-even km for two recommended cars.
  *
  * - Defaults for km and prices come from the API (a call with empty overrides), so the
  *   numbers live in one place (app/scenarios/service.py).
@@ -24,6 +25,7 @@
   const $ = (id) => document.getElementById(id);
   const nf = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 1 });
   const money = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 });
+  const nf2 = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
   let preference = null;
   let baseWeights = {};
@@ -32,6 +34,10 @@
   let timer = null;
   let controller = null;
   let requestSeq = 0;
+  let beforeItems = []; // the "before" top 5 (base run), kept to mark who moved or dropped out
+  let afterItems = [];
+  let beController = null;
+  let beSeq = 0;
 
   function showAlert(message, kind) {
     const box = $("scenarioAlert");
@@ -161,29 +167,44 @@
   }
 
   // ---- Rendering ----------------------------------------------------------
-  function badge(item) {
+  function makeBadge(kind, text, label) {
     const b = document.createElement("span");
-    b.className = "badge";
-    if (item.rank_change === null || item.rank_change === undefined) {
-      b.classList.add("badge-new");
-      b.textContent = "yeni";
-    } else if (item.rank_change > 0) {
-      b.classList.add("badge-up");
-      b.textContent = "▲ " + item.rank_change;
-      b.setAttribute("aria-label", item.rank_change + " sıra yükseldi");
-    } else if (item.rank_change < 0) {
-      b.classList.add("badge-down");
-      b.textContent = "▼ " + Math.abs(item.rank_change);
-      b.setAttribute("aria-label", Math.abs(item.rank_change) + " sıra düştü");
-    } else {
-      b.classList.add("badge-same");
-      b.textContent = "=";
-      b.setAttribute("aria-label", "sıra değişmedi");
-    }
+    b.className = "badge badge-" + kind;
+    b.textContent = text;
+    if (label) b.setAttribute("aria-label", label);
     return b;
   }
 
-  function renderList(listEl, items, withBadge) {
+  // AFTER list: how far the car moved compared with the base run.
+  function afterState(item) {
+    if (item.rank_change === null || item.rank_change === undefined) {
+      return { cls: "is-new", badge: makeBadge("new", "yeni", "ilk 5'e girdi") };
+    }
+    if (item.rank_change > 0) {
+      const t = "▲ " + item.rank_change + " (önce " + item.base_rank + ".)";
+      return { cls: "is-up", badge: makeBadge("up", t, item.rank_change + " sıra yükseldi, önceki sıra " + item.base_rank) };
+    }
+    if (item.rank_change < 0) {
+      const n = Math.abs(item.rank_change);
+      const t = "▼ " + n + " (önce " + item.base_rank + ".)";
+      return { cls: "is-down", badge: makeBadge("down", t, n + " sıra düştü, önceki sıra " + item.base_rank) };
+    }
+    return { cls: "", badge: makeBadge("same", "=", "sıra değişmedi") };
+  }
+
+  // BEFORE list: where the same car stands now (or that it left the top 5).
+  function beforeState(item, afterRanks) {
+    if (!afterRanks) return { cls: "", badge: null };
+    const now = afterRanks[item.vehicle_id];
+    if (now === undefined) {
+      return { cls: "is-out", badge: makeBadge("out", "✕ ilk 5 dışında", "ilk 5'ten çıktı") };
+    }
+    if (now < item.rank) return { cls: "is-up", badge: makeBadge("up", "→ " + now + ".", "şimdi " + now + ". sırada, yükseldi") };
+    if (now > item.rank) return { cls: "is-down", badge: makeBadge("down", "→ " + now + ".", "şimdi " + now + ". sırada, düştü") };
+    return { cls: "", badge: makeBadge("same", "=", "sıra değişmedi") };
+  }
+
+  function renderList(listEl, items, stateOf) {
     listEl.textContent = "";
     if (!items || !items.length) {
       const li = document.createElement("li");
@@ -195,6 +216,8 @@
     items.forEach((item) => {
       const li = document.createElement("li");
       li.className = "rank-item";
+      const state = stateOf ? stateOf(item) : { cls: "", badge: null };
+      if (state.cls) li.classList.add(state.cls);
 
       const no = document.createElement("span");
       no.className = "rank-no";
@@ -213,9 +236,27 @@
       name.appendChild(meta);
 
       li.append(no, name);
-      if (withBadge) li.appendChild(badge(item));
+      if (state.badge) li.appendChild(state.badge);
       listEl.appendChild(li);
     });
+  }
+
+  function plural(n, one) { return n + " " + one; }
+
+  // One sentence for screen readers and quick scanning.
+  function shiftSummary(items) {
+    const up = items.filter((i) => typeof i.rank_change === "number" && i.rank_change > 0).length;
+    const down = items.filter((i) => typeof i.rank_change === "number" && i.rank_change < 0).length;
+    const entered = items.filter((i) => i.rank_change === null || i.rank_change === undefined).length;
+    const afterIds = {};
+    items.forEach((i) => { afterIds[i.vehicle_id] = true; });
+    const left = beforeItems.filter((b) => !afterIds[b.vehicle_id]).length;
+    const parts = [];
+    if (up) parts.push(plural(up, "araç yükseldi"));
+    if (down) parts.push(plural(down, "araç düştü"));
+    if (entered) parts.push(plural(entered, "araç ilk 5'e girdi"));
+    if (left) parts.push(plural(left, "araç ilk 5'ten çıktı"));
+    return parts.length ? parts.join(", ") + "." : "Sıralama değişmedi.";
   }
 
   function renderChart(items) {
@@ -245,8 +286,12 @@
   }
 
   function renderConflict(report) {
-    renderList($("afterList"), [], false);
+    afterItems = [];
+    renderList($("beforeList"), beforeItems, null);
+    renderList($("afterList"), [], null);
     renderChart([]);
+    $("shiftSummary").textContent = "";
+    updateBreakEvenPickers();
     const msgs = (report.suggestions || []).map((s) => s.message).filter(Boolean);
     showAlert([report.reason].concat(msgs).filter(Boolean).join(" "), "warning");
   }
@@ -255,9 +300,123 @@
     hideAlert();
     if (data.status === "conflict") {
       renderConflict(data);
+      return;
+    }
+    afterItems = data.recommendations || [];
+    const afterRanks = {};
+    afterItems.forEach((i) => { afterRanks[i.vehicle_id] = i.rank; });
+    renderList($("beforeList"), beforeItems, (item) => beforeState(item, afterRanks));
+    renderList($("afterList"), afterItems, afterState);
+    renderChart(afterItems);
+    $("shiftSummary").textContent = shiftSummary(afterItems);
+    updateBreakEvenPickers();
+  }
+
+  // ---- Break-even km (T53) -------------------------------------------------
+  function vehicleLabel(item) { return item.rank + ". " + item.brand + " " + item.model + " (" + item.variant + ")"; }
+
+  function updateBreakEvenPickers() {
+    const card = $("breakEvenCard");
+    const a = $("beA");
+    const b = $("beB");
+    if (afterItems.length < 2) {
+      card.hidden = true;
+      return;
+    }
+    const keepA = a.value;
+    const keepB = b.value;
+    [a, b].forEach((sel) => {
+      sel.textContent = "";
+      afterItems.forEach((item) => {
+        const opt = document.createElement("option");
+        opt.value = String(item.vehicle_id);
+        opt.textContent = vehicleLabel(item);
+        sel.appendChild(opt);
+      });
+    });
+    const ids = afterItems.map((i) => String(i.vehicle_id));
+    a.value = ids.indexOf(keepA) >= 0 ? keepA : ids[0];
+    b.value = ids.indexOf(keepB) >= 0 && keepB !== a.value ? keepB : ids.find((id) => id !== a.value);
+    card.hidden = false;
+    loadBreakEven();
+  }
+
+  function breakEvenQuery() {
+    const q = new URLSearchParams();
+    q.set("vehicle_a", $("beA").value);
+    q.set("vehicle_b", $("beB").value);
+    const o = buildOverrides();
+    if (o.annual_km !== undefined) q.set("annual_km", String(o.annual_km));
+    if (o.fuel_price_try !== undefined) q.set("fuel_price_try", String(o.fuel_price_try));
+    if (o.electricity_price_try !== undefined) q.set("electricity_price_try", String(o.electricity_price_try));
+    return q.toString();
+  }
+
+  function addFact(list, term, value) {
+    const dt = document.createElement("dt");
+    dt.textContent = term;
+    const dd = document.createElement("dd");
+    dd.textContent = value;
+    list.append(dt, dd);
+  }
+
+  function renderBreakEven(r) {
+    const host = $("breakEvenResult");
+    host.textContent = "";
+    const head = document.createElement("p");
+    head.className = "be-headline";
+    const byId = {};
+    byId[r.vehicle_a.id] = r.vehicle_a;
+    byId[r.vehicle_b.id] = r.vehicle_b;
+    const pricier = byId[r.pricier_vehicle_id];
+    const pricierName = pricier ? pricier.brand + " " + pricier.model : "";
+
+    if (r.status === "ok") {
+      head.textContent =
+        pricierName + " " + money.format(r.price_difference_try) + " TL daha pahalı ama km başına " +
+        nf2.format(r.saving_per_km_try) + " TL enerji tasarrufu sağlıyor. Fark yaklaşık " +
+        money.format(r.break_even_km) + " km sonra kapanır (≈ " + nf.format(r.break_even_years) +
+        " yıl, yılda " + money.format(r.annual_km_used) + " km).";
+    } else if (r.status === "never") {
+      head.classList.add("is-never");
+      head.textContent =
+        "Kapanmaz: " + pricierName + " " + money.format(r.price_difference_try) +
+        " TL daha pahalı ve enerji maliyetinde tasarruf sağlamıyor.";
+    } else if (r.status === "no_price_difference") {
+      head.textContent = "İki aracın fiyatı aynı, kapatılacak bir fark yok.";
     } else {
-      renderList($("afterList"), data.recommendations, true);
-      renderChart(data.recommendations);
+      head.textContent = "Tüketim verisi olmayan araç için hesap yapılamıyor. Değer tahmin edilmez.";
+    }
+    host.appendChild(head);
+
+    const facts = document.createElement("dl");
+    facts.className = "be-facts";
+    [r.vehicle_a, r.vehicle_b].forEach((v) => {
+      const cost = typeof v.energy_cost_per_km_try === "number" ? nf2.format(v.energy_cost_per_km_try) + " TL/km" : "veri yok";
+      addFact(facts, v.brand + " " + v.model, money.format(v.price_try) + " TL · " + cost);
+    });
+    addFact(facts, "Fiyat farkı", money.format(r.price_difference_try) + " TL");
+    host.appendChild(facts);
+  }
+
+  async function loadBreakEven() {
+    const host = $("breakEvenResult");
+    if ($("beA").value === $("beB").value) {
+      host.textContent = "Karşılaştırmak için iki farklı araç seçin.";
+      return;
+    }
+    if (beController) beController.abort();
+    beController = new AbortController();
+    const seq = ++beSeq;
+    try {
+      const res = await fetch("/api/scenarios/break-even?" + breakEvenQuery(), { signal: beController.signal });
+      if (!res.ok) throw Object.assign(new Error("HTTP " + res.status), { status: res.status });
+      const data = await res.json();
+      if (seq !== beSeq) return;
+      renderBreakEven(data);
+    } catch (err) {
+      if (err.name === "AbortError" || seq !== beSeq) return;
+      host.textContent = "Başa baş hesabına ulaşılamadı (" + err.message + ").";
     }
   }
 
@@ -326,7 +485,7 @@
       fuel_price_try: first.fuel_price_try_used,
       electricity_price_try: first.electricity_price_try_used,
     };
-    renderList($("beforeList"), first.recommendations, false);
+    beforeItems = first.recommendations;
 
     buildPrioritySliders();
     $("annualKm").addEventListener("input", function () { touched.annual_km = true; onChange(); });
@@ -337,6 +496,8 @@
       clearTimeout(timer);
       runScenario();
     });
+    $("beA").addEventListener("change", loadBreakEven);
+    $("beB").addEventListener("change", loadBreakEven);
     $("scenarioApp").hidden = false;
     resetControls();
     renderAfter(first);

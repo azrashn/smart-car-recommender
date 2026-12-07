@@ -29,7 +29,7 @@ flowchart TD
 | `results.html` | Tercihlere göre ilk 5 aracı skor ve gerekçeyle listeler; scenario'ya geçiş sağlar. | `POST /api/recommendations` | `results.*` | M5 |
 | `catalog.html` | Tüm araçları listeler ve detayını gösterir. | `GET /api/vehicles`, `GET /api/vehicles/{id}` | `catalog.*` | M1 |
 | `compare.html` | 2-3 aracı yan yana tablo ve grafikle karşılaştırır. | `GET /api/compare?ids=1,2,3` | `compare.*` | M5 |
-| `scenario.html` | Varsayımlar değişince sıralamanın nasıl değiştiğini gösterir. | `POST /api/scenarios` | `scenario.*` | M6 |
+| `scenario.html` | Varsayımlar değişince sıralamanın nasıl değiştiğini gösterir. | `POST /api/scenarios`, `GET /api/scenarios/break-even` | `scenario.*` | M6 |
 
 Ortak menü anahtarları `nav.*` önekini kullanır (bkz. bölüm 4).
 
@@ -260,14 +260,26 @@ Araç detayı (`GET /api/vehicles/{id}`) modal olarak açılır; ayrı sayfa yok
 | Sıralama: önce / sonra                           |
 |  +-------------------+   +-------------------+   |
 |  | ÖNCE              |   | SONRA             |   |
-|  | 1. Araç A         |   | 1. Araç B   (^1)  |   |
-|  | 2. Araç B         |   | 2. Araç A   (v1)  |   |
-|  | 3. Araç C         |   | 3. Araç C   (=)   |   |
-|  | 4. ...            |   | 4. ...            |   |
-|  | 5. ...            |   | 5. ...            |   |
+|  | 1. Araç A    (→ 2.)|   | 1. Araç B (▲ 1, önce 2.) |
+|  | 2. Araç B    (→ 1.)|   | 2. Araç A (▼ 1, önce 1.) |
+|  | 3. Araç C    (=)  |   | 3. Araç C   (=)   |
+|  | 4. Araç D (✕ ilk 5 dışında) | 4. Araç F (yeni) |
+|  | 5. ...            |   | 5. ...            |
 |  +-------------------+   +-------------------+   |
+|  "1 araç yükseldi, 1 araç düştü, 1 araç ilk 5'e girdi, 1 araç ilk 5'ten çıktı." |
++--------------------------------------------------+
+| Başa baş km: iki araç                            |
+|  1. araç [v Araç B]     2. araç [v Araç A]       |
+|  "Araç B 25.332 TL daha pahalı ama km başına     |
+|   0,42 TL tasarruf ediyor. ≈ 60.617 km sonra     |
+|   kapanır (≈ 4,0 yıl)."  veya  "Kapanmaz: ..."   |
 +--------------------------------------------------+
 ```
+
+- Sıra değişimi yalnızca renge bağlı değildir: ok, metin ve renk birlikte kullanılır (yeşil ▲ yükseldi, kırmızı ▼ düştü, sarı "yeni" ilk 5'e girdi, kırmızı "✕ ilk 5 dışında" listeden çıktı).
+- ÖNCE listesinde her araç için yeni sırası (`→ 3.`) veya listeden çıktığı gösterilir; SONRA listesinde eski sırası (`önce 2.`) yazar.
+- Listenin üstündeki tek cümlelik özet ekran okuyucuya da okunur (`role="status"`).
+- Başa baş kartı SONRA listesindeki araçlardan ikisini karşılaştırır. Yıllık km ve fiyatlar yukarıdaki sürgülerden gelir. Yalnızca enerji maliyeti hesaplanır; "kapanmaz" durumunda bunu açıkça yazar.
 
 - Ağırlık sürgüleri 0-3 ölçeğindedir. Yanındaki yüzde, arayüzün hesapladığı ağırlık / toplam ağırlık oranıdır.
 - Puan formülü ağırlıkların toplamına böler; yüzde yalnızca gösterim içindir.

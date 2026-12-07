@@ -155,6 +155,17 @@ pytest --cov=app
 ruff check .
 ```
 
+### Uçtan uca testler
+
+`tests/test_e2e_flow.py` anket → öneri → karşılaştırma → senaryo akışını gerçek uygulama ve
+gerçek katalogla (AI kapalı) çalıştırır. Araç adı yerine özellikleri doğrular (sıralama,
+bütçe ve vites uyumu, adımlar arası tutarlılık), bu yüzden katalog büyüyünce kırılmaz.
+Sayfaları gören elle test listesi: [docs/manual-tests/e2e.md](docs/manual-tests/e2e.md).
+
+```bash
+pytest tests/test_e2e_flow.py -v
+```
+
 ### Maliyet testleri
 
 Yıllık enerji maliyeti (`app/cost/calculator.py`) şu formülle hesaplanır:
@@ -175,7 +186,9 @@ pytest tests/test_cost.py -v
 pytest --cov=app/cost --cov-report=term-missing --cov-fail-under=70
 ```
 
-<!-- TODO (T56): Test özeti ve docs/test-report.md bağlantısı; ablation sonucu (T37) -->
+Sonuç özeti ve elle test tablosu: [docs/test-report.md](docs/test-report.md). 3–5 dakikalık demo akışı: [docs/demo-script.md](docs/demo-script.md).
+
+<!-- TODO (T37): ablation sonucu -->
 
 ## Veri kaynakları
 

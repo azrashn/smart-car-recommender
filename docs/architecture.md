@@ -34,7 +34,7 @@ flowchart LR
 | M3 Recommendation engine | `app/engine/` | Hard filters, weighted scoring, conflict report | karya-karya (Azra) |
 | M4 AI layer and explanations | `app/ai/` | `LLMProvider`, explanations, text parsing | Orhan (Fatih) |
 | M5 Comparison and cost | planned | `/api/compare`, annual cost, Chart.js views | Sude (Belis) |
-| M6 Scenario Lab | planned | `/api/scenarios`, break-even km | Azra (karya-karya) |
+| M6 Scenario Lab | `app/scenarios/`, `app/static/scenario.*` | `/api/scenarios`, `/api/scenarios/break-even`, before/after view | Azra (karya-karya) |
 
 Modules talk to each other only through the shared Pydantic schemas in
 `app/schemas/` (`Vehicle`, `Preference`, `RecommendationResult`), never by importing
