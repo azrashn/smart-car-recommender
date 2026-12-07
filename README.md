@@ -166,6 +166,20 @@ Sayfaları gören elle test listesi: [docs/manual-tests/e2e.md](docs/manual-test
 pytest tests/test_e2e_flow.py -v
 ```
 
+### Katalog ve seed testleri
+
+`tests/test_db_seed.py` CSV → SQLite yüklemesini (idempotent; eksik kaynak, geçersiz enum,
+tekrarlanan id ve yanlış başlık reddedilir), `tests/test_catalog_api.py` ise
+`GET /api/vehicles` ve `GET /api/vehicles/{id}` uç noktalarını test eder: tekli ve çoklu filtre
+kombinasyonları (marka büyük/küçük harf duyarsız, fiyat sınırları dahil), sayfalama, 422/404
+hataları, detayın CSV satırıyla birebir aynı olması ve açılışta kataloğun CSV'den yenilenmesi.
+Beklenen sonuçlar her seferinde CSV'den hesaplandığı için araç eklenince testler kırılmaz;
+testler geçici bir veritabanı kullanır, `automatch.db` dosyasına dokunmaz.
+
+```bash
+pytest tests/test_db_seed.py tests/test_catalog_api.py -v
+```
+
 ### Maliyet testleri
 
 Yıllık enerji maliyeti (`app/cost/calculator.py`) şu formülle hesaplanır:
