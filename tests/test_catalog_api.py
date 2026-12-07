@@ -15,6 +15,7 @@ from app.db.seed import seed_from_csv
 from app.db.session import create_engine_from_url, get_engine, get_session_factory
 from app.engine.service import load_catalog_vehicles
 from app.main import create_app
+from app.schemas.vehicle import Vehicle
 
 MAX_LIMIT = 100  # API maximum page size; the whole catalogue fits in one page.
 
@@ -171,3 +172,133 @@ def test_startup_keeps_catalogue_when_csv_is_invalid(isolated_settings: Path) ->
 
     assert response.status_code == 200
     assert response.json()["total"] == seeded_total
+
+
+# --- T07: filter combinations, paging and contract ------------------------------
+# Expected results are computed from the CSV with plain Python, so the tests stay
+# valid when data PRs add vehicles.
+
+FILTER_CASES = [
+    pytest.param({"brand": "TOYOTA"}, id="brand-case-insensitive"),
+    pytest.param({"fuel_type": "electric"}, id="fuel"),
+    pytest.param({"body_type": "suv"}, id="body"),
+    pytest.param({"transmission": "manual"}, id="transmission"),
+    pytest.param({"min_price": 2_500_000}, id="min-price"),
+    pytest.param({"max_price": 2_000_000}, id="max-price"),
+    pytest.param({"fuel_type": "hybrid", "body_type": "suv"}, id="fuel+body"),
+    pytest.param(
+        {"brand": "peugeot", "fuel_type": "hybrid", "body_type": "suv"}, id="brand+fuel+body"
+    ),
+    pytest.param(
+        {"fuel_type": "electric", "transmission": "automatic", "max_price": 2_500_000},
+        id="fuel+transmission+max",
+    ),
+    pytest.param(
+        {"transmission": "automatic", "min_price": 1_500_000, "max_price": 2_500_000},
+        id="transmission+price-range",
+    ),
+    pytest.param({"body_type": "sedan", "min_price": 3_000_000}, id="body+min"),
+    pytest.param({"brand": "NoSuchBrand"}, id="no-match"),
+]
+
+
+def _matches(vehicle: Vehicle, params: dict[str, object]) -> bool:
+    brand = params.get("brand")
+    min_price = params.get("min_price")
+    max_price = params.get("max_price")
+    return (
+        (brand is None or vehicle.brand.lower() == str(brand).lower())
+        and all(
+            getattr(vehicle, field) == params[field]
+            for field in ("fuel_type", "body_type", "transmission")
+            if field in params
+        )
+        and (min_price is None or vehicle.price_try >= min_price)
+        and (max_price is None or vehicle.price_try <= max_price)
+    )
+
+
+@pytest.mark.parametrize("params", FILTER_CASES)
+def test_filters_return_exactly_the_matching_vehicles(
+    client: TestClient, isolated_settings: Path, params: dict[str, object]
+) -> None:
+    expected_ids = sorted(
+        v.id for v in load_catalog_vehicles(isolated_settings) if _matches(v, params)
+    )
+
+    response = client.get("/api/vehicles", params={**params, "limit": MAX_LIMIT})
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["total"] == len(expected_ids)
+    assert [item["id"] for item in body["items"]] == expected_ids
+
+
+@pytest.mark.parametrize(
+    "params",
+    [{"fuel_type": "electric"}, {"body_type": "suv"}, {"transmission": "manual"}],
+)
+def test_single_filters_are_not_vacuous(client: TestClient, params: dict[str, str]) -> None:
+    items = client.get("/api/vehicles", params={**params, "limit": MAX_LIMIT}).json()["items"]
+
+    assert items, f"catalogue has no vehicle for {params}; the filter test above proves nothing"
+
+
+def test_exact_price_bounds_are_inclusive(client: TestClient, isolated_settings: Path) -> None:
+    vehicle = load_catalog_vehicles(isolated_settings)[0]
+
+    body = client.get(
+        "/api/vehicles",
+        params={"min_price": vehicle.price_try, "max_price": vehicle.price_try},
+    ).json()
+
+    assert vehicle.id in [item["id"] for item in body["items"]]
+
+
+def test_paging_through_all_pages_returns_every_vehicle_once(client: TestClient) -> None:
+    total = client.get("/api/vehicles", params={"limit": 1}).json()["total"]
+    seen: list[int] = []
+    for offset in range(0, total, 7):
+        page = client.get("/api/vehicles", params={"limit": 7, "offset": offset}).json()
+        assert page["total"] == total
+        seen.extend(item["id"] for item in page["items"])
+
+    assert seen == sorted(set(seen))
+    assert len(seen) == total
+
+
+def test_offset_past_the_end_returns_empty_page(client: TestClient) -> None:
+    total = client.get("/api/vehicles", params={"limit": 1}).json()["total"]
+
+    body = client.get("/api/vehicles", params={"offset": total + 5}).json()
+
+    assert body == {"total": total, "items": []}
+
+
+@pytest.mark.parametrize(
+    "params",
+    [{"limit": 0}, {"limit": 101}, {"offset": -1}, {"min_price": -1}, {"max_price": 0}],
+)
+def test_out_of_range_paging_and_price_return_422(
+    client: TestClient, params: dict[str, int]
+) -> None:
+    assert client.get("/api/vehicles", params=params).status_code == 422
+
+
+def test_detail_matches_csv_row_for_every_vehicle(
+    client: TestClient, isolated_settings: Path
+) -> None:
+    for vehicle in load_catalog_vehicles(isolated_settings):
+        response = client.get(f"/api/vehicles/{vehicle.id}")
+
+        assert response.status_code == 200
+        assert response.json() == vehicle.model_dump(mode="json")
+
+
+def test_list_items_carry_sources_and_price_check_date(client: TestClient) -> None:
+    items = client.get("/api/vehicles", params={"limit": MAX_LIMIT}).json()["items"]
+
+    for item in items:
+        assert item["spec_source_url"].startswith(("http://", "https://"))
+        assert item["price_source_url"].startswith(("http://", "https://"))
+        assert item["price_checked_at"]
