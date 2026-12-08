@@ -13,19 +13,25 @@
   const DEBOUNCE_MS = 150; // keeps "slider change -> updated list" under the 300 ms criterion
   const WEIGHT = { low: 1, medium: 2, high: 3 };
   const LEVEL = { 1: "low", 2: "medium", 3: "high" };
-  const LEVEL_TR = { 1: "Düşük", 2: "Orta", 3: "Yüksek" };
+  // [API key, i18n key under scenario.criteria.*]
   const CRITERIA = [
-    ["fuel_economy", "Yakıt ekonomisi"],
-    ["interior_space", "İç hacim"],
-    ["performance", "Performans"],
-    ["budget_fit", "Fiyat avantajı"],
-    ["safety", "Güvenlik"],
+    ["fuel_economy", "fuelEconomy"],
+    ["interior_space", "interiorSpace"],
+    ["performance", "performance"],
+    ["budget_fit", "budgetFit"],
+    ["safety", "safety"],
   ];
 
   const $ = (id) => document.getElementById(id);
-  const nf = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 1 });
-  const money = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 });
-  const nf2 = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  // Texts and number formats come from i18n.js (T15); they follow the selected language.
+  const i18n = window.AutoMatchI18n;
+  const t = (key, params) => i18n.t(key, params);
+  const nf = (v) => i18n.formatNumber(v, 1);
+  const money = { format: (v) => i18n.formatNumber(v, 0) };
+  const nf2 = {
+    format: (v) => new Intl.NumberFormat(i18n.getLanguage() === "en" ? "en-US" : "tr-TR",
+      { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v),
+  };
 
   let preference = null;
   let baseWeights = {};
@@ -36,6 +42,9 @@
   let requestSeq = 0;
   let beforeItems = []; // the "before" top 5 (base run), kept to mark who moved or dropped out
   let afterItems = [];
+  let lastBreakEven = null; // last break-even result, re-rendered when the language changes
+  let alertSpec = null; // { key, params, kind } of the alert on screen (null: server text or hidden)
+  let conflictShown = false; // the current alert is a conflict report written by the server
   let beController = null;
   let beSeq = 0;
 
@@ -45,7 +54,21 @@
     box.textContent = message;
     box.hidden = false;
   }
-  function hideAlert() { $("scenarioAlert").hidden = true; }
+  // Alert from a translation key; remembered so it can be redrawn after a language change.
+  function showAlertKey(key, params, kind) {
+    alertSpec = { key: key, params: params, kind: kind };
+    conflictShown = false;
+    showAlert(t(key, params), kind);
+  }
+  function hideAlert() {
+    alertSpec = null;
+    conflictShown = false;
+    $("scenarioAlert").hidden = true;
+  }
+  // The server explains conflicts in preference.language, so requests carry the UI language.
+  function requestPreference() {
+    return Object.assign({}, preference, { language: i18n.getLanguage() });
+  }
 
   function readPreference() {
     try {
@@ -69,14 +92,15 @@
   function buildPrioritySliders() {
     const host = $("prioritySliders");
     host.textContent = "";
-    CRITERIA.forEach(([key, label]) => {
+    CRITERIA.forEach(([key, labelKey]) => {
       const row = document.createElement("div");
       row.className = "slider-row";
 
       const lab = document.createElement("label");
       lab.className = "form-label";
       lab.htmlFor = "prio_" + key;
-      lab.textContent = label;
+      lab.setAttribute("data-i18n", "scenario.criteria." + labelKey);
+      lab.textContent = t("scenario.criteria." + labelKey);
 
       const input = document.createElement("input");
       input.type = "range";
@@ -117,13 +141,13 @@
 
   function updateOutputs() {
     setOutput("annualKmOut", money.format(shownKm()) + " km");
-    setOutput("fuelPriceOut", nf.format(touched.fuel_price_try ? Number($("fuelPrice").value) : base.fuel_price_try) + " TL/L");
-    setOutput("electricityPriceOut", nf.format(touched.electricity_price_try ? Number($("electricityPrice").value) : base.electricity_price_try) + " TL/kWh");
+    setOutput("fuelPriceOut", nf(touched.fuel_price_try ? Number($("fuelPrice").value) : base.fuel_price_try) + " TL/L");
+    setOutput("electricityPriceOut", nf(touched.electricity_price_try ? Number($("electricityPrice").value) : base.electricity_price_try) + " TL/kWh");
     const w = currentWeights();
     const total = Object.values(w).reduce((a, b) => a + b, 0);
     CRITERIA.forEach(([key]) => {
       const pct = total ? (w[key] / total) * 100 : 0;
-      const text = LEVEL_TR[w[key]] + " (" + w[key] + ") · %" + nf.format(pct);
+      const text = t("scenario.priorityValue", { level: t("scenario.level." + LEVEL[w[key]]), n: w[key], pct: nf(pct) });
       $("prio_out_" + key).textContent = text;
       $("prio_" + key).setAttribute("aria-valuetext", text);
     });
@@ -178,18 +202,17 @@
   // AFTER list: how far the car moved compared with the base run.
   function afterState(item) {
     if (item.rank_change === null || item.rank_change === undefined) {
-      return { cls: "is-new", badge: makeBadge("new", "yeni", "ilk 5'e girdi") };
+      return { cls: "is-new", badge: makeBadge("new", t("scenario.badge.new"), t("scenario.badge.newLabel")) };
     }
     if (item.rank_change > 0) {
-      const t = "▲ " + item.rank_change + " (önce " + item.base_rank + ".)";
-      return { cls: "is-up", badge: makeBadge("up", t, item.rank_change + " sıra yükseldi, önceki sıra " + item.base_rank) };
+      const p = { n: item.rank_change, base: item.base_rank };
+      return { cls: "is-up", badge: makeBadge("up", t("scenario.badge.up", p), t("scenario.badge.upLabel", p)) };
     }
     if (item.rank_change < 0) {
-      const n = Math.abs(item.rank_change);
-      const t = "▼ " + n + " (önce " + item.base_rank + ".)";
-      return { cls: "is-down", badge: makeBadge("down", t, n + " sıra düştü, önceki sıra " + item.base_rank) };
+      const p = { n: Math.abs(item.rank_change), base: item.base_rank };
+      return { cls: "is-down", badge: makeBadge("down", t("scenario.badge.down", p), t("scenario.badge.downLabel", p)) };
     }
-    return { cls: "", badge: makeBadge("same", "=", "sıra değişmedi") };
+    return { cls: "", badge: makeBadge("same", t("scenario.badge.same"), t("scenario.badge.sameLabel")) };
   }
 
   // BEFORE list: where the same car stands now (or that it left the top 5).
@@ -197,11 +220,11 @@
     if (!afterRanks) return { cls: "", badge: null };
     const now = afterRanks[item.vehicle_id];
     if (now === undefined) {
-      return { cls: "is-out", badge: makeBadge("out", "✕ ilk 5 dışında", "ilk 5'ten çıktı") };
+      return { cls: "is-out", badge: makeBadge("out", t("scenario.badge.out"), t("scenario.badge.outLabel")) };
     }
-    if (now < item.rank) return { cls: "is-up", badge: makeBadge("up", "→ " + now + ".", "şimdi " + now + ". sırada, yükseldi") };
-    if (now > item.rank) return { cls: "is-down", badge: makeBadge("down", "→ " + now + ".", "şimdi " + now + ". sırada, düştü") };
-    return { cls: "", badge: makeBadge("same", "=", "sıra değişmedi") };
+    if (now < item.rank) return { cls: "is-up", badge: makeBadge("up", t("scenario.badge.nowUp", { now: now }), t("scenario.badge.nowUpLabel", { now: now })) };
+    if (now > item.rank) return { cls: "is-down", badge: makeBadge("down", t("scenario.badge.nowDown", { now: now }), t("scenario.badge.nowDownLabel", { now: now })) };
+    return { cls: "", badge: makeBadge("same", t("scenario.badge.same"), t("scenario.badge.sameLabel")) };
   }
 
   function renderList(listEl, items, stateOf) {
@@ -209,7 +232,7 @@
     if (!items || !items.length) {
       const li = document.createElement("li");
       li.className = "rank-empty";
-      li.textContent = "Gösterilecek araç yok.";
+      li.textContent = t("scenario.list.empty");
       listEl.appendChild(li);
       return;
     }
@@ -228,9 +251,9 @@
       name.textContent = item.brand + " " + item.model;
       const meta = document.createElement("span");
       meta.className = "rank-meta";
-      const parts = [item.variant, "skor " + nf.format(item.score)];
+      const parts = [item.variant, t("scenario.list.score", { score: nf(item.score) })];
       if (typeof item.estimated_annual_cost_try === "number") {
-        parts.push("≈ " + money.format(item.estimated_annual_cost_try) + " TL/yıl");
+        parts.push(t("scenario.list.costPerYear", { cost: money.format(item.estimated_annual_cost_try) }));
       }
       meta.textContent = parts.join(" · ");
       name.appendChild(meta);
@@ -241,8 +264,6 @@
     });
   }
 
-  function plural(n, one) { return n + " " + one; }
-
   // One sentence for screen readers and quick scanning.
   function shiftSummary(items) {
     const up = items.filter((i) => typeof i.rank_change === "number" && i.rank_change > 0).length;
@@ -252,11 +273,11 @@
     items.forEach((i) => { afterIds[i.vehicle_id] = true; });
     const left = beforeItems.filter((b) => !afterIds[b.vehicle_id]).length;
     const parts = [];
-    if (up) parts.push(plural(up, "araç yükseldi"));
-    if (down) parts.push(plural(down, "araç düştü"));
-    if (entered) parts.push(plural(entered, "araç ilk 5'e girdi"));
-    if (left) parts.push(plural(left, "araç ilk 5'ten çıktı"));
-    return parts.length ? parts.join(", ") + "." : "Sıralama değişmedi.";
+    if (up) parts.push(t("scenario.summary.up", { n: up }));
+    if (down) parts.push(t("scenario.summary.down", { n: down }));
+    if (entered) parts.push(t("scenario.summary.entered", { n: entered }));
+    if (left) parts.push(t("scenario.summary.left", { n: left }));
+    return parts.length ? parts.join(", ") + "." : t("scenario.summary.unchanged");
   }
 
   function renderChart(items) {
@@ -278,7 +299,7 @@
       track.appendChild(bar);
       const value = document.createElement("span");
       value.className = "cost-value";
-      value.textContent = costs[idx] ? money.format(costs[idx]) + " TL" : "tüketim verisi yok";
+      value.textContent = costs[idx] ? money.format(costs[idx]) + " TL" : t("scenario.chart.noData");
       row.append(name, track, value);
       host.appendChild(row);
     });
@@ -294,6 +315,18 @@
     updateBreakEvenPickers();
     const msgs = (report.suggestions || []).map((s) => s.message).filter(Boolean);
     showAlert([report.reason].concat(msgs).filter(Boolean).join(" "), "warning");
+    alertSpec = null;
+    conflictShown = true; // text comes from the server; it is fetched again on a language change
+  }
+
+  // Lists, chart and summary from the stored state (also used after a language change).
+  function renderView() {
+    const afterRanks = {};
+    afterItems.forEach((i) => { afterRanks[i.vehicle_id] = i.rank; });
+    renderList($("beforeList"), beforeItems, (item) => beforeState(item, afterRanks));
+    renderList($("afterList"), afterItems, afterState);
+    renderChart(afterItems);
+    $("shiftSummary").textContent = shiftSummary(afterItems);
   }
 
   function renderAfter(data) {
@@ -303,12 +336,7 @@
       return;
     }
     afterItems = data.recommendations || [];
-    const afterRanks = {};
-    afterItems.forEach((i) => { afterRanks[i.vehicle_id] = i.rank; });
-    renderList($("beforeList"), beforeItems, (item) => beforeState(item, afterRanks));
-    renderList($("afterList"), afterItems, afterState);
-    renderChart(afterItems);
-    $("shiftSummary").textContent = shiftSummary(afterItems);
+    renderView();
     updateBreakEvenPickers();
   }
 
@@ -361,6 +389,7 @@
   }
 
   function renderBreakEven(r) {
+    lastBreakEven = r;
     const host = $("breakEvenResult");
     host.textContent = "";
     const head = document.createElement("p");
@@ -372,37 +401,42 @@
     const pricierName = pricier ? pricier.brand + " " + pricier.model : "";
 
     if (r.status === "ok") {
-      head.textContent =
-        pricierName + " " + money.format(r.price_difference_try) + " TL daha pahalı ama km başına " +
-        nf2.format(r.saving_per_km_try) + " TL enerji tasarrufu sağlıyor. Fark yaklaşık " +
-        money.format(r.break_even_km) + " km sonra kapanır (≈ " + nf.format(r.break_even_years) +
-        " yıl, yılda " + money.format(r.annual_km_used) + " km).";
+      head.textContent = t("scenario.breakEven.ok", {
+        pricier: pricierName,
+        diff: money.format(r.price_difference_try),
+        saving: nf2.format(r.saving_per_km_try),
+        km: money.format(r.break_even_km),
+        years: nf(r.break_even_years),
+        annual: money.format(r.annual_km_used),
+      });
     } else if (r.status === "never") {
       head.classList.add("is-never");
-      head.textContent =
-        "Kapanmaz: " + pricierName + " " + money.format(r.price_difference_try) +
-        " TL daha pahalı ve enerji maliyetinde tasarruf sağlamıyor.";
+      head.textContent = t("scenario.breakEven.never", {
+        pricier: pricierName,
+        diff: money.format(r.price_difference_try),
+      });
     } else if (r.status === "no_price_difference") {
-      head.textContent = "İki aracın fiyatı aynı, kapatılacak bir fark yok.";
+      head.textContent = t("scenario.breakEven.samePrice");
     } else {
-      head.textContent = "Tüketim verisi olmayan araç için hesap yapılamıyor. Değer tahmin edilmez.";
+      head.textContent = t("scenario.breakEven.noData");
     }
     host.appendChild(head);
 
     const facts = document.createElement("dl");
     facts.className = "be-facts";
     [r.vehicle_a, r.vehicle_b].forEach((v) => {
-      const cost = typeof v.energy_cost_per_km_try === "number" ? nf2.format(v.energy_cost_per_km_try) + " TL/km" : "veri yok";
+      const cost = typeof v.energy_cost_per_km_try === "number" ? nf2.format(v.energy_cost_per_km_try) + " TL/km" : t("scenario.breakEven.factNoData");
       addFact(facts, v.brand + " " + v.model, money.format(v.price_try) + " TL · " + cost);
     });
-    addFact(facts, "Fiyat farkı", money.format(r.price_difference_try) + " TL");
+    addFact(facts, t("scenario.breakEven.priceDifference"), money.format(r.price_difference_try) + " TL");
     host.appendChild(facts);
   }
 
   async function loadBreakEven() {
     const host = $("breakEvenResult");
     if ($("beA").value === $("beB").value) {
-      host.textContent = "Karşılaştırmak için iki farklı araç seçin.";
+      lastBreakEven = null;
+      host.textContent = t("scenario.breakEven.pickTwo");
       return;
     }
     if (beController) beController.abort();
@@ -416,7 +450,8 @@
       renderBreakEven(data);
     } catch (err) {
       if (err.name === "AbortError" || seq !== beSeq) return;
-      host.textContent = "Başa baş hesabına ulaşılamadı (" + err.message + ").";
+      lastBreakEven = null;
+      host.textContent = t("scenario.error.breakEvenUnreachable", { message: err.message });
     }
   }
 
@@ -426,9 +461,9 @@
     controller = new AbortController();
     const seq = ++requestSeq;
     $("resultsRegion").setAttribute("aria-busy", "true");
-    $("status").textContent = "Hesaplanıyor…";
+    $("status").textContent = t("scenario.status.calculating");
     try {
-      const data = await postJson("/api/scenarios", { preference: preference, overrides: buildOverrides() }, controller.signal);
+      const data = await postJson("/api/scenarios", { preference: requestPreference(), overrides: buildOverrides() }, controller.signal);
       if (seq !== requestSeq) return; // a newer request superseded this one
       renderAfter(data);
       $("status").textContent = "";
@@ -436,9 +471,9 @@
       if (err.name === "AbortError" || seq !== requestSeq) return;
       $("status").textContent = "";
       if (err.status === 422) {
-        showAlert("Tercihleriniz doğrulanamadı. Lütfen anketi yeniden doldurun.", "danger");
+        showAlertKey("scenario.error.invalidPreference", null, "danger");
       } else {
-        showAlert("Senaryo servisine ulaşılamadı (" + err.message + "). Daha sonra tekrar deneyin.", "danger");
+        showAlertKey("scenario.error.unreachable", { message: err.message }, "danger");
       }
     } finally {
       if (seq === requestSeq) $("resultsRegion").setAttribute("aria-busy", "false");
@@ -452,9 +487,10 @@
   }
 
   async function init() {
+    await i18n.ready; // t() needs the dictionary before the first render
     preference = readPreference();
     if (!preference) {
-      showAlert("Önce anket yapın. Anket sayfasına yönlendiriliyorsunuz…", "warning");
+      showAlertKey("scenario.error.needSurvey", null, "warning");
       setTimeout(function () { window.location.href = "survey.html"; }, 1800);
       return;
     }
@@ -463,14 +499,13 @@
     // One call with empty overrides gives the "before" list AND the default km/prices.
     let first;
     try {
-      first = await postJson("/api/scenarios", { preference: preference, overrides: {} });
+      first = await postJson("/api/scenarios", { preference: requestPreference(), overrides: {} });
     } catch (err) {
-      showAlert(
-        err.status === 422
-          ? "Tercihleriniz doğrulanamadı. Lütfen anketi yeniden doldurun."
-          : "Senaryo servisine ulaşılamadı (" + err.message + "). Daha sonra tekrar deneyin.",
-        "danger"
-      );
+      if (err.status === 422) {
+        showAlertKey("scenario.error.invalidPreference", null, "danger");
+      } else {
+        showAlertKey("scenario.error.unreachable", { message: err.message }, "danger");
+      }
       return;
     }
 
@@ -503,5 +538,24 @@
     renderAfter(first);
   }
 
-  document.addEventListener("DOMContentLoaded", init);
+  // Language change: redraw everything JS wrote itself (data-i18n texts are handled by i18n.js).
+  async function onLanguageChange() {
+    if (base) {
+      updateOutputs();
+      renderView();
+      if (lastBreakEven) renderBreakEven(lastBreakEven);
+    }
+    if (alertSpec) {
+      showAlert(t(alertSpec.key, alertSpec.params), alertSpec.kind);
+    } else if (conflictShown && preference) {
+      // The conflict text is written by the server in the requested language: ask again.
+      try {
+        const data = await postJson("/api/scenarios", { preference: requestPreference(), overrides: buildOverrides() });
+        if (data.status === "conflict") renderConflict(data);
+      } catch (err) { /* keep the text on screen */ }
+    }
+  }
+
+  document.addEventListener("automatch:languagechange", onLanguageChange);
+  init();
 })();

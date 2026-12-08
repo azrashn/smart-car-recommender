@@ -81,7 +81,74 @@
     "ranking": "Sıralama: önce / sonra",
     "cost_chart": "Yıllık maliyet tahmini (TL)",
     "before": "ÖNCE",
-    "after": "SONRA"
+    "after": "SONRA",
+    "costChartLabel": "Yıllık maliyet çubuk grafiği",
+    "level": {
+      "low": "Düşük",
+      "medium": "Orta",
+      "high": "Yüksek"
+    },
+    "criteria": {
+      "fuelEconomy": "Yakıt ekonomisi",
+      "interiorSpace": "İç hacim",
+      "performance": "Performans",
+      "budgetFit": "Fiyat avantajı",
+      "safety": "Güvenlik"
+    },
+    "priorityValue": "{level} ({n}) · %{pct}",
+    "status": {
+      "calculating": "Hesaplanıyor…"
+    },
+    "error": {
+      "needSurvey": "Önce anket yapın. Anket sayfasına yönlendiriliyorsunuz…",
+      "invalidPreference": "Tercihleriniz doğrulanamadı. Lütfen anketi yeniden doldurun.",
+      "unreachable": "Senaryo servisine ulaşılamadı ({message}). Daha sonra tekrar deneyin.",
+      "breakEvenUnreachable": "Başa baş hesabına ulaşılamadı ({message})."
+    },
+    "badge": {
+      "new": "yeni",
+      "newLabel": "ilk 5'e girdi",
+      "up": "▲ {n} (önce {base}.)",
+      "upLabel": "{n} sıra yükseldi, önceki sıra {base}",
+      "down": "▼ {n} (önce {base}.)",
+      "downLabel": "{n} sıra düştü, önceki sıra {base}",
+      "same": "=",
+      "sameLabel": "sıra değişmedi",
+      "out": "✕ ilk 5 dışında",
+      "outLabel": "ilk 5'ten çıktı",
+      "nowUp": "→ {now}.",
+      "nowUpLabel": "şimdi {now}. sırada, yükseldi",
+      "nowDown": "→ {now}.",
+      "nowDownLabel": "şimdi {now}. sırada, düştü"
+    },
+    "list": {
+      "empty": "Gösterilecek araç yok.",
+      "score": "skor {score}",
+      "costPerYear": "≈ {cost} TL/yıl"
+    },
+    "summary": {
+      "up": "{n} araç yükseldi",
+      "down": "{n} araç düştü",
+      "entered": "{n} araç ilk 5'e girdi",
+      "left": "{n} araç ilk 5'ten çıktı",
+      "unchanged": "Sıralama değişmedi."
+    },
+    "chart": {
+      "noData": "tüketim verisi yok"
+    },
+    "breakEven": {
+      "title": "Başa baş km: iki araç",
+      "hint": "Daha pahalı araç, düşük enerji maliyetiyle fiyat farkını kaç km sonra kapatır? Yalnızca enerji maliyeti hesaplanır; sigorta, vergi, bakım ve değer kaybı dahil değildir. Yıllık km ve fiyatlar yukarıdaki varsayımlardan alınır.",
+      "vehicleA": "1. araç",
+      "vehicleB": "2. araç",
+      "pickTwo": "Karşılaştırmak için iki farklı araç seçin.",
+      "ok": "{pricier} {diff} TL daha pahalı ama km başına {saving} TL enerji tasarrufu sağlıyor. Fark yaklaşık {km} km sonra kapanır (≈ {years} yıl, yılda {annual} km).",
+      "never": "Kapanmaz: {pricier} {diff} TL daha pahalı ve enerji maliyetinde tasarruf sağlamıyor.",
+      "samePrice": "İki aracın fiyatı aynı, kapatılacak bir fark yok.",
+      "noData": "Tüketim verisi olmayan araç için hesap yapılamıyor. Değer tahmin edilmez.",
+      "factNoData": "veri yok",
+      "priceDifference": "Fiyat farkı"
+    }
   },
   "survey": {
     "page_title": "AutoMatch — Araç Tercih Anketi",

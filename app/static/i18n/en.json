@@ -81,7 +81,74 @@
     "ranking": "Ranking: before / after",
     "cost_chart": "Estimated annual cost (TRY)",
     "before": "BEFORE",
-    "after": "AFTER"
+    "after": "AFTER",
+    "costChartLabel": "Annual cost bar chart",
+    "level": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High"
+    },
+    "criteria": {
+      "fuelEconomy": "Fuel economy",
+      "interiorSpace": "Interior space",
+      "performance": "Performance",
+      "budgetFit": "Price advantage",
+      "safety": "Safety"
+    },
+    "priorityValue": "{level} ({n}) · {pct}%",
+    "status": {
+      "calculating": "Calculating…"
+    },
+    "error": {
+      "needSurvey": "Please complete the survey first. Redirecting you to the survey page…",
+      "invalidPreference": "Your preferences could not be validated. Please fill in the survey again.",
+      "unreachable": "The scenario service could not be reached ({message}). Please try again later.",
+      "breakEvenUnreachable": "The break-even calculation could not be reached ({message})."
+    },
+    "badge": {
+      "new": "new",
+      "newLabel": "entered the top 5",
+      "up": "▲ {n} (was #{base})",
+      "upLabel": "moved up {n}, previous rank {base}",
+      "down": "▼ {n} (was #{base})",
+      "downLabel": "moved down {n}, previous rank {base}",
+      "same": "=",
+      "sameLabel": "rank unchanged",
+      "out": "✕ outside the top 5",
+      "outLabel": "left the top 5",
+      "nowUp": "→ #{now}",
+      "nowUpLabel": "now rank {now}, moved up",
+      "nowDown": "→ #{now}",
+      "nowDownLabel": "now rank {now}, moved down"
+    },
+    "list": {
+      "empty": "No vehicles to show.",
+      "score": "score {score}",
+      "costPerYear": "≈ {cost} TL/year"
+    },
+    "summary": {
+      "up": "Moved up: {n}",
+      "down": "Moved down: {n}",
+      "entered": "Entered the top 5: {n}",
+      "left": "Left the top 5: {n}",
+      "unchanged": "The ranking did not change."
+    },
+    "chart": {
+      "noData": "no consumption data"
+    },
+    "breakEven": {
+      "title": "Break-even km: two cars",
+      "hint": "After how many km does the more expensive car make up the price difference through lower energy costs? Only energy cost is calculated; insurance, tax, maintenance and depreciation are not included. Annual km and prices come from the assumptions above.",
+      "vehicleA": "Car 1",
+      "vehicleB": "Car 2",
+      "pickTwo": "Select two different cars to compare.",
+      "ok": "{pricier} costs {diff} TL more but saves {saving} TL in energy per km. The difference is recovered after about {km} km (≈ {years} years at {annual} km per year).",
+      "never": "No break-even: {pricier} costs {diff} TL more and does not save on energy costs.",
+      "samePrice": "Both cars cost the same, so there is no difference to recover.",
+      "noData": "The calculation is not possible for a car without consumption data. No value is estimated.",
+      "factNoData": "no data",
+      "priceDifference": "Price difference"
+    }
   },
   "survey": {
     "page_title": "AutoMatch — Car Preference Survey",
