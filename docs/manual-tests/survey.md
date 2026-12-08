@@ -128,3 +128,22 @@ Tarayıcıda açın:
 | **4.2** | Dokunma Alanı (Touch Target) | Mobil görünümde buton ve kart boyutlarını kontrol edin. | Tüm buton ve kartlar en az 44px yüksekliğe sahip olmalıdır. | [ ] |
 | **4.3** | Klavye Erişilebilirliği | Yalnızca `Tab`, `Shift+Tab`, `Space` ve `Enter` tuşlarıyla formu doldurun. | Tüm form alanlarına odaklanılabilmeli, kartlar ve butonlar klavyeyle seçilebilmelidir. | [ ] |
 | **4.4** | Ekran Okuyucu Desteği | Hata alanlarını inceleyin. | Hata mesajları `aria-live="polite"` konteynerlerinde yer almalı, her `<input>` kendine ait `<label>` ile eşleşmelidir. | [ ] |
+
+---
+
+## 5. Dil Değiştirme Senaryosu (T15)
+
+Menüdeki dil seçici (TR / English) anketin tüm metinlerini, hata mesajlarını, özeti ve önizlemeleri çevirir. Girilen değerler dil değişince kaybolmamalıdır. Sunucu için bölüm 1'deki komut yeterlidir (`/i18n/*.json` aynı sunucudan gelir). Teste başlamadan önce `localStorage`'daki `automatch.lang` anahtarını silin.
+
+| Test No | Senaryo | Yapılacak İşlem | Beklenen Sonuç | Durum |
+|---|---|---|---|---|
+| **5.1** | Varsayılan dil | Sayfayı ilk kez açın. | Metinler Türkçe, `<html lang="tr">`, seçici "Türkçe" olmalıdır. | [ ] |
+| **5.2** | Statik metinler | Seçiciden "English"i seçin. | Başlık, açıklamalar, etiketler, `placeholder`'lar ("e.g. 1,500,000"), düğmeler ve menü İngilizceye dönmeli; `<html lang="en">` olmalıdır. | [ ] |
+| **5.3** | Girilen değerler | Maksimum bütçeye `1500000`, minimuma `800000` yazın; dili TR ↔ EN değiştirin. | Değerler silinmemeli, ayraç dile uymalıdır (`1.500.000` ↔ `1,500,000`). Önizleme `"1,5 milyon TL"` ↔ `"1.5 million TL"` olmalıdır. | [ ] |
+| **5.4** | Görünen hata | Maksimum bütçeyi boş bırakıp "İleri"ye tıklayın, sonra dili değiştirin. | Hata mesajı yeni dilde yeniden yazılmalı, alan kırmızı kalmalıdır. Aynısını min > max ve yıllık km `500` için de deneyin (`1.000` ↔ `1,000`). | [ ] |
+| **5.5** | Adım başlığı | Her adımda dili değiştirin. | "Adım 2 / 5" ↔ "Step 2 / 5" ve adım başlığı değişmeli; adım ve seçili kartlar/öncelikler korunmalıdır. | [ ] |
+| **5.6** | Özet | Adım 5'te dili değiştirin. | Özet etiketleri ve değerler (örn. `Aile` ↔ `Family`, `Orta (2)` ↔ `Medium (2)`, `En az 5 koltuk` ↔ `At least 5 seats`, `Belirtilmedi` ↔ `Not specified`) yeni dilde olmalıdır. Kasa tipi "Station Wagon" her iki dilde aynı kalır. | [ ] |
+| **5.7** | API uyarıları | Senaryo B'deki gibi API'yi kapatıp gönderin; uyarı açıkken dili değiştirin. | Sarı uyarı metni ve "Sonuçlara Devam Et" / "Continue to Results" düğmesi yeni dile geçmelidir. 422 kırmızı uyarısı için de tekrarlayın. | [ ] |
+| **5.8** | Gönderilen dil | Dili English yapıp formu gönderin; `JSON.parse(sessionStorage.getItem("automatch.preference")).language` değerine bakın. | Değer `"en"` olmalıdır (TR seçiliyken `"tr"`). | [ ] |
+| **5.9** | Kalıcılık | Dili English yapıp sayfayı yenileyin, sonra `results.html`'e geçin. | Dil korunmalı; konsolda hata veya eksik anahtar uyarısı olmamalıdır. | [ ] |
+| **5.10** | Mobil (375px) | Dili English yapıp 375px genişlikte adımları gezin. | Daha uzun İngilizce metinlerde yatay kaydırma çıkmamalı, dokunma alanları ≥ 44px kalmalıdır. | [ ] |
