@@ -1,0 +1,309 @@
+[
+  {
+    "id": "tr-01",
+    "language": "tr",
+    "text": "Bütçem 1,5 milyon civarı, şehir içinde kullanacağım, otomatik vitesli küçük bir hatchback arıyorum.",
+    "expected": {
+      "budget_max_try": 1500000,
+      "usage_type": "city",
+      "transmission": "automatic",
+      "body_types": ["hatchback"]
+    }
+  },
+  {
+    "id": "tr-02",
+    "language": "tr",
+    "text": "800 bine kadar bir araba lazım, dizel olmasın, benzinli olsun.",
+    "expected": {
+      "budget_max_try": 800000,
+      "fuel_types": ["petrol"]
+    }
+  },
+  {
+    "id": "tr-03",
+    "language": "tr",
+    "text": "2M TL'ye kadar ailem için 7 kişilik bir SUV düşünüyorum, bagajı geniş olsun.",
+    "expected": {
+      "budget_max_try": 2000000,
+      "usage_type": "family",
+      "min_seats": 7,
+      "body_types": ["suv"],
+      "priorities": {"interior_space": "high"}
+    }
+  },
+  {
+    "id": "tr-04",
+    "language": "tr",
+    "text": "Bütçem 900 bin ile 1,2 milyon arası. Güvenli ve az yakan bir sedan olsun.",
+    "expected": {
+      "budget_min_try": 900000,
+      "budget_max_try": 1200000,
+      "body_types": ["sedan"],
+      "priorities": {"safety": "high", "fuel_economy": "high"}
+    }
+  },
+  {
+    "id": "tr-05",
+    "language": "tr",
+    "text": "Bütçem bir buçuk milyon, şehir içi için otomatik bir şey bakıyorum.",
+    "expected": {
+      "budget_max_try": 1500000,
+      "usage_type": "city",
+      "transmission": "automatic"
+    }
+  },
+  {
+    "id": "tr-06",
+    "language": "tr",
+    "text": "Manuel vites istemiyorum, 1.250.000 TL bütçem var.",
+    "expected": {
+      "budget_max_try": 1250000,
+      "transmission": "automatic"
+    }
+  },
+  {
+    "id": "tr-07",
+    "language": "tr",
+    "text": "yilda 25 bin km yapiyorum, dizel ve uzun yol icin rahat bi arac lazim, butce 1 milyon",
+    "expected": {
+      "budget_max_try": 1000000,
+      "annual_km": 25000,
+      "fuel_types": ["diesel"],
+      "usage_type": "highway"
+    }
+  },
+  {
+    "id": "tr-08",
+    "language": "tr",
+    "text": "Hibrit bir SUV'u 2,5 milyona kadar düşünüyorum, performans önemli değil ama güvenlik çok önemli.",
+    "expected": {
+      "budget_max_try": 2500000,
+      "fuel_types": ["hybrid"],
+      "body_types": ["suv"],
+      "priorities": {"performance": "low", "safety": "high"}
+    }
+  },
+  {
+    "id": "tr-09",
+    "language": "tr",
+    "text": "Yüz elli bin liraya kadar eski bir hatchback bakıyorum.",
+    "expected": {
+      "budget_max_try": 150000,
+      "body_types": ["hatchback"]
+    }
+  },
+  {
+    "id": "tr-10",
+    "language": "tr",
+    "text": "Ucuz bir araba lazım, SUV olmasın.",
+    "expected": {
+      "body_types": [],
+      "priorities": {"budget_fit": "high"}
+    }
+  },
+  {
+    "id": "tr-11",
+    "language": "tr",
+    "text": "Bütçem en fazla 700 bin, ikinci araç olarak şehirde kullanacağım, otomatik olsun yeter, bagaj önemli değil.",
+    "expected": {
+      "budget_max_try": 700000,
+      "usage_type": "city",
+      "transmission": "automatic",
+      "priorities": {"interior_space": "low"}
+    }
+  },
+  {
+    "id": "tr-12",
+    "language": "tr",
+    "text": "Merhaba, eşim ve iki çocuğumla birlikte hafta sonları uzun yola çıkıyoruz, bu yüzden geniş ve ferah, güvenli bir aile arabası arıyoruz. Bütçemiz 1,8 milyon liraya kadar, dizel ya da hibrit olabilir, otomatik vites şart. Yılda yaklaşık 18 bin km yapıyoruz.",
+    "expected": {
+      "budget_max_try": 1800000,
+      "usage_type": "family",
+      "fuel_types": ["diesel", "hybrid"],
+      "transmission": "automatic",
+      "annual_km": 18000,
+      "priorities": {"interior_space": "high", "safety": "high"}
+    }
+  },
+  {
+    "id": "tr-13",
+    "language": "tr",
+    "text": "otomatık vites, benzınlı, 1 milyon altı",
+    "expected": {
+      "transmission": "automatic",
+      "fuel_types": ["petrol"],
+      "budget_max_try": 1000000
+    }
+  },
+  {
+    "id": "tr-14",
+    "language": "tr",
+    "text": "Station wagon ya da sedan olabilir, 950 bin TL, vites fark etmez.",
+    "expected": {
+      "body_types": ["wagon", "sedan"],
+      "budget_max_try": 950000,
+      "transmission": null
+    }
+  },
+  {
+    "id": "tr-15",
+    "language": "tr",
+    "text": "bi 2 milyonum var, kalabalık bir aileyiz, rahat bi şey olsun",
+    "expected": {
+      "budget_max_try": 2000000,
+      "usage_type": "family"
+    }
+  },
+  {
+    "id": "tr-16",
+    "language": "tr",
+    "text": "Otomatik değil manuel olsun, dizel olmasın ama hibrit olur.",
+    "expected": {
+      "transmission": "manual",
+      "fuel_types": ["hybrid"]
+    }
+  },
+  {
+    "id": "tr-17",
+    "language": "tr",
+    "text": "Arabam 150 bin km yapmış olsun, bütçem 600 bin.",
+    "expected": {
+      "budget_max_try": 600000,
+      "annual_km": null
+    }
+  },
+  {
+    "id": "tr-18",
+    "language": "tr",
+    "text": "2020 model olsun, 1 milyon civarı bir şey, hızlı ve performanslı olsun.",
+    "expected": {
+      "budget_max_try": 1000000,
+      "priorities": {"performance": "high"}
+    }
+  },
+  {
+    "id": "tr-19",
+    "language": "tr",
+    "text": "Param çok yok, ucuz bir şehir arabası olsun yeter.",
+    "expected": {
+      "usage_type": "city",
+      "priorities": {"budget_fit": "high"}
+    }
+  },
+  {
+    "id": "tr-20",
+    "language": "tr",
+    "text": "Elektrikli ya da hibrit, otomatik, şehir içi, yıllık 12.000 km, 1,3 milyon TL.",
+    "expected": {
+      "fuel_types": ["electric", "hybrid"],
+      "transmission": "automatic",
+      "usage_type": "city",
+      "annual_km": 12000,
+      "budget_max_try": 1300000
+    }
+  },
+  {
+    "id": "en-01",
+    "language": "en",
+    "text": "I'm looking for an automatic SUV under 2 million TL, mostly for city driving.",
+    "expected": {
+      "budget_max_try": 2000000,
+      "transmission": "automatic",
+      "body_types": ["suv"],
+      "usage_type": "city"
+    }
+  },
+  {
+    "id": "en-02",
+    "language": "en",
+    "text": "gimme something for like 2 mil, auto, and no SUVs please",
+    "expected": {
+      "budget_max_try": 2000000,
+      "transmission": "automatic",
+      "body_types": []
+    }
+  },
+  {
+    "id": "en-03",
+    "language": "en",
+    "text": "Between 1 and 1.5 million, diesel or hybrid, no manual please.",
+    "expected": {
+      "budget_min_try": 1000000,
+      "budget_max_try": 1500000,
+      "fuel_types": ["diesel", "hybrid"],
+      "transmission": "automatic"
+    }
+  },
+  {
+    "id": "en-04",
+    "language": "en",
+    "text": "Family car with 7 seats, spacious and safe, my budget is 2.2M.",
+    "expected": {
+      "usage_type": "family",
+      "min_seats": 7,
+      "budget_max_try": 2200000,
+      "priorities": {"interior_space": "high", "safety": "high"}
+    }
+  },
+  {
+    "id": "en-05",
+    "language": "en",
+    "text": "An electric car for long highway trips, I drive about 30k km a year.",
+    "expected": {
+      "fuel_types": ["electric"],
+      "usage_type": "highway",
+      "annual_km": 30000
+    }
+  },
+  {
+    "id": "en-06",
+    "language": "en",
+    "text": "Something fuel efficient, I don't care about performance, 900k max.",
+    "expected": {
+      "budget_max_try": 900000,
+      "priorities": {"fuel_economy": "high", "performance": "low"}
+    }
+  },
+  {
+    "id": "en-07",
+    "language": "en",
+    "text": "Not automatic, manual please. We're a big family of six so it has to fit everyone, around one and a half million.",
+    "expected": {
+      "transmission": "manual",
+      "usage_type": "family",
+      "budget_max_try": 1500000
+    }
+  },
+  {
+    "id": "en-08",
+    "language": "en",
+    "text": "no diesel, no SUV, an automatic sedan around 1.1 million",
+    "expected": {
+      "fuel_types": [],
+      "body_types": ["sedan"],
+      "transmission": "automatic",
+      "budget_max_try": 1100000
+    }
+  },
+  {
+    "id": "en-09",
+    "language": "en",
+    "text": "Hi! My wife and I want a small, safe car for the city, nothing fancy, 5 seats, and we really don't care about the gearbox. Budget up to 750,000 TL.",
+    "expected": {
+      "usage_type": "city",
+      "min_seats": 5,
+      "transmission": null,
+      "budget_max_try": 750000,
+      "priorities": {"safety": "high"}
+    }
+  },
+  {
+    "id": "en-10",
+    "language": "en",
+    "text": "a powerful car, somewhere under 3 million",
+    "expected": {
+      "budget_max_try": 3000000,
+      "priorities": {"performance": "high"}
+    }
+  }
+]

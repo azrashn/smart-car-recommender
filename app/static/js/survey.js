@@ -19,14 +19,18 @@
   const STORAGE_KEY_PREFERENCE = "automatch.preference";
   const STORAGE_KEY_DRAFT = "automatch.survey_draft";
 
-  // Step title map for progress bar
-  const STEP_TITLES = {
-    1: "Bütçe Belirleme",
-    2: "Kullanım Profili",
-    3: "Araç Tercihleri",
-    4: "Öncelikler",
-    5: "Tercih Özeti",
-  };
+  // Texts come from i18n.js (tr.json / en.json). Until its JSON is loaded
+  // (i18nReady) the Turkish fallback text in survey.html stays on screen.
+  const i18n = window.AutoMatchI18n;
+  let i18nReady = !i18n;
+
+  function t(key, params) {
+    return i18n ? i18n.t(key, params) : key;
+  }
+
+  function fmtNum(num, digits) {
+    return i18n ? i18n.formatNumber(num, digits) : String(num);
+  }
 
   // State object
   const state = {
@@ -80,7 +84,7 @@
   };
 
   // =========================================================================
-  // Number Formatting & Readable Previews (Turkish tr-TR)
+  // Number Formatting & Readable Previews (follows the selected language)
   // =========================================================================
 
   /**
@@ -95,37 +99,34 @@
   }
 
   /**
-   * Format integer into tr-TR thousand-separated string (e.g. 1.500.000)
+   * Format integer with the thousand separator of the selected language
+   * (tr: 1.500.000, en: 1,500,000)
    */
   function formatThousand(num) {
     if (num === null || num === undefined || isNaN(num)) return "";
-    return new Intl.NumberFormat("tr-TR").format(num);
+    return fmtNum(num);
   }
 
   /**
-   * Format amount into readable Turkish words (e.g. "1,5 milyon TL", "850 bin TL")
+   * Format amount into readable words (tr: "1,5 milyon TL", en: "1.5 million TL")
    */
   function formatReadableAmount(num) {
     if (num === null || num === undefined || isNaN(num) || num < 0) return "";
-    if (num === 0) return "0 TL";
+    if (num === 0) return t("survey.amount.plain", { n: fmtNum(0) });
 
     if (num >= 1_000_000) {
-      const millions = num / 1_000_000;
-      const str = millions.toLocaleString("tr-TR", { maximumFractionDigits: 2 });
-      return `${str} milyon TL`;
+      return t("survey.amount.million", { n: fmtNum(num / 1_000_000, 2) });
     }
 
     if (num >= 1_000) {
-      const thousands = num / 1_000;
-      const str = thousands.toLocaleString("tr-TR", { maximumFractionDigits: 1 });
-      return `${str} bin TL`;
+      return t("survey.amount.thousand", { n: fmtNum(num / 1_000, 1) });
     }
 
-    return `${num.toLocaleString("tr-TR")} TL`;
+    return t("survey.amount.plain", { n: fmtNum(num) });
   }
 
   function updateBudgetPreview(input, previewEl) {
-    if (!previewEl) return;
+    if (!previewEl || !i18nReady) return;
     const raw = parseRawInt(input.value);
     previewEl.textContent = raw !== null ? formatReadableAmount(raw) : "";
   }
@@ -195,6 +196,32 @@
     setupEditButtonListeners();
     restoreDraft();
     goToStep(state.currentStep);
+
+    if (i18n) {
+      // Texts that survey.js writes itself are drawn once the JSON is loaded
+      // and again whenever the user switches language. Entered values stay.
+      i18n.ready.then(function () {
+        i18nReady = true;
+        renderLanguageDependent();
+      });
+      document.addEventListener("automatch:languagechange", renderLanguageDependent);
+    }
+  }
+
+  /**
+   * Re-draw everything survey.js writes with t() / formatNumber.
+   */
+  function renderLanguageDependent() {
+    [inputBudgetMax, inputBudgetMin, inputAnnualKm].forEach((input) => {
+      const num = parseRawInt(input.value);
+      if (num !== null) input.value = formatThousand(num);
+    });
+    updateBudgetPreview(inputBudgetMax, previewBudgetMax);
+    updateBudgetPreview(inputBudgetMin, previewBudgetMin);
+    renderStepTexts();
+    renderFieldErrors();
+    if (state.currentStep === state.totalSteps) renderSummary();
+    renderAlert();
   }
 
   // =========================================================================
@@ -298,6 +325,12 @@
     });
   }
 
+  function renderStepTexts() {
+    if (!i18nReady) return;
+    stepIndicator.textContent = t("survey.step_indicator", { step: state.currentStep, total: state.totalSteps });
+    stepHeading.textContent = t(`survey.step${state.currentStep}_heading`);
+  }
+
   function goToStep(step) {
     state.currentStep = step;
 
@@ -312,8 +345,7 @@
     });
 
     // Update Progress header
-    stepIndicator.textContent = `Adım ${step} / ${state.totalSteps}`;
-    stepHeading.textContent = STEP_TITLES[step] || "";
+    renderStepTexts();
     const pct = Math.round((step / state.totalSteps) * 100);
     progressFill.style.width = `${pct}%`;
     progressBar.setAttribute("aria-valuenow", pct);
@@ -340,18 +372,45 @@
   // Step Validation
   // =========================================================================
 
+  // Visible field errors as { inputId: { key, params } }, so they can be
+  // re-translated when the language changes.
+  const activeErrors = {};
+
+  function errorElementFor(input) {
+    return errors[input.id === "budgetMax" ? "budgetMax" : input.id === "budgetMin" ? "budgetMin" : input.id === "annualKm" ? "annualKm" : "minSeats"];
+  }
+
+  function errorText(entry) {
+    const params = {};
+    Object.keys(entry.params || {}).forEach((name) => {
+      const value = entry.params[name];
+      params[name] = typeof value === "number" ? fmtNum(value) : value;
+    });
+    return t(entry.key, params);
+  }
+
   function clearFieldError(input) {
     if (!input) return;
     input.classList.remove("has-error");
-    const errEl = errors[input.id === "budgetMax" ? "budgetMax" : input.id === "budgetMin" ? "budgetMin" : input.id === "annualKm" ? "annualKm" : "minSeats"];
+    delete activeErrors[input.id];
+    const errEl = errorElementFor(input);
     if (errEl) errEl.textContent = "";
   }
 
-  function setFieldError(input, message) {
+  function setFieldError(input, key, params) {
     if (!input) return;
     input.classList.add("has-error");
-    const errEl = errors[input.id === "budgetMax" ? "budgetMax" : input.id === "budgetMin" ? "budgetMin" : input.id === "annualKm" ? "annualKm" : "minSeats"];
-    if (errEl) errEl.textContent = message;
+    activeErrors[input.id] = { key: key, params: params };
+    const errEl = errorElementFor(input);
+    if (errEl) errEl.textContent = errorText(activeErrors[input.id]);
+  }
+
+  function renderFieldErrors() {
+    Object.keys(activeErrors).forEach((id) => {
+      const input = document.getElementById(id);
+      const errEl = input && errorElementFor(input);
+      if (errEl) errEl.textContent = errorText(activeErrors[id]);
+    });
   }
 
   function validateCurrentStep() {
@@ -366,10 +425,10 @@
       const hasMinInput = inputBudgetMin.value.trim().length > 0;
 
       if (!hasMaxInput || maxVal === null) {
-        setFieldError(inputBudgetMax, "Maksimum bütçe zorunludur.");
+        setFieldError(inputBudgetMax, "survey.error.budget_max_required");
         valid = false;
       } else if (maxVal <= 0) {
-        setFieldError(inputBudgetMax, "Maksimum bütçe 0'dan büyük bir tamsayı olmalıdır.");
+        setFieldError(inputBudgetMax, "survey.error.budget_max_positive");
         valid = false;
       } else {
         clearFieldError(inputBudgetMax);
@@ -377,10 +436,10 @@
 
       if (hasMinInput) {
         if (minVal === null || minVal < 0) {
-          setFieldError(inputBudgetMin, "Minimum bütçe 0 veya daha büyük olmalıdır.");
+          setFieldError(inputBudgetMin, "survey.error.budget_min_invalid");
           valid = false;
         } else if (maxVal !== null && minVal > maxVal) {
-          setFieldError(inputBudgetMin, "Minimum bütçe maksimum bütçeden büyük olamaz.");
+          setFieldError(inputBudgetMin, "survey.error.budget_min_exceeds");
           valid = false;
         } else {
           clearFieldError(inputBudgetMin);
@@ -394,7 +453,7 @@
       const km = parseRawInt(inputAnnualKm.value);
       if (hasKmInput) {
         if (km === null || km < 1000 || km > 200000) {
-          setFieldError(inputAnnualKm, "Yıllık km 1.000 ile 200.000 arasında olmalıdır.");
+          setFieldError(inputAnnualKm, "survey.error.annual_km_range", { min: 1000, max: 200000 });
           valid = false;
         } else {
           clearFieldError(inputAnnualKm);
@@ -408,7 +467,7 @@
       if (seatsStr) {
         const seats = parseInt(seatsStr, 10);
         if (isNaN(seats) || seats < 2 || seats > 9) {
-          setFieldError(inputMinSeats, "Koltuk sayısı 2 ile 9 arasında olmalıdır.");
+          setFieldError(inputMinSeats, "survey.error.min_seats_range", { min: 2, max: 9 });
           valid = false;
         } else {
           clearFieldError(inputMinSeats);
@@ -484,7 +543,7 @@
         budget_fit: state.priorities.budget_fit || "medium",
         safety: state.priorities.safety || "medium",
       },
-      language: "tr",
+      language: i18n ? i18n.getLanguage() : "tr",
     };
   }
 
@@ -493,66 +552,74 @@
   // =========================================================================
 
   function formatTRY(amount) {
-    if (amount === null || amount === undefined || isNaN(amount)) return "Belirtilmedi";
-    return new Intl.NumberFormat("tr-TR").format(amount) + " TL";
+    if (amount === null || amount === undefined || isNaN(amount)) return t("survey.summary.not_specified");
+    return t("survey.amount.plain", { n: fmtNum(amount) });
   }
 
-  const USAGE_LABELS = {
-    city: "Şehir İçi",
-    highway: "Uzun Yol",
-    mixed: "Karma",
-    family: "Aile",
+  // Option value -> i18n key (same keys as the option cards in survey.html)
+  const USAGE_KEYS = {
+    city: "survey.usage.city",
+    highway: "survey.usage.highway",
+    mixed: "survey.usage.mixed",
+    family: "survey.usage.family",
   };
 
-  const TRANS_LABELS = {
-    manual: "Manuel",
-    automatic: "Otomatik",
+  const TRANS_KEYS = {
+    manual: "survey.trans.manual",
+    automatic: "survey.trans.auto",
   };
 
-  const FUEL_LABELS = {
-    petrol: "Benzin",
-    diesel: "Dizel",
-    hybrid: "Hibrit",
-    electric: "Elektrik",
+  const FUEL_KEYS = {
+    petrol: "survey.fuel.petrol",
+    diesel: "survey.fuel.diesel",
+    hybrid: "survey.fuel.hybrid",
+    electric: "survey.fuel.electric",
   };
 
-  const BODY_LABELS = {
-    hatchback: "Hatchback",
-    sedan: "Sedan",
-    suv: "SUV",
-    wagon: "Station Wagon",
-    mpv: "MPV",
+  const BODY_KEYS = {
+    hatchback: "survey.body.hatchback",
+    sedan: "survey.body.sedan",
+    suv: "survey.body.suv",
+    wagon: "survey.body.wagon",
+    mpv: "survey.body.mpv",
   };
 
-  const PRIO_LABELS = {
-    low: "Düşük (1)",
-    medium: "Orta (2)",
-    high: "Yüksek (3)",
+  const PRIO_KEYS = {
+    low: "survey.summary.prio_low",
+    medium: "survey.summary.prio_medium",
+    high: "survey.summary.prio_high",
   };
+
+  function labelFor(keys, value) {
+    return keys[value] ? t(keys[value]) : value;
+  }
 
   function renderSummary() {
+    if (!i18nReady) return;
     const payload = buildPayload();
+    const notSpecified = t("survey.summary.not_specified");
+    const anyValue = t("survey.summary.any");
 
     // Budget
     document.getElementById("sumBudgetMax").textContent = formatTRY(payload.budget_max_try);
-    document.getElementById("sumBudgetMin").textContent = payload.budget_min_try !== null ? formatTRY(payload.budget_min_try) : "Belirtilmedi";
+    document.getElementById("sumBudgetMin").textContent = payload.budget_min_try !== null ? formatTRY(payload.budget_min_try) : notSpecified;
 
     // Usage
-    document.getElementById("sumUsageType").textContent = payload.usage_type ? USAGE_LABELS[payload.usage_type] || payload.usage_type : "Belirtilmedi";
-    document.getElementById("sumAnnualKm").textContent = payload.annual_km ? `${new Intl.NumberFormat("tr-TR").format(payload.annual_km)} km` : "Belirtilmedi";
+    document.getElementById("sumUsageType").textContent = payload.usage_type ? labelFor(USAGE_KEYS, payload.usage_type) : notSpecified;
+    document.getElementById("sumAnnualKm").textContent = payload.annual_km ? t("survey.summary.km_value", { n: fmtNum(payload.annual_km) }) : notSpecified;
 
     // Vehicle
-    document.getElementById("sumTransmission").textContent = payload.transmission ? TRANS_LABELS[payload.transmission] || payload.transmission : "Fark etmez";
-    document.getElementById("sumFuelTypes").textContent = payload.fuel_types.length > 0 ? payload.fuel_types.map((f) => FUEL_LABELS[f] || f).join(", ") : "Fark etmez";
-    document.getElementById("sumBodyTypes").textContent = payload.body_types.length > 0 ? payload.body_types.map((b) => BODY_LABELS[b] || b).join(", ") : "Fark etmez";
-    document.getElementById("sumMinSeats").textContent = payload.min_seats ? `En az ${payload.min_seats} koltuk` : "Fark etmez";
+    document.getElementById("sumTransmission").textContent = payload.transmission ? labelFor(TRANS_KEYS, payload.transmission) : anyValue;
+    document.getElementById("sumFuelTypes").textContent = payload.fuel_types.length > 0 ? payload.fuel_types.map((f) => labelFor(FUEL_KEYS, f)).join(", ") : anyValue;
+    document.getElementById("sumBodyTypes").textContent = payload.body_types.length > 0 ? payload.body_types.map((b) => labelFor(BODY_KEYS, b)).join(", ") : anyValue;
+    document.getElementById("sumMinSeats").textContent = payload.min_seats ? t("survey.summary.min_seats_value", { n: fmtNum(payload.min_seats) }) : anyValue;
 
     // Priorities
-    document.getElementById("sumPrioFuel").textContent = PRIO_LABELS[payload.priorities.fuel_economy] || payload.priorities.fuel_economy;
-    document.getElementById("sumPrioSpace").textContent = PRIO_LABELS[payload.priorities.interior_space] || payload.priorities.interior_space;
-    document.getElementById("sumPrioPerf").textContent = PRIO_LABELS[payload.priorities.performance] || payload.priorities.performance;
-    document.getElementById("sumPrioBudget").textContent = PRIO_LABELS[payload.priorities.budget_fit] || payload.priorities.budget_fit;
-    document.getElementById("sumPrioSafety").textContent = PRIO_LABELS[payload.priorities.safety] || payload.priorities.safety;
+    document.getElementById("sumPrioFuel").textContent = labelFor(PRIO_KEYS, payload.priorities.fuel_economy);
+    document.getElementById("sumPrioSpace").textContent = labelFor(PRIO_KEYS, payload.priorities.interior_space);
+    document.getElementById("sumPrioPerf").textContent = labelFor(PRIO_KEYS, payload.priorities.performance);
+    document.getElementById("sumPrioBudget").textContent = labelFor(PRIO_KEYS, payload.priorities.budget_fit);
+    document.getElementById("sumPrioSafety").textContent = labelFor(PRIO_KEYS, payload.priorities.safety);
   }
 
   // =========================================================================
@@ -658,19 +725,38 @@
   // Alert & Feedback Box
   // =========================================================================
 
+  // The visible alert is kept as { build, type, showContinueBtn } so it can be
+  // drawn again in another language. build(container) fills the message with
+  // DOM nodes (text only, never innerHTML).
+  let currentAlert = null;
+
   function clearAlert() {
+    currentAlert = null;
     surveyAlert.style.display = "none";
     surveyAlert.className = "alert-box";
-    alertMessage.innerHTML = "";
+    alertMessage.replaceChildren();
     alertActions.style.display = "none";
   }
 
-  function showAlert(message, type, showContinueBtn) {
-    surveyAlert.className = `alert-box alert-${type}`;
-    alertMessage.innerHTML = message;
-    alertActions.style.display = showContinueBtn ? "flex" : "none";
+  function renderAlert() {
+    if (!currentAlert) return;
+    surveyAlert.className = `alert-box alert-${currentAlert.type}`;
+    alertMessage.replaceChildren();
+    currentAlert.build(alertMessage);
+    alertActions.style.display = currentAlert.showContinueBtn ? "flex" : "none";
     surveyAlert.style.display = "block";
+  }
+
+  function showAlert(build, type, showContinueBtn) {
+    currentAlert = { build: build, type: type, showContinueBtn: showContinueBtn };
+    renderAlert();
     surveyAlert.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function setSubmitLabel(key) {
+    // data-i18n keeps the label in the right language if the user switches while saving.
+    btnSubmit.setAttribute("data-i18n", key);
+    btnSubmit.textContent = t(key);
   }
 
   // =========================================================================
@@ -680,7 +766,7 @@
   async function submitPreferences() {
     clearAlert();
     btnSubmit.disabled = true;
-    btnSubmit.textContent = "Kaydediliyor...";
+    setSubmitLabel("survey.btn_saving");
 
     const payload = buildPayload();
 
@@ -706,7 +792,7 @@
       if (response.status === 422) {
         // HTTP 422 Unprocessable Entity (FastAPI validation error)
         btnSubmit.disabled = false;
-        btnSubmit.textContent = "Önerileri Gör";
+        setSubmitLabel("survey.btn_submit");
         const errData = await response.json();
         render422Errors(errData);
         return;
@@ -722,28 +808,46 @@
       sessionStorage.removeItem(STORAGE_KEY_DRAFT);
 
       btnSubmit.disabled = false;
-      btnSubmit.textContent = "Önerileri Gör";
+      setSubmitLabel("survey.btn_submit");
 
       showAlert(
-        "<strong>Bilgi:</strong> Tercih API servisine ulaşılamadı (henüz aktif olmayabilir). Tercihleriniz yerel olarak tarayıcınıza kaydedildi. Sonuçları görüntülemek için aşağıdaki butonla devam edebilirsiniz.",
+        function (box) {
+          const label = document.createElement("strong");
+          label.textContent = t("survey.alert.info_label");
+          box.append(label, " ", t("survey.alert.api_unavailable"));
+        },
         "warning",
-        true // Show "Sonuçlara Devam Et" button
+        true // Show the "continue to results" button
       );
     }
   }
 
   function render422Errors(errData) {
-    let msg = "<strong>Lütfen formdaki hataları düzeltin:</strong><ul>";
-    if (Array.isArray(errData.detail)) {
-      errData.detail.forEach((item) => {
-        const fieldName = Array.isArray(item.loc) ? item.loc[item.loc.length - 1] : "Form";
-        msg += `<li><code>${fieldName}</code>: ${item.msg}</li>`;
-      });
-    } else {
-      msg += `<li>${errData.detail || "Doğrulama hatası"}</li>`;
-    }
-    msg += "</ul>";
-    showAlert(msg, "danger", false);
+    showAlert(
+      function (box) {
+        const heading = document.createElement("strong");
+        const list = document.createElement("ul");
+        heading.textContent = t("survey.alert.fix_errors");
+
+        if (Array.isArray(errData.detail)) {
+          errData.detail.forEach((item) => {
+            const fieldName = Array.isArray(item.loc) ? item.loc[item.loc.length - 1] : t("survey.alert.form_field");
+            const code = document.createElement("code");
+            const li = document.createElement("li");
+            code.textContent = fieldName;
+            li.append(code, `: ${item.msg}`);
+            list.appendChild(li);
+          });
+        } else {
+          const li = document.createElement("li");
+          li.textContent = errData.detail || t("survey.alert.validation_error");
+          list.appendChild(li);
+        }
+        box.append(heading, list);
+      },
+      "danger",
+      false
+    );
   }
 
   // Run init on script execution or load

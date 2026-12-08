@@ -13,10 +13,6 @@ from app.config import STATIC_DIR
 I18N_DIR = Path(STATIC_DIR) / "i18n"
 LANGUAGES = ("tr", "en")
 
-# TODO(T15 phase B): survey.html has no i18n keys yet. Remove this exception
-# when survey.html is migrated to survey.* keys.
-EXCLUDED_PAGES = {"survey.html"}
-
 
 def _load(lang: str) -> dict:
     return json.loads((I18N_DIR / f"{lang}.json").read_text(encoding="utf-8"))
@@ -45,6 +41,12 @@ class _KeyCollector(HTMLParser):
                 continue
             if name == "data-i18n":
                 self.keys.add(value.strip())
+            elif name.startswith("data-i18n-") and name not in {
+                "data-i18n-attr",
+                "data-i18n-params",
+            }:
+                # data-i18n-<attribute>="key" shorthand (placeholder, aria-label, title, ...)
+                self.keys.add(value.strip())
             elif name == "data-i18n-attr":
                 for pair in value.split(";"):
                     _, _, key = pair.partition(":")
@@ -53,7 +55,7 @@ class _KeyCollector(HTMLParser):
 
 
 def _html_pages() -> list[Path]:
-    return sorted(p for p in Path(STATIC_DIR).rglob("*.html") if p.name not in EXCLUDED_PAGES)
+    return sorted(Path(STATIC_DIR).rglob("*.html"))
 
 
 @pytest.mark.parametrize("lang", LANGUAGES)
@@ -81,7 +83,12 @@ def test_values_are_non_empty_strings(lang: str) -> None:
 
 
 def test_html_pages_are_found() -> None:
-    assert {p.name for p in _html_pages()} >= {"index.html", "results.html", "scenario.html"}
+    assert {p.name for p in _html_pages()} >= {
+        "index.html",
+        "results.html",
+        "scenario.html",
+        "survey.html",
+    }
 
 
 @pytest.mark.parametrize("page", _html_pages(), ids=lambda p: p.name)
@@ -91,3 +98,14 @@ def test_html_keys_exist_in_tr_json(page: Path) -> None:
     known = set(_flatten(_load("tr")))
 
     assert sorted(collector.keys - known) == []
+
+
+def test_key_collector_reads_all_attribute_forms() -> None:
+    collector = _KeyCollector()
+    collector.feed(
+        '<input data-i18n-placeholder="a.b" data-i18n-aria-label="c.d" '
+        'data-i18n-attr="title:e.f;alt:g.h" data-i18n-params=\'{"x":1}\'>'
+        '<p data-i18n="i.j"></p>'
+    )
+
+    assert collector.keys == {"a.b", "c.d", "e.f", "g.h", "i.j"}
