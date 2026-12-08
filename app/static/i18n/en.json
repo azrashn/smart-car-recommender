@@ -163,7 +163,244 @@
     "ranking": "Ranking: before / after",
     "cost_chart": "Estimated annual cost (TRY)",
     "before": "BEFORE",
-    "after": "AFTER"
-
+    "after": "AFTER",
+    "costChartLabel": "Annual cost bar chart",
+    "level": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High"
+    },
+    "criteria": {
+      "fuelEconomy": "Fuel economy",
+      "interiorSpace": "Interior space",
+      "performance": "Performance",
+      "budgetFit": "Price advantage",
+      "safety": "Safety"
+    },
+    "priorityValue": "{level} ({n}) · {pct}%",
+    "status": {
+      "calculating": "Calculating…"
+    },
+    "error": {
+      "needSurvey": "Please complete the survey first. Redirecting you to the survey page…",
+      "invalidPreference": "Your preferences could not be validated. Please fill in the survey again.",
+      "unreachable": "The scenario service could not be reached ({message}). Please try again later.",
+      "breakEvenUnreachable": "The break-even calculation could not be reached ({message})."
+    },
+    "badge": {
+      "new": "new",
+      "newLabel": "entered the top 5",
+      "up": "▲ {n} (was #{base})",
+      "upLabel": "moved up {n}, previous rank {base}",
+      "down": "▼ {n} (was #{base})",
+      "downLabel": "moved down {n}, previous rank {base}",
+      "same": "=",
+      "sameLabel": "rank unchanged",
+      "out": "✕ outside the top 5",
+      "outLabel": "left the top 5",
+      "nowUp": "→ #{now}",
+      "nowUpLabel": "now rank {now}, moved up",
+      "nowDown": "→ #{now}",
+      "nowDownLabel": "now rank {now}, moved down"
+    },
+    "list": {
+      "empty": "No vehicles to show.",
+      "score": "score {score}",
+      "costPerYear": "≈ {cost} TL/year"
+    },
+    "summary": {
+      "up": "Moved up: {n}",
+      "down": "Moved down: {n}",
+      "entered": "Entered the top 5: {n}",
+      "left": "Left the top 5: {n}",
+      "unchanged": "The ranking did not change."
+    },
+    "chart": {
+      "noData": "no consumption data"
+    },
+    "breakEven": {
+      "title": "Break-even km: two cars",
+      "hint": "After how many km does the more expensive car make up the price difference through lower energy costs? Only energy cost is calculated; insurance, tax, maintenance and depreciation are not included. Annual km and prices come from the assumptions above.",
+      "vehicleA": "Car 1",
+      "vehicleB": "Car 2",
+      "pickTwo": "Select two different cars to compare.",
+      "ok": "{pricier} costs {diff} TL more but saves {saving} TL in energy per km. The difference is recovered after about {km} km (≈ {years} years at {annual} km per year).",
+      "never": "No break-even: {pricier} costs {diff} TL more and does not save on energy costs.",
+      "samePrice": "Both cars cost the same, so there is no difference to recover.",
+      "noData": "The calculation is not possible for a car without consumption data. No value is estimated.",
+      "factNoData": "no data",
+      "priceDifference": "Price difference"
+    }
+  },
+  "survey": {
+    "page_title": "AutoMatch — Car Preference Survey",
+    "progress_label": "Survey progress",
+    "step_indicator": "Step {step} / {total}",
+    "step1_heading": "Set Your Budget",
+    "step2_heading": "Usage Profile",
+    "step3_heading": "Vehicle Preferences",
+    "step4_heading": "Priorities",
+    "step5_heading": "Preference Summary",
+    "btn_continue_to_results": "Continue to Results",
+    "step1": {
+      "title": "How much is your budget?",
+      "desc": "Helps us filter the cars that fit your budget and offer the best price advantage."
+    },
+    "budget_max": {
+      "label": "Maximum Budget (TL)",
+      "hint": "The highest amount you do not want to exceed.",
+      "placeholder": "e.g. 1,500,000"
+    },
+    "budget_min": {
+      "label": "Minimum Budget (TL)",
+      "hint": "Optional. Excludes cars priced below a certain amount.",
+      "placeholder": "e.g. 800,000"
+    },
+    "step2": {
+      "title": "How will you use the car?",
+      "desc": "Your usage profile and yearly distance are used to estimate your fuel/energy cost."
+    },
+    "usage_type": {
+      "label": "Primary Usage",
+      "group_label": "Usage"
+    },
+    "usage": {
+      "city": "City",
+      "highway": "Highway",
+      "mixed": "Mixed",
+      "family": "Family"
+    },
+    "annual_km": {
+      "label": "Estimated Annual Distance (km)",
+      "hint": "Optional (between 1,000 and 200,000 km). Used for the fuel cost estimate.",
+      "placeholder": "e.g. 15,000"
+    },
+    "step3": {
+      "title": "What Are Your Vehicle Preferences?",
+      "desc": "Fields you leave unselected are treated as \"No preference\" and all options are listed."
+    },
+    "transmission": {
+      "label": "Transmission"
+    },
+    "trans": {
+      "any": "No Preference",
+      "manual": "Manual",
+      "auto": "Automatic"
+    },
+    "fuel_types": {
+      "label": "Accepted Fuel Types (Multiple Choice)",
+      "hint": "If you select none, all fuel types are accepted."
+    },
+    "fuel": {
+      "petrol": "Petrol",
+      "diesel": "Diesel",
+      "hybrid": "Hybrid",
+      "electric": "Electric"
+    },
+    "body_types": {
+      "label": "Body Type (Multiple Choice)",
+      "hint": "If you select none, all body types are accepted."
+    },
+    "body": {
+      "hatchback": "Hatchback",
+      "sedan": "Sedan",
+      "suv": "SUV",
+      "wagon": "Station Wagon",
+      "mpv": "MPV"
+    },
+    "min_seats": {
+      "label": "Minimum Number of Seats",
+      "hint": "Optional (between 2 and 9). Recommended for large families.",
+      "placeholder": "e.g. 5"
+    },
+    "step4": {
+      "title": "What Are Your Priorities?",
+      "desc": "Set how important each criterion is. The default level is \"Medium\"."
+    },
+    "priority": {
+      "fuel": {
+        "title": "Fuel Economy",
+        "desc": "Low consumption and high energy efficiency.",
+        "group_label": "Fuel Economy Priority"
+      },
+      "space": {
+        "title": "Interior Space and Luggage",
+        "desc": "Roomy seating and large luggage capacity.",
+        "group_label": "Interior Space Priority"
+      },
+      "perf": {
+        "title": "Engine Power and Performance",
+        "desc": "High horsepower and quick acceleration.",
+        "group_label": "Performance Priority"
+      },
+      "budget": {
+        "title": "Price Advantage (Budget Fit)",
+        "desc": "Staying as far below the maximum budget as possible.",
+        "group_label": "Budget Fit Priority"
+      },
+      "safety": {
+        "title": "Safety",
+        "desc": "Euro NCAP crash test safety rating.",
+        "group_label": "Safety Priority"
+      },
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High"
+    },
+    "step5": {
+      "title": "Confirm Your Preferences",
+      "desc": "A summary of your selected criteria is below. Press the \"Edit\" button next to a section to go back to that step."
+    },
+    "summary": {
+      "budget_title": "Budget",
+      "usage_title": "Usage Profile",
+      "vehicle_title": "Vehicle Preferences",
+      "priority_title": "Priorities",
+      "edit": "Edit",
+      "budget_max": "Maximum Budget:",
+      "budget_min": "Minimum Budget:",
+      "usage_type": "Usage:",
+      "annual_km": "Annual Distance:",
+      "transmission": "Transmission:",
+      "fuel_types": "Fuel Types:",
+      "body_types": "Body Types:",
+      "min_seats": "Min Seats:",
+      "prio_fuel": "Fuel Economy:",
+      "prio_space": "Interior Space:",
+      "prio_perf": "Performance:",
+      "prio_budget": "Price Advantage:",
+      "prio_safety": "Safety:",
+      "not_specified": "Not specified",
+      "any": "No preference",
+      "min_seats_value": "At least {n} seats",
+      "km_value": "{n} km",
+      "prio_low": "Low (1)",
+      "prio_medium": "Medium (2)",
+      "prio_high": "High (3)"
+    },
+    "btn_prev": "Back",
+    "btn_next": "Next",
+    "btn_submit": "See Recommendations",
+    "btn_saving": "Saving...",
+    "error": {
+      "budget_max_required": "Maximum budget is required.",
+      "budget_max_positive": "Maximum budget must be an integer greater than 0.",
+      "budget_min_invalid": "Minimum budget must be 0 or greater.",
+      "budget_min_exceeds": "Minimum budget cannot be greater than the maximum budget.",
+      "annual_km_range": "Annual km must be between {min} and {max}.",
+      "min_seats_range": "Number of seats must be between {min} and {max}."
+    },
+    "alert": {
+      "info_label": "Note:",
+      "api_unavailable": "The preferences API could not be reached (it may not be active yet). Your preferences were saved locally in your browser. You can continue to the results with the button below.",
+      "fix_errors": "Please fix the errors in the form:",
+      "validation_error": "Validation error",
+      "form_field": "Form"
+    },
+    "amount": {
+      "million": "{n} million TL",
+      "thousand": "{n} thousand TL",
+      "plain": "{n} TL"
+    }
   }
 }

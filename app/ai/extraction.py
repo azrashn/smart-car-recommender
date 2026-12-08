@@ -18,9 +18,9 @@ from __future__ import annotations
 import json
 import logging
 import re
-from typing import Any
+from typing import Any, Literal
 
-from pydantic import ValidationError
+from pydantic import BaseModel, Field, ValidationError
 
 from app.ai.cache import ResponseCache, get_default_cache, make_cache_key
 from app.ai.explanation import normalize_language
@@ -30,7 +30,8 @@ from app.ai.prompts.extraction import (
     build_extraction_prompt,
 )
 from app.ai.provider import LLMError, LLMProvider, get_provider
-from app.ai.safeguards import sanitize_user_text, wrap_untrusted
+from app.ai.safeguards import MAX_USER_TEXT_CHARS, sanitize_user_text, wrap_untrusted
+from app.preferences.rule_parser import detect_language, parse_preferences_text
 from app.schemas.preference import PreferenceDraft, TextExtractionResult
 
 logger = logging.getLogger(__name__)
@@ -200,4 +201,55 @@ def extract_preference(
         # Same rule as M2's rule parser (T13), so both methods report alike.
         missing_fields=draft.missing_required_fields(),
         method="ai",
+    )
+
+
+# --- POST /api/preferences/text (T32) ----------------------------------------
+
+
+class TextPreferenceRequest(BaseModel):
+    """Request body of ``POST /api/preferences/text`` (api-contract.md §6)."""
+
+    model_config = {"extra": "forbid"}
+
+    text: str = Field(
+        ...,
+        min_length=1,
+        max_length=MAX_USER_TEXT_CHARS,
+        description="Free-text description in Turkish or English (1-2000 characters).",
+    )
+    language: Literal["tr", "en"] | None = Field(
+        default=None,
+        description=(
+            "Interface language. When omitted it is detected from the text "
+            "(M2's detect_language, which falls back to 'tr')."
+        ),
+    )
+
+
+def extract_text_preferences(
+    text: str,
+    language: str | None = None,
+    provider: LLMProvider | None = None,
+    cache: ResponseCache | None = None,
+) -> TextExtractionResult:
+    """AI extraction when available and trusted, otherwise M2's rule parser (T13).
+
+    Never raises for valid input: any AI problem falls back to
+    ``parse_preferences_text`` and the result reports ``method="rule"``
+    (api-contract R2: no 503). ``language`` from the request wins; without it
+    the language is detected from the text with M2's ``detect_language``.
+    """
+    lang = normalize_language(language) if language else detect_language(text)
+
+    ai_result = extract_preference(text, lang, provider, cache)
+    if ai_result is not None:
+        return ai_result
+
+    rule_result = parse_preferences_text(text)
+    draft = rule_result.preference.model_copy(update={"language": lang})
+    return TextExtractionResult(
+        preference=draft,
+        missing_fields=rule_result.missing_fields,
+        method="rule",
     )

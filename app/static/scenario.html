@@ -9,17 +9,7 @@
 </head>
 <body>
 
-  <!-- TODO: T60 (PR #78) ortak menüsü gelince bu blok onunla değiştirilecek -->
-  <header class="site-header">
-    <nav class="site-nav" aria-label="Ana Gezinti">
-      <a href="index.html" class="nav-brand" data-i18n="nav.brand">AutoMatch</a>
-      <ul class="nav-links">
-        <li><a href="index.html" data-i18n="nav.home">Ana Sayfa</a></li>
-        <li><a href="survey.html" data-i18n="nav.survey">Anket</a></li>
-        <li><a href="scenario.html" class="active" aria-current="page" data-i18n="nav.scenario">Scenario Lab</a></li>
-      </ul>
-    </nav>
-  </header>
+  <header class="site-header" data-site-nav></header>
 
   <main class="container scenario-main">
     <h1 class="scenario-title" data-i18n="scenario.heading">Scenario Lab</h1>
@@ -60,7 +50,7 @@
         <p id="shiftSummary" class="shift-summary" role="status"></p>
         <div class="card" id="costChartCard">
           <h3 class="card-subtitle" data-i18n="scenario.cost_chart">Yıllık maliyet tahmini (TL)</h3>
-          <div id="costChart" class="cost-chart" role="img" aria-label="Yıllık maliyet çubuk grafiği"></div>
+          <div id="costChart" class="cost-chart" role="img" aria-label="Yıllık maliyet çubuk grafiği" data-i18n-attr="aria-label:scenario.costChartLabel"></div>
         </div>
         <div class="before-after">
           <div class="card" id="beforeCard">
@@ -74,15 +64,15 @@
         </div>
 
         <section class="card" id="breakEvenCard" aria-labelledby="breakEvenTitle" hidden>
-          <h3 class="card-subtitle" id="breakEvenTitle">Başa baş km: iki araç</h3>
-          <p class="form-hint">Daha pahalı araç, düşük enerji maliyetiyle fiyat farkını kaç km sonra kapatır? Yalnızca enerji maliyeti hesaplanır; sigorta, vergi, bakım ve değer kaybı dahil değildir. Yıllık km ve fiyatlar yukarıdaki varsayımlardan alınır.</p>
+          <h3 class="card-subtitle" id="breakEvenTitle" data-i18n="scenario.breakEven.title">Başa baş km: iki araç</h3>
+          <p class="form-hint" data-i18n="scenario.breakEven.hint">Daha pahalı araç, düşük enerji maliyetiyle fiyat farkını kaç km sonra kapatır? Yalnızca enerji maliyeti hesaplanır; sigorta, vergi, bakım ve değer kaybı dahil değildir. Yıllık km ve fiyatlar yukarıdaki varsayımlardan alınır.</p>
           <div class="be-pickers">
             <div>
-              <label class="form-label" for="beA">1. araç</label>
+              <label class="form-label" for="beA" data-i18n="scenario.breakEven.vehicleA">1. araç</label>
               <select id="beA" class="form-select"></select>
             </div>
             <div>
-              <label class="form-label" for="beB">2. araç</label>
+              <label class="form-label" for="beB" data-i18n="scenario.breakEven.vehicleB">2. araç</label>
               <select id="beB" class="form-select"></select>
             </div>
           </div>
@@ -93,6 +83,7 @@
   </main>
 
   <script src="js/i18n.js"></script>
+  <script src="js/nav.js"></script>
   <script src="js/scenario.js"></script>
 </body>
 </html>
