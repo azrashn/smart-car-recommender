@@ -229,7 +229,26 @@
     } catch (e) {
       // Brand list is a convenience; the other filters still work without it.
     }
-    select.value = selected || "";
+    select.value = brandOption(select, selected);
+  }
+
+  // Keeps the dropdown in step with an active brand filter from the URL.
+  // The API matches brands case-insensitively, so "?brand=toyota" selects "Toyota";
+  // an unknown brand gets its own option, so the user sees it and can clear it.
+  function brandOption(select, selected) {
+    if (!hasText(selected)) return "";
+    var wanted = selected.toLowerCase();
+    var match = Array.from(select.options).find(function (option) {
+      return option.value !== "" && option.value.toLowerCase() === wanted;
+    });
+    if (match) {
+      state.filters.brand = match.value;
+      return match.value;
+    }
+    var extra = el("option", null, selected);
+    extra.value = selected;
+    select.appendChild(extra);
+    return selected;
   }
 
   // -------------------------------------------------------------- list view
