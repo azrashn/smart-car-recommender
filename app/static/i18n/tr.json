@@ -347,6 +347,7 @@
       "minPlaceholder": "En az",
       "maxPlaceholder": "En çok",
       "priceError": "En az fiyat, en çok fiyattan büyük olamaz.",
+      "priceInvalid": "Fiyat pozitif bir tam sayı olmalıdır.",
       "apply": "Filtrele",
       "reset": "Temizle"
     },
