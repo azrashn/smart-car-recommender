@@ -294,7 +294,7 @@ Teknik ve fiyat kaynak linkleri `data/vehicles.csv` satırlarındadır. Fiyatlar
 | id | Araç | Fiyat (TL) | Euro NCAP | Not |
 | --- | --- | --- | --- | --- |
 | 46 | Volkswagen Golf | 2.390.100 | 5 (2022) | Fiyat listesi tarihi 05/11/2026; bagaj 381 l; koltuk 5 varsayıldı |
-| 47 | Ford Puma | 2.261.200 | 4 (2022) | Teknik broşür Ekim 2026; bagaj 456 l (stepneyle 410 l); koltuk 5 varsayıldı |
+| 47 | Ford Puma | 2.261.200 | 4 (2022) | Teknik broşür Ekim 2026; bagaj 456 l (stepneyle 410 l); koltuk 5 varsayıldı; liste fiyatı ford.com.tr -> Fiyat Listesi -> Puma -> Titanium "Opsiyonlar" penceresinden (ana tabloda yalnızca kampanyalı peşin fiyat 2.171.100 görünüyor) |
 | 48 | Kia Stonic | 1.960.000 | boş (2017 derecesi sona erdi) | Broşür Eylül 2026; bagaj 352 l (arka koltuklar dik) |
 | 49 | Citroën ë-C3 | 1.740.000 | boş | Yeni nesil için sonuç bulunamadı; koltuk 5 varsayıldı |
 | 50 | Nissan Juke | 2.351.600 | boş (2019 derecesi sona erdi) | Broşür MY26, Haziran 2026; koltuk 5 varsayıldı |
