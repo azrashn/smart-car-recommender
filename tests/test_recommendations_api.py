@@ -82,7 +82,7 @@ def test_post_recommendations_conflict_report(client: TestClient) -> None:
     payload = {
         "budget_max_try": 2_050_000,
         "fuel_types": ["electric"],
-        "body_types": ["hatchback"],
+        "body_types": ["sedan"],
     }
     response = client.post("/api/recommendations", json=payload)
 
