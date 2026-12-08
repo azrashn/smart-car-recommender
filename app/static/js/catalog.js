@@ -12,6 +12,7 @@
   var PAGE_SIZE = 12;
   var BRAND_SCAN_LIMIT = 100; // API maximum; the catalogue is far smaller.
   var FILTERS = ["brand", "fuel_type", "body_type", "transmission", "min_price", "max_price"];
+  var BRAND_MAX_LENGTH = 50; // same limit as GET /api/vehicles?brand=
 
   var LABELS = {
     fuel_type: {
@@ -37,6 +38,8 @@
   function byId(id) { return document.getElementById(id); }
   function isNumber(value) { return typeof value === "number" && isFinite(value); }
   function hasText(value) { return typeof value === "string" && value.trim() !== ""; }
+  // Digits only: no sign, no decimal point, no exponent ("1e3"), as the API expects.
+  function isWholeNumber(value) { return typeof value === "string" && /^[0-9]+$/.test(value.trim()); }
 
   function locale() {
     var lang = (document.documentElement.lang || "tr").slice(0, 2).toLowerCase();
@@ -131,10 +134,27 @@
   }
 
   // ------------------------------------------------------------- URL state
+  // Drops URL values the API would reject with 422, so a broken link still shows the list.
+  function cleanFilters(raw) {
+    var filters = {};
+    ["fuel_type", "body_type", "transmission"].forEach(function (name) {
+      if (hasText(raw[name]) && Object.prototype.hasOwnProperty.call(LABELS[name], raw[name])) filters[name] = raw[name];
+    });
+    if (hasText(raw.brand) && raw.brand.trim().length <= BRAND_MAX_LENGTH) filters.brand = raw.brand.trim();
+    if (isWholeNumber(raw.min_price)) filters.min_price = String(Number(raw.min_price));
+    if (isWholeNumber(raw.max_price) && Number(raw.max_price) >= 1) filters.max_price = String(Number(raw.max_price));
+    if (filters.min_price && filters.max_price && Number(filters.min_price) > Number(filters.max_price)) {
+      delete filters.min_price;
+      delete filters.max_price;
+    }
+    return filters;
+  }
+
   function readUrlState() {
     var params = new URLSearchParams(window.location.search);
-    var filters = {};
-    FILTERS.forEach(function (name) { if (hasText(params.get(name))) filters[name] = params.get(name); });
+    var raw = {};
+    FILTERS.forEach(function (name) { if (hasText(params.get(name))) raw[name] = params.get(name); });
+    var filters = cleanFilters(raw);
     var page = parseInt(params.get("page"), 10);
     var id = parseInt(params.get("id"), 10);
     return { filters: filters, page: page >= 1 ? page : 1, id: id >= 1 ? id : null };
@@ -165,14 +185,33 @@
     FILTERS.forEach(function (name) { form.elements[name].value = filters[name] || ""; });
   }
 
+  var PRICE_ERRORS = {
+    invalid: ["catalog.filters.priceInvalid", "Fiyat pozitif bir tam sayı olmalıdır."],
+    range: ["catalog.filters.priceError", "En az fiyat, en çok fiyattan büyük olamaz."]
+  };
+
+  // Returns null when the price filters can be sent, otherwise a PRICE_ERRORS key.
+  function priceProblem(filters) {
+    var min = filters.min_price;
+    var max = filters.max_price;
+    if (hasText(min) && !isWholeNumber(min)) return "invalid";
+    if (hasText(max) && (!isWholeNumber(max) || Number(max) < 1)) return "invalid";
+    if (hasText(min) && hasText(max) && Number(min) > Number(max)) return "range";
+    return null;
+  }
+
   function priceRangeValid(filters) {
-    var min = Number(filters.min_price);
-    var max = Number(filters.max_price);
-    var invalid = hasText(filters.min_price) && hasText(filters.max_price) && min > max;
-    byId("priceError").hidden = !invalid;
-    byId("filterMinPrice").classList.toggle("has-error", invalid);
-    byId("filterMaxPrice").classList.toggle("has-error", invalid);
-    return !invalid;
+    var problem = priceProblem(filters);
+    var message = byId("priceError");
+    if (problem) {
+      // Text and key change together; i18n.js sees the data-i18n change and translates it.
+      message.textContent = PRICE_ERRORS[problem][1];
+      message.setAttribute("data-i18n", PRICE_ERRORS[problem][0]);
+    }
+    message.hidden = !problem;
+    byId("filterMinPrice").classList.toggle("has-error", Boolean(problem));
+    byId("filterMaxPrice").classList.toggle("has-error", Boolean(problem));
+    return !problem;
   }
 
   async function loadBrands(selected) {
