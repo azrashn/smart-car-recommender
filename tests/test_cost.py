@@ -9,6 +9,7 @@ All tests are pure function calls: no database, no files, no network.
 from __future__ import annotations
 
 import dataclasses
+import datetime as dt
 import math
 from enum import Enum
 
@@ -19,6 +20,11 @@ from app.cost.calculator import (
     annual_cost_for_vehicle,
     annual_energy_cost,
     unit_price_for,
+)
+from app.cost.defaults import (
+    DEFAULT_ANNUAL_KM,
+    DEFAULT_ENERGY_PRICES,
+    PRICES_CHECKED_AT,
 )
 
 NAN = float("nan")
@@ -389,3 +395,17 @@ def test_energy_prices_is_frozen():
     # EnergyPrices is immutable, so callers cannot change prices after creation.
     with pytest.raises(dataclasses.FrozenInstanceError):
         PRICES.petrol_per_l = 1.0  # type: ignore[misc]
+
+
+# --------------------------------------------------------------------------
+# Defaults (app/cost/defaults.py)
+# --------------------------------------------------------------------------
+
+
+def test_defaults_are_valid_and_usable():
+    # Defaults must construct (EnergyPrices validates them) and feed the formula.
+    assert DEFAULT_ANNUAL_KM > 0
+    assert isinstance(PRICES_CHECKED_AT, dt.date)
+    result = annual_cost_for_vehicle("petrol", DEFAULT_ANNUAL_KM, 5.2, None, DEFAULT_ENERGY_PRICES)
+    assert result is not None
+    assert result > 0

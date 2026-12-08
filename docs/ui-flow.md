@@ -271,8 +271,8 @@ Araç detayı (`GET /api/vehicles/{id}`) modal olarak açılır; ayrı sayfa yok
 | Başa baş km: iki araç                            |
 |  1. araç [v Araç B]     2. araç [v Araç A]       |
 |  "Araç B 25.332 TL daha pahalı ama km başına     |
-|   0,36 TL tasarruf ediyor. ≈ 70.958 km sonra     |
-|   kapanır (≈ 4,7 yıl)."  veya  "Kapanmaz: ..."   |
+|   0,42 TL tasarruf ediyor. ≈ 60.617 km sonra     |
+|   kapanır (≈ 4,0 yıl)."  veya  "Kapanmaz: ..."   |
 +--------------------------------------------------+
 ```
 

@@ -98,25 +98,24 @@ points to the model root:
 
 ## 3. GET /api/vehicles
 
-**Owner:** @Belisozcelik (M1)
+**Owner:** @Belisozcelik (M1) — **CONFIRMED**
 
-> [!NOTE]
-> DRAFT – M1 owner to confirm field names, pagination style, and filter params.
-
-Returns the filtered vehicle catalogue.
+Returns the filtered vehicle catalogue from SQLite (`app/catalog/router.py`).
 
 ### Query parameters
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
+| `brand` | string | No | Filter by brand name (case-insensitive exact match) |
 | `fuel_type` | string | No | Filter by fuel type (`petrol`, `diesel`, `hybrid`, `electric`) |
 | `body_type` | string | No | Filter by body type (`hatchback`, `sedan`, `suv`, `wagon`, `mpv`) |
 | `transmission` | string | No | Filter by transmission (`manual`, `automatic`) |
-| `max_price` | integer | No | Maximum price in TRY |
-| `limit` | integer | No | Max results to return (default 20) |
-| `offset` | integer | No | Pagination offset (default 0) |
+| `min_price` | integer | No | Minimum price in TRY (`>= 0`) |
+| `max_price` | integer | No | Maximum price in TRY (`> 0`, must be `>= min_price`) |
+| `limit` | integer | No | Max results to return (default 20, range 1–100) |
+| `offset` | integer | No | Pagination offset (default 0, `>= 0`) |
 
-### Response `200 OK` — DRAFT
+### Response `200 OK`
 
 ```json
 {
@@ -151,18 +150,17 @@ Returns the filtered vehicle catalogue.
 
 ## 4. GET /api/vehicles/{id}
 
-**Owner:** @Belisozcelik (M1)
+**Owner:** @Belisozcelik (M1) — **CONFIRMED**
 
-> [!NOTE]
-> DRAFT – M1 owner to confirm. Same Vehicle object shape as above, single item.
+Returns a single vehicle variant by its catalogue ID (`app/catalog/router.py`).
 
 ### Path parameter
 
 | Parameter | Type | Description |
 |---|---|---|
-| `id` | integer | Vehicle ID from the catalogue |
+| `id` | integer | Vehicle ID from the catalogue (`>= 1`) |
 
-### Response `200 OK` — DRAFT
+### Response `200 OK`
 
 ```json
 {
@@ -739,8 +737,9 @@ Designed for Scenario Lab live sliders (T50, T51).
 
 All `overrides` fields are optional. `annual_km` is 1 000 – 200 000. If neither
 `overrides.annual_km` nor `preference.annual_km` is given, 15 000 km is assumed.
-Defaults: petrol 71.20, diesel 95.20 TRY/L, electricity 8.50 TRY/kWh (see
-`app/scenarios/service.py` for sources and dates). The `*_used` response fields return
+Defaults: petrol 68.43, diesel 84.60 TRY/L, electricity 9.95 TRY/kWh, checked on
+27 Nov 2026 (single source: `app/cost/defaults.py`, shared with `/api/compare` and
+`/api/recommendations`; sources in `docs/cost-model.md`). The `*_used` response fields return
 the values that were applied, so a client can initialise its controls from a call with
 empty `overrides`.
 
@@ -820,7 +819,7 @@ Invalid input (e.g. `annual_km` < 1 000, unknown override key) returns `422`.
   },
   "annual_km_used": 40000,
   "fuel_price_try_used": 55.0,
-  "diesel_price_try_used": 73.54,
+  "diesel_price_try_used": 68.0,
   "electricity_price_try_used": 8.5
 }
 ```
@@ -866,21 +865,21 @@ break_even_years      = break_even_km / annual_km
   "status": "ok",
   "vehicle_a": {
     "id": 10, "brand": "Togg", "model": "T10X", "variant": "V1 RWD Uzun Menzil",
-    "fuel_type": "electric", "price_try": 2219668, "energy_cost_per_km_try": 1.6745
+    "fuel_type": "electric", "price_try": 2219668, "energy_cost_per_km_try": 1.9601
   },
   "vehicle_b": {
     "id": 30, "brand": "Peugeot", "model": "E-2008", "variant": "Allure 115kW",
-    "fuel_type": "electric", "price_try": 2245000, "energy_cost_per_km_try": 1.3175
+    "fuel_type": "electric", "price_try": 2245000, "energy_cost_per_km_try": 1.5422
   },
   "pricier_vehicle_id": 30,
   "price_difference_try": 25332,
-  "saving_per_km_try": 0.357,
-  "break_even_km": 70958,
-  "break_even_years": 4.7,
+  "saving_per_km_try": 0.4179,
+  "break_even_km": 60617,
+  "break_even_years": 4.0,
   "annual_km_used": 15000,
-  "fuel_price_try_used": 71.2,
-  "diesel_price_try_used": 95.2,
-  "electricity_price_try_used": 8.5
+  "fuel_price_try_used": 68.43,
+  "diesel_price_try_used": 84.6,
+  "electricity_price_try_used": 9.95
 }
 ```
 

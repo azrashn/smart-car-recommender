@@ -80,9 +80,9 @@ def test_post_recommendations_rejects_invalid_input_with_422(
 def test_post_recommendations_conflict_report(client: TestClient) -> None:
     """Unsatisfiable constraints return ConflictReport with actionable suggestions."""
     payload = {
-        "budget_max_try": 2_150_000,
+        "budget_max_try": 2_050_000,
         "fuel_types": ["electric"],
-        "body_types": ["suv"],
+        "body_types": ["hatchback"],
     }
     response = client.post("/api/recommendations", json=payload)
 
@@ -130,23 +130,32 @@ def test_missing_data_is_none_not_zero_in_score_breakdown() -> None:
 
 
 def test_service_uses_full_catalogue_bounds_not_filtered_subset() -> None:
-    """Filtering down to a single vehicle must keep its full-catalogue sub-scores."""
+    """Filtering down to the cheapest vehicles must keep their full-catalogue sub-scores."""
     vehicles = load_catalog_vehicles()
-    # Very narrow filter that matches only 1 vehicle (Dacia Sandero at 1,390,000 TL)
-    pref_single = Preference(budget_max_try=1_400_000)
-    res_single = generate_recommendations(pref_single, vehicles=vehicles)
-
+    cheapest_price = min(v.price_try for v in vehicles)
+    # Narrow filter: only the cheapest price point stays (catalogue-size independent).
+    res_single = generate_recommendations(
+        Preference(budget_max_try=cheapest_price), vehicles=vehicles
+    )
     assert isinstance(res_single, RecommendationResult)
-    assert res_single.total_matches == 1
-    sandero_single = res_single.recommendations[0]
+    assert 1 <= res_single.total_matches < len(vehicles)
 
-    # Compare against unrestricted catalogue scoring
-    pref_all = Preference(budget_max_try=10_000_000)
-    res_all = generate_recommendations(pref_all, vehicles=vehicles)
+    res_all = generate_recommendations(Preference(budget_max_try=10_000_000), vehicles=vehicles)
     assert isinstance(res_all, RecommendationResult)
-    # Sandero's performance (100 HP out of 90-530 HP) must NOT be 100.0
-    assert sandero_single.score_breakdown.performance is not None
-    assert sandero_single.score_breakdown.performance < 50.0
+    all_by_id = {r.vehicle_id: r for r in res_all.recommendations}
+
+    # Bounds come from the whole catalogue, so a narrowed run must not renormalise to 0/100.
+    for item in res_single.recommendations:
+        assert item.score_breakdown.performance is not None
+        # A re-normalised single-vehicle subset would score exactly 100.
+        assert item.score_breakdown.performance < 100.0
+        full = next(v for v in vehicles if v.id == item.vehicle_id)
+        assert full.price_try == cheapest_price
+        if item.vehicle_id in all_by_id:
+            assert (
+                item.score_breakdown.performance
+                == all_by_id[item.vehicle_id].score_breakdown.performance
+            )
 
 
 def test_service_accepts_preference_instance() -> None:
@@ -257,16 +266,20 @@ def test_estimated_annual_cost_calculation_and_scaling() -> None:
         ),
     ]
 
-    # 1. Default annual_km = 15,000
+    from app.cost.defaults import DEFAULT_ANNUAL_KM, DEFAULT_ENERGY_PRICES
+
+    # 1. Default annual_km = DEFAULT_ANNUAL_KM (15,000)
     pref_default = Preference(budget_max_try=2_000_000)
     res_default = generate_recommendations(pref_default, vehicles=vehicles)
     assert isinstance(res_default, RecommendationResult)
 
     by_model = {r.model: r for r in res_default.recommendations}
-    # 15000 / 100 * 6.0 * 71.20 = 64080.0
-    assert by_model["PetrolCar"].estimated_annual_cost_try == 64080.0
-    # 15000 / 100 * 19.7 * 8.50 = 25117.5
-    assert by_model["ElectricCar"].estimated_annual_cost_try == 25117.5
+    expected_petrol = round(DEFAULT_ANNUAL_KM / 100 * 6.0 * DEFAULT_ENERGY_PRICES.petrol_per_l, 2)
+    expected_electric = round(
+        DEFAULT_ANNUAL_KM / 100 * 19.7 * DEFAULT_ENERGY_PRICES.electricity_per_kwh, 2
+    )
+    assert by_model["PetrolCar"].estimated_annual_cost_try == expected_petrol
+    assert by_model["ElectricCar"].estimated_annual_cost_try == expected_electric
     # Missing consumption -> None
     assert by_model["MissingConsCar"].estimated_annual_cost_try is None
 
@@ -275,8 +288,12 @@ def test_estimated_annual_cost_calculation_and_scaling() -> None:
     res_scaled = generate_recommendations(pref_scaled, vehicles=vehicles)
     assert isinstance(res_scaled, RecommendationResult)
     by_model_scaled = {r.model: r for r in res_scaled.recommendations}
-    assert by_model_scaled["PetrolCar"].estimated_annual_cost_try == 128160.0
-    assert by_model_scaled["ElectricCar"].estimated_annual_cost_try == 50235.0
+    assert by_model_scaled["PetrolCar"].estimated_annual_cost_try == round(
+        30_000 / 100 * 6.0 * DEFAULT_ENERGY_PRICES.petrol_per_l, 2
+    )
+    assert by_model_scaled["ElectricCar"].estimated_annual_cost_try == round(
+        30_000 / 100 * 19.7 * DEFAULT_ENERGY_PRICES.electricity_per_kwh, 2
+    )
 
 
 def test_estimated_annual_cost_handles_invalid_inputs_gracefully() -> None:
@@ -365,3 +382,28 @@ def test_recommendations_determinism_and_weight_sensitivity() -> None:
     res_perf = generate_recommendations(pref_perf, vehicles=vehicles)
     assert isinstance(res_perf, RecommendationResult)
     assert res_perf.recommendations[0].model == "FastCar"
+
+
+def test_estimated_annual_cost_uses_shared_cost_defaults() -> None:
+    """Engine must use app.cost.defaults so /api/recommendations matches /api/compare."""
+    from app.cost.calculator import annual_cost_for_vehicle
+    from app.cost.defaults import DEFAULT_ANNUAL_KM, DEFAULT_ENERGY_PRICES
+
+    diesel_car = _make_vehicle_dict(
+        id=99,
+        brand="Opel",
+        model="Astra",
+        fuel_type="diesel",
+        consumption_l_100km=4.9,
+        consumption_kwh_100km=None,
+        price_try=2_350_000,
+    )
+    pref = Preference(budget_max_try=3_000_000)
+    res = generate_recommendations(pref, vehicles=[diesel_car])
+    assert isinstance(res, RecommendationResult)
+
+    expected = round(
+        annual_cost_for_vehicle("diesel", DEFAULT_ANNUAL_KM, 4.9, None, DEFAULT_ENERGY_PRICES),
+        2,
+    )
+    assert res.recommendations[0].estimated_annual_cost_try == expected
