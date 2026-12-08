@@ -34,7 +34,7 @@
 | 24 | Renault Duster evolution Turbo TCe EDC 145 hp | suv / petrol / automatic | 2.050.000 | boş (Renault Duster adıyla test yok) |
 | 25 | Honda Jazz e:HEV 1.5L Hibrit Crosstar | hatchback / hybrid / automatic | 2.665.000 | 5 (2020) |
 | 26 | Honda HR-V e:HEV 1.5L Hibrit Elegance | suv / hybrid / automatic | 2.820.000 | 4 (2022) |
-| 27 | Honda CR-V e:HEV 2.0L Hibrit Advance | suv / hybrid / automatic | 5.530.000 | boş |
+| 27 | Honda CR-V e:HEV 2.0L Hibrit Advance | suv / hybrid / automatic | 6.345.000 | boş |
 | 28 | Peugeot 308 Allure 1.5 BlueHDi 130hp EAT8 | hatchback / diesel / automatic | 2.360.000 | 4 (2022) |
 | 29 | Peugeot E-208 GT 100kW | hatchback / electric / automatic | 2.080.000 | boş (2019 derecesi sona erdi) |
 | 30 | Peugeot E-2008 Allure 115kW | suv / electric / automatic | 2.245.000 | boş (2019 derecesi sona erdi) |
@@ -162,7 +162,7 @@
 
 ### 27 · Honda CR-V e:HEV 2.0L Hibrit Advance (T28)
 
-- **Fiyat:** <https://www.honda.com.tr/otomobil/otomobil-fiyat-listesi-2026/honda-cr-v-hibrit-2026-fiyat-listesi> → 2026 model yılı Advance tavsiye edilen satış fiyatı **5.530.000 TL**.
+- **Fiyat:** <https://www.honda.com.tr/otomobil/otomobil-fiyat-listesi-2026/honda-cr-v-hibrit-2026-fiyat-listesi> → 2026 model yılı Advance tavsiye edilen satış fiyatı **6.345.000 TL** (Aralık 2026 listesi; önceki 5.530.000 TL değeri ZR-V e:HEV'e aitti, 2026-12-07'de düzeltildi).
 - **Teknik:** <https://www.honda.com.tr/otomobil/modeller/honda-cr-v-hibrit/ozellikler> → 2.0L e:HEV, elektrik motoru **184 PS** (sistem gücü olarak yazıldı), WLTP birleşik **6,7 l/100 km**, bagaj **579 l**, koltuk **5**.
 - **Euro NCAP:** 2024 derecesi donanım paketine göre 4/5 yıldız ayrımı içerdiğinden tahmin edilmedi, boş bırakıldı (NFR-04).
 
@@ -268,7 +268,7 @@
 
 | id | Araç | Not |
 | --- | --- | --- |
-| 31–33 | Toyota Corolla HB, Corolla Sedan, Corolla Cross | 2026-11-18 tarihinde PR #70 ile eklendi |
+| 31–33 | Toyota Corolla HB, Corolla Sedan, Corolla Cross | 2026-11-18 tarihinde PR #70 ile eklendi; Corolla Cross (33) fiyatı 2026-12-07'de Aralık listesine (3.422.000 TL, Flame e-CVT, liste/anahtar teslim) güncellendi |
 | 34 | Renault Clio TCe 115 EDC | 2026-11-18 tarihinde PR #70 ile eklendi |
 | 35 | Dacia Sandero TCe 100 Expression | 2026-11-18 tarihinde PR #70 ile eklendi. 2026-12-07: fiyat kampanyalı 1.390.000 TL yerine Aralık 2026 liste fiyatı **1.460.000 TL** olarak düzeltildi (veri sözlüğü liste fiyatı ister) |
 
