@@ -80,9 +80,9 @@ def test_post_recommendations_rejects_invalid_input_with_422(
 def test_post_recommendations_conflict_report(client: TestClient) -> None:
     """Unsatisfiable constraints return ConflictReport with actionable suggestions."""
     payload = {
-        "budget_max_try": 2_150_000,
+        "budget_max_try": 2_050_000,
         "fuel_types": ["electric"],
-        "body_types": ["suv"],
+        "body_types": ["sedan"],
     }
     response = client.post("/api/recommendations", json=payload)
 

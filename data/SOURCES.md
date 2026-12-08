@@ -24,7 +24,7 @@
 | 5 | Renault Megane Sedan Touch 1.3 TCe EDC 140 | sedan / petrol / automatic | 2.199.000 | boş |
 | 6 | Renault 5 E-Tech Techno EV52 150 hp | hatchback / electric / automatic | 2.101.000 | boş |
 | 7 | Peugeot 2008 Allure 1.2 Hybrid 145 eDCS6 | suv / hybrid / automatic | 2.353.000 | boş (2019 derecesi sona erdi) |
-| 8 | Peugeot 3008 Allure 1.2 Hybrid 145 eDCS6 | suv / hybrid / automatic | 2.967.000 | boş |
+| 8 | Peugeot 3008 Allure 1.2 Hybrid 145 eDCS6 | suv / hybrid / automatic | 2.967.000 | 4 (2025) |
 | 9 | Opel Mokka 1.2 136 HP MT6 Edition | suv / petrol / manual | 1.990.000 | boş |
 | 10 | Togg T10X V1 RWD Uzun Menzil | suv / electric / automatic | 2.219.668 | 5 (2025) |
 | 11 | BYD Seal 390 kW AWD Excellence | sedan / electric / automatic | 4.077.000 | 5 (2023) |
@@ -34,7 +34,7 @@
 | 24 | Renault Duster evolution Turbo TCe EDC 145 hp | suv / petrol / automatic | 2.050.000 | boş (Renault Duster adıyla test yok) |
 | 25 | Honda Jazz e:HEV 1.5L Hibrit Crosstar | hatchback / hybrid / automatic | 2.665.000 | 5 (2020) |
 | 26 | Honda HR-V e:HEV 1.5L Hibrit Elegance | suv / hybrid / automatic | 2.820.000 | 4 (2022) |
-| 27 | Honda CR-V e:HEV 2.0L Hibrit Advance | suv / hybrid / automatic | 5.530.000 | boş |
+| 27 | Honda CR-V e:HEV 2.0L Hibrit Advance | suv / hybrid / automatic | 6.345.000 | boş |
 | 28 | Peugeot 308 Allure 1.5 BlueHDi 130hp EAT8 | hatchback / diesel / automatic | 2.360.000 | 4 (2022) |
 | 29 | Peugeot E-208 GT 100kW | hatchback / electric / automatic | 2.080.000 | boş (2019 derecesi sona erdi) |
 | 30 | Peugeot E-2008 Allure 115kW | suv / electric / automatic | 2.245.000 | boş (2019 derecesi sona erdi) |
@@ -44,6 +44,11 @@
 | 38 | Peugeot 5008 Allure 1.2 Hybrid 145 eDCS6 | suv / hybrid / automatic | 3.426.000 | 4 (2025) |
 | 39 | Fiat Egea Sedan Easy 1.6 MultiJet 130 HP MT | sedan / diesel / manual | 1.499.900 | boş |
 | 40 | Hyundai Bayon 1.0 T-GDI 90 PS MT Jump | suv / petrol / manual | 1.672.000 | 4 (2021) |
+| 41 | Renault Boreal evolution Turbo TCe EDC 145 hp | suv / petrol / automatic | 2.379.000 | boş (Euro NCAP testi yok) |
+| 42 | Dacia Logan essential TCe 100 | sedan / petrol / manual | 1.470.000 | 2 (2021) |
+| 43 | Citroën ë-C3 Aircross 83 kW Uzun Menzil Collection | suv / electric / automatic | 1.990.000 | boş (yıldızlı derece yok) |
+| 44 | Citroën ë-C4 115 kW Max | hatchback / electric / automatic | 2.375.000 | 4 (2021) |
+| 45 | Renault Captur techno 1.3 mild hybrid EDC 140 hp | suv / hybrid / automatic | 2.325.000 | 4 (2024) |
 
 ---
 
@@ -91,7 +96,8 @@
 
 - **Teknik:** <https://www.peugeot.com.tr/peugeot-modelleri/3008.html> → birleşik **5,6 l/100 km**, 145 hp birleşik güç (48V hafif hibrit).
 - **Fiyat:** <https://kampanya.peugeot.com.tr/fiyat-listesi/> → 2026 MY **2.967.000 TL**.
-- **Boş alanlar:** `trunk_l`, `euro_ncap_stars` doğrulanamadı.
+- **Euro NCAP:** 4 yıldız (2025) — <https://www.euroncap.com/assessments/peugeot/3008/1141/>. Test edilen sürüm Electric 73 kWh 210; derecenin geçerli olduğu sürümler arasında "Hybrid 145 e-DSC6 - Peugeot 3008" açıkça listeleniyor (5008 / id 38 ile aynı test).
+- **Boş alan:** `trunk_l` doğrulanamadı.
 
 ### 9 · Opel Mokka 1.2 136 HP MT6 Edition
 
@@ -156,7 +162,7 @@
 
 ### 27 · Honda CR-V e:HEV 2.0L Hibrit Advance (T28)
 
-- **Fiyat:** <https://www.honda.com.tr/otomobil/otomobil-fiyat-listesi-2026/honda-cr-v-hibrit-2026-fiyat-listesi> → 2026 model yılı Advance tavsiye edilen satış fiyatı **5.530.000 TL**.
+- **Fiyat:** <https://www.honda.com.tr/otomobil/otomobil-fiyat-listesi-2026/honda-cr-v-hibrit-2026-fiyat-listesi> → 2026 model yılı Advance tavsiye edilen satış fiyatı **6.345.000 TL** (Aralık 2026 listesi; önceki 5.530.000 TL değeri ZR-V e:HEV'e aitti, 2026-12-07'de düzeltildi).
 - **Teknik:** <https://www.honda.com.tr/otomobil/modeller/honda-cr-v-hibrit/ozellikler> → 2.0L e:HEV, elektrik motoru **184 PS** (sistem gücü olarak yazıldı), WLTP birleşik **6,7 l/100 km**, bagaj **579 l**, koltuk **5**.
 - **Euro NCAP:** 2024 derecesi donanım paketine göre 4/5 yıldız ayrımı içerdiğinden tahmin edilmedi, boş bırakıldı (NFR-04).
 
@@ -224,11 +230,45 @@
 
 ---
 
+### 41 · Renault Boreal evolution Turbo TCe EDC 145 hp (T08)
+
+- **Fiyat:** Renault Aralık 2026 fiyat listesi, evolution Turbo TCe EDC 145 hp → tavsiye edilen anahtar teslim (liste) **2.379.000 TL**. Konfigüratörde (<https://www.renault.com.tr/hybrid-araclar/boreal/konfigurator-yeni.html>) görünen 2.269.000 TL **kampanyalı** fiyat olduğu için kullanılmadı (kontrol 2026-12-07).
+- **Teknik:** <https://www.renault.com.tr/hybrid-araclar/boreal/teknik-bilgiler.html> → 106 kW (**145 bg**), 6 ileri EDC çift kavramalı otomatik, koltuk **5**.
+- **Tüketim:** konfigüratör WLTP birleşik **6,5**, motorlar sayfası (<https://www.renault.com.tr/hybrid-araclar/boreal/motorlar-guc-aktarma.html>) **6,6 l/100 km** → üst değer **6,6** yazıldı.
+- **Boş alanlar:** `trunk_l` — sitede "630 dm3/litre" yazıyor ama VDA ölçüsü olup olmadığı belirtilmiyor (Renault, Logan için aynı alanda litre değerini veriyor). `euro_ncap_stars` — Boreal Euro NCAP'te test edilmedi. Model yılı sayfada yazmıyor; güncel satış konfigüratörü olduğu için 2026 kabul edildi.
+
+### 42 · Dacia Logan essential TCe 100 (T08)
+
+- **Fiyat:** Dacia Aralık 2026 fiyat listesi, essential TCe 100 → liste fiyatı **1.470.000 TL**. Konfigüratörde (<https://www.dacia.com.tr/modeller/yeni-logan/konfigurator-yeni.html>) görünen 1.328.000 TL **kampanyalı** fiyat olduğu için kullanılmadı.
+- **Teknik:** <https://www.dacia.com.tr/modeller/yeni-logan/karsilastirma.html> → **100 bg**, 6 ileri manuel, WLTP birleşik **5,5 l/100 km**, koltuk **5**.
+- **Bagaj:** <https://www.dacia.com.tr/modeller/yeni-logan/boyutlar.html> → **528 dm³ VDA** / 628 litre. Veri sözlüğü VDA istediği için **528** yazıldı (konfigüratördeki 628 litre değeridir).
+- **Euro NCAP:** 2 yıldız (2021). Sandero Stepway'in derecesi Euro NCAP tarafından Logan'a da uygulandı: <https://www.euroncap.com/assessments/dacia/logan/0861pm/>. Katalogdaki Sandero (id 35) ile tutarlı.
+
+### 43 · Citroën ë-C3 Aircross 83 kW Uzun Menzil Collection (T08)
+
+- **Fiyat:** <https://talep.citroen.com.tr/fiyat-listesi/arac/e-c3-aircross> → 2026 MY Collection tavsiye edilen anahtar teslim **1.990.000 TL** (liste 31/12/2026'ya kadar geçerli).
+- **Teknik:** <https://talep.citroen.com.tr/dijital-katalog/e-c3-aircross> → 83 kW (**113 hp**), WLTP menzil **399 km**, birleşik **16,1 kWh/100 km**, bagaj **460 l**.
+- **Koltuk:** 5. Citroën 7 koltuk seçeneğini yalnızca hibrit C3 Aircross için sunuyor; elektrikli sürüm 5 kişilik.
+- **Euro NCAP:** boş. Önceki nesil C3 Aircross'un 2017 derecesi 2024'te sona erdi; yeni nesil için yıldızlı derece yayımlanmadı.
+
+### 44 · Citroën ë-C4 115 kW Max (T08)
+
+- **Fiyat:** <https://talep.citroen.com.tr/fiyat-listesi/arac/e-c4> → 2026 MY Max tavsiye edilen anahtar teslim **2.375.000 TL** (Aralık kampanyalı 2.150.000 TL, kullanılmadı).
+- **Teknik:** <https://talep.citroen.com.tr/dijital-katalog/e-c4> → 115 kW (**156 hp**), WLTP ortalama menzil **408 km**, birleşik **15,2 kWh/100 km**, bagaj **380 l**. (Eski katalog PDF'inde 406 km yazıyor; 417 km ise ë-C4 X'in değeri. Güncel resmî dijital katalogdaki tek değer olan 408 km esas alındı, 2026-12-07'de tekrar kontrol edildi.)
+- **Euro NCAP:** 4 yıldız (2021). Derece ë-C4 sürümünü de kapsıyor: <https://www.euroncap.com/en/results/citro%C3%ABn/c4/42889>.
+
+### 45 · Renault Captur techno 1.3 mild hybrid EDC 140 hp (T08)
+
+- **Fiyat:** <https://www.renault.com.tr/hybrid-araclar/captur-e-tech/konfigurator-yeni.html> → techno başlangıç fiyatı **2.325.000 TL**.
+- **Teknik:** <https://www.renault.com.tr/hybrid-araclar/captur-e-tech/teknik-bilgiler.html> → 104 kW (**140 bg**), 7 ileri çift kavramalı otomatik, WLTP birleşik **5,9 l/100 km**, koltuk **5**. 12V/48V hafif hibrit → sözlüğe göre `hybrid`.
+- **Boş alan:** `trunk_l` — 616 l (VDA 536) değeri arka koltuk **en öne kaydırılmış** konum için verilmiş; standart konum yayımlanmadığı için yazılmadı.
+- **Euro NCAP:** 4 yıldız (2024, Symbioz ile ortak): <https://www.euroncap.com/assessments/renault/captur/1082/>.
+
 ## Mevcut satırlar (T57 — PR #70 ile eklendi)
 
 | id | Araç | Not |
 | --- | --- | --- |
-| 31–33 | Toyota Corolla HB, Corolla Sedan, Corolla Cross | 2026-11-18 tarihinde PR #70 ile eklendi |
+| 31–33 | Toyota Corolla HB, Corolla Sedan, Corolla Cross | 2026-11-18 tarihinde PR #70 ile eklendi; Corolla Cross (33) fiyatı 2026-12-07'de Aralık listesine (3.422.000 TL, Flame e-CVT, liste/anahtar teslim) güncellendi |
 | 34 | Renault Clio TCe 115 EDC | 2026-11-18 tarihinde PR #70 ile eklendi |
 | 35 | Dacia Sandero TCe 100 Expression | 2026-11-18 tarihinde PR #70 ile eklendi. 2026-12-07: fiyat kampanyalı 1.390.000 TL yerine Aralık 2026 liste fiyatı **1.460.000 TL** olarak düzeltildi (veri sözlüğü liste fiyatı ister) |
 
@@ -239,10 +279,22 @@
 | Araç | Neden |
 | --- | --- |
 | Fiat Egea Sedan 1.6 Multijet | `fiat.com.tr` dizel WLTP tüketimini yayımlamıyor. |
-| VW Polo / Golf / T-Roc | `binekarac.vw.com.tr` fiyat tablosu dinamik yükleniyor. |
+| VW Polo / T-Roc | `binekarac.vw.com.tr` fiyat tablosu dinamik yükleniyor. |
 | BYD Atto 3 | 19 Kasım 2026 tarihli BYD fiyat listesinde yer almıyor. |
 | Hyundai Tucson Hibrit | Hyundai Kasım 2026 fiyat listesinde fiyatı yok. |
 | Opel Astra Sports Tourer, Peugeot 308 SW | 2026 Türkiye fiyat listelerinde yer almıyor (T38). |
 | Renault Taliant | Renault binek araç fiyat listesinde yer almıyor (T38). |
 | Tesla Model Y | `tesla.com/tr_TR` versiyon fiyatlarını vergiler hariç veriyor; vergiler dahil tutar yalnızca seçili konfigürasyonun tahmini fiyatı (T38). |
 | Honda Civic e:HEV | 23.11.2026 tarihli Honda 2026 fiyat listesinde yer almıyor (T38). |
+
+## T47 (id 46–50, kontrol 2026-12-07)
+
+Teknik ve fiyat kaynak linkleri `data/vehicles.csv` satırlarındadır. Fiyatlar kampanyasız anahtar teslim liste fiyatıdır. Euro NCAP kaynağı: <https://www.euroncap.com>
+
+| id | Araç | Fiyat (TL) | Euro NCAP | Not |
+| --- | --- | --- | --- | --- |
+| 46 | Volkswagen Golf | 2.390.100 | 5 (2022) | Fiyat listesi tarihi 05/11/2026; bagaj 381 l; koltuk 5 varsayıldı |
+| 47 | Ford Puma | 2.261.200 | 4 (2022) | Teknik broşür Ekim 2026; bagaj 456 l (stepneyle 410 l); koltuk 5 varsayıldı; liste fiyatı ford.com.tr -> Fiyat Listesi -> Puma -> Titanium "Opsiyonlar" penceresinden (ana tabloda yalnızca kampanyalı peşin fiyat 2.171.100 görünüyor) |
+| 48 | Kia Stonic | 1.960.000 | boş (2017 derecesi sona erdi) | Broşür Eylül 2026; bagaj 352 l (arka koltuklar dik) |
+| 49 | Citroën ë-C3 | 1.740.000 | boş | Yeni nesil için sonuç bulunamadı; koltuk 5 varsayıldı |
+| 50 | Nissan Juke | 2.351.600 | boş (2019 derecesi sona erdi) | Broşür MY26, Haziran 2026; koltuk 5 varsayıldı |

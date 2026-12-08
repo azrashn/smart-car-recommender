@@ -5,3 +5,5 @@ pydantic>=2.7,<3.0
 pydantic-settings>=2.3,<3.0
 SQLAlchemy>=2.0,<3.0
 python-dotenv>=1.0,<2.0
+# AI layer (M4): only used when AI_PROVIDER=gemini; imported lazily
+google-genai>=1.0,<4.0

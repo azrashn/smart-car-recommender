@@ -81,6 +81,244 @@
     "ranking": "Sıralama: önce / sonra",
     "cost_chart": "Yıllık maliyet tahmini (TL)",
     "before": "ÖNCE",
-    "after": "SONRA"
+    "after": "SONRA",
+    "costChartLabel": "Yıllık maliyet çubuk grafiği",
+    "level": {
+      "low": "Düşük",
+      "medium": "Orta",
+      "high": "Yüksek"
+    },
+    "criteria": {
+      "fuelEconomy": "Yakıt ekonomisi",
+      "interiorSpace": "İç hacim",
+      "performance": "Performans",
+      "budgetFit": "Fiyat avantajı",
+      "safety": "Güvenlik"
+    },
+    "priorityValue": "{level} ({n}) · %{pct}",
+    "status": {
+      "calculating": "Hesaplanıyor…"
+    },
+    "error": {
+      "needSurvey": "Önce anket yapın. Anket sayfasına yönlendiriliyorsunuz…",
+      "invalidPreference": "Tercihleriniz doğrulanamadı. Lütfen anketi yeniden doldurun.",
+      "unreachable": "Senaryo servisine ulaşılamadı ({message}). Daha sonra tekrar deneyin.",
+      "breakEvenUnreachable": "Başa baş hesabına ulaşılamadı ({message})."
+    },
+    "badge": {
+      "new": "yeni",
+      "newLabel": "ilk 5'e girdi",
+      "up": "▲ {n} (önce {base}.)",
+      "upLabel": "{n} sıra yükseldi, önceki sıra {base}",
+      "down": "▼ {n} (önce {base}.)",
+      "downLabel": "{n} sıra düştü, önceki sıra {base}",
+      "same": "=",
+      "sameLabel": "sıra değişmedi",
+      "out": "✕ ilk 5 dışında",
+      "outLabel": "ilk 5'ten çıktı",
+      "nowUp": "→ {now}.",
+      "nowUpLabel": "şimdi {now}. sırada, yükseldi",
+      "nowDown": "→ {now}.",
+      "nowDownLabel": "şimdi {now}. sırada, düştü"
+    },
+    "list": {
+      "empty": "Gösterilecek araç yok.",
+      "score": "skor {score}",
+      "costPerYear": "≈ {cost} TL/yıl"
+    },
+    "summary": {
+      "up": "{n} araç yükseldi",
+      "down": "{n} araç düştü",
+      "entered": "{n} araç ilk 5'e girdi",
+      "left": "{n} araç ilk 5'ten çıktı",
+      "unchanged": "Sıralama değişmedi."
+    },
+    "chart": {
+      "noData": "tüketim verisi yok"
+    },
+    "breakEven": {
+      "title": "Başa baş km: iki araç",
+      "hint": "Daha pahalı araç, düşük enerji maliyetiyle fiyat farkını kaç km sonra kapatır? Yalnızca enerji maliyeti hesaplanır; sigorta, vergi, bakım ve değer kaybı dahil değildir. Yıllık km ve fiyatlar yukarıdaki varsayımlardan alınır.",
+      "vehicleA": "1. araç",
+      "vehicleB": "2. araç",
+      "pickTwo": "Karşılaştırmak için iki farklı araç seçin.",
+      "ok": "{pricier} {diff} TL daha pahalı ama km başına {saving} TL enerji tasarrufu sağlıyor. Fark yaklaşık {km} km sonra kapanır (≈ {years} yıl, yılda {annual} km).",
+      "never": "Kapanmaz: {pricier} {diff} TL daha pahalı ve enerji maliyetinde tasarruf sağlamıyor.",
+      "samePrice": "İki aracın fiyatı aynı, kapatılacak bir fark yok.",
+      "noData": "Tüketim verisi olmayan araç için hesap yapılamıyor. Değer tahmin edilmez.",
+      "factNoData": "veri yok",
+      "priceDifference": "Fiyat farkı"
+    }
+  },
+  "survey": {
+    "page_title": "AutoMatch — Araç Tercih Anketi",
+    "progress_label": "Anket İlerlemesi",
+    "btn_continue_to_results": "Sonuçlara Devam Et",
+    "step1": {
+      "title": "Ne kadarlık bir bütçe ayırdınız?",
+      "desc": "Bütçenize en uygun ve fiyat avantajı sunan araçları filtrelememize yardımcı olur."
+    },
+    "budget_max": {
+      "label": "Maksimum Bütçe (TL)",
+      "hint": "Aşmak istemediğiniz en yüksek tutar.",
+      "placeholder": "Örn: 1.500.000"
+    },
+    "budget_min": {
+      "label": "Minimum Bütçe (TL)",
+      "hint": "İsteğe bağlı. Belirli bir fiyatın altındaki araçları eler.",
+      "placeholder": "Örn: 800.000"
+    },
+    "step2": {
+      "title": "Aracı nasıl kullanacaksınız?",
+      "desc": "Kullanım profiliniz ve yıllık mesafeniz yakıt/enerji maliyetinizi hesaplamakta kullanılır."
+    },
+    "usage_type": {
+      "label": "Birincil Kullanım Amacı",
+      "group_label": "Kullanım Amacı"
+    },
+    "usage": {
+      "city": "Şehir İçi",
+      "highway": "Uzun Yol",
+      "mixed": "Karma",
+      "family": "Aile"
+    },
+    "annual_km": {
+      "label": "Tahmini Yıllık Kilometre (km)",
+      "hint": "İsteğe bağlı (1.000 – 200.000 km arası). Yakıt maliyetinde kullanılır.",
+      "placeholder": "Örn: 15.000"
+    },
+    "step3": {
+      "title": "Araç Tercihleriniz Neler?",
+      "desc": "Seçim yapmadığınız alanlar \"Fark etmez\" olarak değerlendirilir ve tüm seçenekler listelenir."
+    },
+    "transmission": {
+      "label": "Vites Tipi"
+    },
+    "trans": {
+      "any": "Fark Etmez",
+      "manual": "Manuel",
+      "auto": "Otomatik"
+    },
+    "fuel_types": {
+      "label": "Kabul Edilen Yakıt Tipleri (Çoklu Seçim)",
+      "hint": "Hiçbirini seçmezseniz tüm yakıt tipleri geçerli sayılır."
+    },
+    "fuel": {
+      "petrol": "Benzin",
+      "diesel": "Dizel",
+      "hybrid": "Hibrit",
+      "electric": "Elektrik"
+    },
+    "body_types": {
+      "label": "Gövde / Kasa Tipi (Çoklu Seçim)",
+      "hint": "Hiçbirini seçmezseniz tüm kasa tipleri geçerli sayılır."
+    },
+    "body": {
+      "hatchback": "Hatchback",
+      "sedan": "Sedan",
+      "suv": "SUV",
+      "wagon": "Station Wagon",
+      "mpv": "MPV"
+    },
+    "min_seats": {
+      "label": "Minimum Koltuk Sayısı",
+      "hint": "İsteğe bağlı (2 – 9 arası). Geniş aileler için önerilir.",
+      "placeholder": "Örn: 5"
+    },
+    "step4": {
+      "title": "Öncelikleriniz Neler?",
+      "desc": "Her kriter için önem derecesini belirleyin. Varsayılan seviye \"Orta\"dır."
+    },
+    "priority": {
+      "fuel": {
+        "title": "Yakıt Ekonomisi",
+        "desc": "Düşük tüketim ve yüksek enerji verimliliği.",
+        "group_label": "Yakıt Ekonomisi Önceliği"
+      },
+      "low": "Düşük",
+      "medium": "Orta",
+      "high": "Yüksek",
+      "space": {
+        "title": "İç Hacim ve Bagaj",
+        "desc": "Geniş oturma alanı ve büyük bagaj kapasitesi.",
+        "group_label": "İç Hacim Önceliği"
+      },
+      "perf": {
+        "title": "Motor Gücü ve Performans",
+        "desc": "Yüksek beygir gücü ve seri hızlanma.",
+        "group_label": "Performans Önceliği"
+      },
+      "budget": {
+        "title": "Fiyat Avantajı (Bütçe Uyumu)",
+        "desc": "Maksimum bütçenin mümkün olduğunca altında kalmak.",
+        "group_label": "Bütçe Uyumu Önceliği"
+      },
+      "safety": {
+        "title": "Güvenlik",
+        "desc": "Euro NCAP çarpışma testi güvenlik puanı.",
+        "group_label": "Güvenlik Önceliği"
+      }
+    },
+    "step5": {
+      "title": "Tercihlerinizi Onaylayın",
+      "desc": "Seçtiğiniz kriterlerin özeti aşağıdadır. Değiştirmek istediğiniz bölümün yanındaki \"Düzenle\" butonuna basarak o adıma dönebilirsiniz."
+    },
+    "summary": {
+      "budget_title": "Bütçe",
+      "edit": "Düzenle",
+      "budget_max": "Maksimum Bütçe:",
+      "budget_min": "Minimum Bütçe:",
+      "usage_title": "Kullanım Profili",
+      "usage_type": "Kullanım Amacı:",
+      "annual_km": "Yıllık Kilometre:",
+      "vehicle_title": "Araç Tercihleri",
+      "transmission": "Vites:",
+      "fuel_types": "Yakıt Tipleri:",
+      "body_types": "Kasa Tipleri:",
+      "min_seats": "Min Koltuk:",
+      "priority_title": "Öncelikler",
+      "prio_fuel": "Yakıt Ekonomisi:",
+      "prio_space": "İç Hacim:",
+      "prio_perf": "Performans:",
+      "prio_budget": "Fiyat Avantajı:",
+      "prio_safety": "Güvenlik:",
+      "not_specified": "Belirtilmedi",
+      "any": "Fark etmez",
+      "min_seats_value": "En az {n} koltuk",
+      "km_value": "{n} km",
+      "prio_low": "Düşük (1)",
+      "prio_medium": "Orta (2)",
+      "prio_high": "Yüksek (3)"
+    },
+    "btn_prev": "Geri",
+    "btn_next": "İleri",
+    "btn_submit": "Önerileri Gör",
+    "step_indicator": "Adım {step} / {total}",
+    "step1_heading": "Bütçe Belirleme",
+    "step2_heading": "Kullanım Profili",
+    "step3_heading": "Araç Tercihleri",
+    "step4_heading": "Öncelikler",
+    "step5_heading": "Tercih Özeti",
+    "btn_saving": "Kaydediliyor...",
+    "error": {
+      "budget_max_required": "Maksimum bütçe zorunludur.",
+      "budget_max_positive": "Maksimum bütçe 0'dan büyük bir tamsayı olmalıdır.",
+      "budget_min_invalid": "Minimum bütçe 0 veya daha büyük olmalıdır.",
+      "budget_min_exceeds": "Minimum bütçe maksimum bütçeden büyük olamaz.",
+      "annual_km_range": "Yıllık km {min} ile {max} arasında olmalıdır.",
+      "min_seats_range": "Koltuk sayısı {min} ile {max} arasında olmalıdır."
+    },
+    "alert": {
+      "info_label": "Bilgi:",
+      "api_unavailable": "Tercih API servisine ulaşılamadı (henüz aktif olmayabilir). Tercihleriniz yerel olarak tarayıcınıza kaydedildi. Sonuçları görüntülemek için aşağıdaki butonla devam edebilirsiniz.",
+      "fix_errors": "Lütfen formdaki hataları düzeltin:",
+      "validation_error": "Doğrulama hatası",
+      "form_field": "Form"
+    },
+    "amount": {
+      "million": "{n} milyon TL",
+      "thousand": "{n} bin TL",
+      "plain": "{n} TL"
+    }
   }
 }
