@@ -1,6 +1,6 @@
 /* AutoMatch - Compare page (T45): GET /api/compare, table, charts, highlights.
  * API text only via textContent; missing values show "veri yok", never 0.
- * TODO(T15): i18n.js replaces the Turkish fallbacks through data-i18n. */
+ * Texts come from i18n.js; the view is redrawn on "automatch:languagechange". */
 (function () {
   "use strict";
 
@@ -19,23 +19,19 @@
   var views = {};
   var charts = { cost: null, price: null };
   var currentIds = null;
+  var lastData = null;
 
   function byId(id) { return document.getElementById(id); }
   function isNumber(v) { return typeof v === "number" && isFinite(v); }
-  function getLang() {
-    // TODO(T15): read the language from i18n.js once it is available.
-    return (document.documentElement.lang || "tr").slice(0, 2).toLowerCase();
-  }
+  function getLang() { return window.AutoMatchI18n.getLanguage(); }
   function getLocale() { return getLang() === "en" ? "en-US" : "tr-TR"; }
 
   function t(key, fallback, params) {
-    var text = fallback;
-    if (params) {
-      Object.keys(params).forEach(function (name) {
-        text = text.replace("{" + name + "}", String(params[name]));
-      });
-    }
-    return text;
+    var text = window.AutoMatchI18n.t(key, params);
+    if (text !== key) return text;
+    return String(fallback).replace(/\{(\w+)\}/g, function (match, name) {
+      return params && Object.prototype.hasOwnProperty.call(params, name) ? String(params[name]) : match;
+    });
   }
 
   function el(tag, className, text, i18nKey, params) {
@@ -318,8 +314,15 @@
     node.textContent = t(key, fallback);
   }
 
+  function renderAll(data) {
+    renderTable(data);
+    renderCharts(data);
+    renderAssumptions(data.assumptions);
+  }
+
   async function load(ids) {
     currentIds = ids;
+    lastData = null;
     if (!ids) {
       destroyCharts();
       showView("empty");
@@ -329,9 +332,8 @@
     try {
       var data = await fetchComparison(ids);
       if (!data || !Array.isArray(data.vehicles)) throw new Error("Invalid comparison payload");
-      renderTable(data);
-      renderCharts(data);
-      renderAssumptions(data.assumptions);
+      renderAll(data);
+      lastData = data;
       showView("success");
     } catch (err) {
       destroyCharts();
@@ -367,7 +369,10 @@
     var initialIds = parseIds(rawIds);
     loadVehicleOptions(initialIds);
     syncSubmitButton();
-    load(initialIds);
+    document.addEventListener("automatch:languagechange", function () {
+      if (lastData) renderAll(lastData);
+    });
+    window.AutoMatchI18n.ready.then(function () { load(initialIds); });
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
