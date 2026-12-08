@@ -1,100 +1,11 @@
 /* ==========================================================================
    AutoMatch - Survey Page Styles
-   Temporary CSS variables and layout for T11 (Survey Form).
-   TODO: When T60 (base.css) is merged, replace :root theme variables
-   and common components with base.css classes.
+   Survey-only styles. Design tokens, reset, nav, buttons, forms and alerts
+   come from css/base.css (load base.css first).
    ========================================================================== */
 
 :root {
-  /* Colors */
-  --color-primary: #1d4ed8;
-  --color-primary-hover: #1e40af;
-  --color-primary-light: #dbeafe;
-  --color-surface: #ffffff;
-  --color-background: #f8fafc;
-  --color-text: #0f172a;
-  --color-text-muted: #64748b;
-  --color-border: #cbd5e1;
-  --color-border-focus: #3b82f6;
-  --color-danger: #dc2626;
-  --color-danger-bg: #fef2f2;
-  --color-success: #16a34a;
-  --color-success-bg: #f0fdf4;
-  --color-warning-bg: #fffbeb;
-  --color-warning-border: #fde68a;
-  --color-warning-text: #92400e;
-
-  /* Typography */
-  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-size-base: 1rem;
-  --font-size-sm: 0.875rem;
-  --font-size-lg: 1.125rem;
-  --font-size-xl: 1.5rem;
-
-  /* Spacing & Borders */
-  --radius-md: 0.5rem;
-  --radius-lg: 0.75rem;
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
   --max-width: 720px;
-}
-
-/* Reset & Box Sizing */
-*, *::before, *::after {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  font-family: var(--font-sans);
-  background-color: var(--color-background);
-  color: var(--color-text);
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
-}
-
-/* Header & Temporary Navigation */
-.site-header {
-  background-color: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
-  padding: 0.75rem 1.5rem;
-}
-
-.site-nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  max-width: var(--max-width);
-  margin: 0 auto;
-}
-
-.nav-brand {
-  font-weight: 700;
-  font-size: 1.25rem;
-  color: var(--color-primary);
-  text-decoration: none;
-}
-
-.nav-links {
-  display: flex;
-  gap: 1rem;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.nav-links a {
-  color: var(--color-text-muted);
-  text-decoration: none;
-  font-weight: 500;
-  padding: 0.25rem 0.5rem;
-  border-radius: var(--radius-md);
-  transition: color 0.15s ease;
-}
-
-.nav-links a:hover,
-.nav-links a.active {
-  color: var(--color-primary);
 }
 
 /* Survey Container */
@@ -139,7 +50,7 @@ body {
 .progress-bar-bg {
   width: 100%;
   height: 8px;
-  background-color: #e2e8f0;
+  background-color: var(--color-border-subtle);
   border-radius: 9999px;
   overflow: hidden;
 }
@@ -172,50 +83,7 @@ body {
   margin-bottom: 1.5rem;
 }
 
-/* Form Groups & Inputs */
-.form-group {
-  margin-bottom: 1.25rem;
-}
-
-.form-label {
-  display: block;
-  font-weight: 600;
-  font-size: var(--font-size-sm);
-  margin-bottom: 0.375rem;
-}
-
-.form-hint {
-  display: block;
-  font-size: 0.8125rem;
-  color: var(--color-text-muted);
-  margin-bottom: 0.375rem;
-}
-
-.form-input,
-.form-select {
-  width: 100%;
-  padding: 0.625rem 0.875rem;
-  font-size: var(--font-size-base);
-  font-family: inherit;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background-color: var(--color-surface);
-  color: var(--color-text);
-  transition: border-color 0.15s, box-shadow 0.15s;
-}
-
-.form-input:focus,
-.form-select:focus {
-  outline: none;
-  border-color: var(--color-border-focus);
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
-}
-
-.form-input.has-error {
-  border-color: var(--color-danger);
-  background-color: var(--color-danger-bg);
-}
-
+/* Live amount preview under budget inputs */
 .form-preview {
   font-size: 0.8125rem;
   font-weight: 600;
@@ -226,13 +94,6 @@ body {
 
 .form-preview:empty {
   display: none;
-}
-
-.form-error {
-  color: var(--color-danger);
-  font-size: 0.8125rem;
-  margin-top: 0.375rem;
-  min-height: 1.25rem;
 }
 
 /* Cards & Grid Options */
@@ -359,7 +220,7 @@ body {
 
 .priority-btn.active {
   background-color: var(--color-primary);
-  color: #ffffff;
+  color: var(--color-primary-contrast);
   font-weight: 600;
 }
 
@@ -422,30 +283,10 @@ body {
   font-weight: 600;
 }
 
-/* Toast / Alert Banners */
-.alert-box {
-  padding: 1rem;
-  border-radius: var(--radius-md);
-  margin-bottom: 1.5rem;
+/* The shared .alert-box is visible by default; the survey alert starts hidden
+   and survey.js shows it. */
+#surveyAlert {
   display: none;
-}
-
-.alert-warning {
-  background-color: var(--color-warning-bg);
-  border: 1px solid var(--color-warning-border);
-  color: var(--color-warning-text);
-}
-
-.alert-danger {
-  background-color: var(--color-danger-bg);
-  border: 1px solid var(--color-danger);
-  color: var(--color-danger);
-}
-
-.alert-actions {
-  margin-top: 0.75rem;
-  display: flex;
-  gap: 0.5rem;
 }
 
 /* Wizard Button Actions */
@@ -456,48 +297,6 @@ body {
   margin-top: 2rem;
   padding-top: 1.25rem;
   border-top: 1px solid var(--color-border);
-}
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.625rem 1.25rem;
-  font-size: var(--font-size-base);
-  font-weight: 600;
-  border-radius: var(--radius-md);
-  border: 1px solid transparent;
-  cursor: pointer;
-  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
-}
-
-.btn:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-}
-
-.btn-primary {
-  background-color: var(--color-primary);
-  color: #ffffff;
-}
-
-.btn-primary:hover:not(:disabled) {
-  background-color: var(--color-primary-hover);
-}
-
-.btn-secondary {
-  background-color: var(--color-surface);
-  border-color: var(--color-border);
-  color: var(--color-text);
-}
-
-.btn-secondary:hover:not(:disabled) {
-  background-color: #f1f5f9;
-}
-
-.btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }
 
 /* Responsive adjustments */
