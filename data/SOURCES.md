@@ -279,10 +279,22 @@
 | Araç | Neden |
 | --- | --- |
 | Fiat Egea Sedan 1.6 Multijet | `fiat.com.tr` dizel WLTP tüketimini yayımlamıyor. |
-| VW Polo / Golf / T-Roc | `binekarac.vw.com.tr` fiyat tablosu dinamik yükleniyor. |
+| VW Polo / T-Roc | `binekarac.vw.com.tr` fiyat tablosu dinamik yükleniyor. |
 | BYD Atto 3 | 19 Kasım 2026 tarihli BYD fiyat listesinde yer almıyor. |
 | Hyundai Tucson Hibrit | Hyundai Kasım 2026 fiyat listesinde fiyatı yok. |
 | Opel Astra Sports Tourer, Peugeot 308 SW | 2026 Türkiye fiyat listelerinde yer almıyor (T38). |
 | Renault Taliant | Renault binek araç fiyat listesinde yer almıyor (T38). |
 | Tesla Model Y | `tesla.com/tr_TR` versiyon fiyatlarını vergiler hariç veriyor; vergiler dahil tutar yalnızca seçili konfigürasyonun tahmini fiyatı (T38). |
 | Honda Civic e:HEV | 23.11.2026 tarihli Honda 2026 fiyat listesinde yer almıyor (T38). |
+
+## T47 (id 46–50, kontrol 2026-12-07)
+
+Teknik ve fiyat kaynak linkleri `data/vehicles.csv` satırlarındadır. Fiyatlar kampanyasız anahtar teslim liste fiyatıdır. Euro NCAP kaynağı: <https://www.euroncap.com>
+
+| id | Araç | Fiyat (TL) | Euro NCAP | Not |
+| --- | --- | --- | --- | --- |
+| 46 | Volkswagen Golf | 2.390.100 | 5 (2022) | Fiyat listesi tarihi 05/11/2026; bagaj 381 l; koltuk 5 varsayıldı |
+| 47 | Ford Puma | 2.261.200 | 4 (2022) | Teknik broşür Ekim 2026; bagaj 456 l (stepneyle 410 l); koltuk 5 varsayıldı; liste fiyatı ford.com.tr -> Fiyat Listesi -> Puma -> Titanium "Opsiyonlar" penceresinden (ana tabloda yalnızca kampanyalı peşin fiyat 2.171.100 görünüyor) |
+| 48 | Kia Stonic | 1.960.000 | boş (2017 derecesi sona erdi) | Broşür Eylül 2026; bagaj 352 l (arka koltuklar dik) |
+| 49 | Citroën ë-C3 | 1.740.000 | boş | Yeni nesil için sonuç bulunamadı; koltuk 5 varsayıldı |
+| 50 | Nissan Juke | 2.351.600 | boş (2019 derecesi sona erdi) | Broşür MY26, Haziran 2026; koltuk 5 varsayıldı |
