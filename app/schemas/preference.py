@@ -311,9 +311,43 @@ class Preference(PreferenceDraft):
 # ---------------------------------------------------------------------------
 
 _ExtractionMethod = Literal["ai", "rule"]
+_FollowUpInputType = Literal["number", "choice", "multi_choice"]
 
 # Fields of Preference that may be absent after text extraction
 _PREFERENCE_FIELDS = frozenset(Preference.model_fields.keys())
+
+
+class FollowUpOption(BaseModel):
+    """One selectable answer of a ``FollowUpQuestion``."""
+
+    model_config = {"extra": "forbid"}
+
+    value: str = Field(
+        ...,
+        description=(
+            "Enum value of the target field, or 'any' for 'no preference' "
+            "(the frontend then sends null / an empty list)."
+        ),
+    )
+    label_tr: str = Field(..., description="Turkish label.")
+    label_en: str = Field(..., description="English label.")
+
+
+class FollowUpQuestion(BaseModel):
+    """A suggested extra question for a preference field the text left empty."""
+
+    model_config = {"extra": "forbid"}
+
+    field: str = Field(..., description="PreferenceDraft field the answer fills.")
+    question: str = Field(..., description="Question text in the draft's language.")
+    question_tr: str = Field(..., description="Turkish question text.")
+    question_en: str = Field(..., description="English question text.")
+    input_type: _FollowUpInputType = Field(
+        ..., description="'number' (free number), 'choice' (one) or 'multi_choice' (many)."
+    )
+    options: list[FollowUpOption] = Field(
+        default_factory=list, description="Answer options; empty for 'number' questions."
+    )
 
 
 class TextExtractionResult(BaseModel):
@@ -340,5 +374,12 @@ class TextExtractionResult(BaseModel):
         ...,
         description=(
             "Extraction method used: 'ai' (Gemini / LLM) or 'rule' (regex / keyword fallback)."
+        ),
+    )
+    follow_up_questions: list[FollowUpQuestion] = Field(
+        default_factory=list,
+        description=(
+            "Up to 3 suggested extra questions for optional fields the text left empty. "
+            "Does not affect missing_fields."
         ),
     )
