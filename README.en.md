@@ -155,6 +155,20 @@ pytest --cov=app
 ruff check .
 ```
 
+### Catalogue and seed tests
+
+`tests/test_db_seed.py` covers the CSV → SQLite load (idempotent; missing sources, invalid
+enums, duplicate ids and a wrong header are rejected). `tests/test_catalog_api.py` covers
+`GET /api/vehicles` and `GET /api/vehicles/{id}`: single filters and filter combinations
+(case-insensitive brand, inclusive price bounds), paging, 422/404 errors, the detail matching
+its CSV row, and the catalogue reload on startup. Expected results are computed from the CSV
+on every run, so adding vehicles does not break them; the tests use a temporary database and
+never touch `automatch.db`.
+
+```bash
+pytest tests/test_db_seed.py tests/test_catalog_api.py -v
+```
+
 ### Cost tests
 
 The annual energy cost (`app/cost/calculator.py`) is computed as
