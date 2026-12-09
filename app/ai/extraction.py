@@ -47,15 +47,19 @@ _MULTIPLIERS = {
     "thousand": 1_000,
     "milyon": 1_000_000,
     "million": 1_000_000,
+    "mil": 1_000_000,
     "mn": 1_000_000,
     "m": 1_000_000,
 }
+_NUMBER = r"(\d+(?:[.,]\d+)*)"
 # Word multipliers may carry Turkish suffixes ("1,5 milyona", "800 binlik",
-# "2 milyonluk"); one/two-letter ones (k, m, mn) must stand alone so that
-# "5 kişilik" or "2 metre" are not read as thousands/millions.
-_AMOUNT_RE = re.compile(
-    r"(\d+(?:[.,]\d+)*)\s*"
-    r"(?:(milyon|million|thousand|bin)[a-zçğıöşü]*|(mn|k|m)(?![a-zçğıöşü]))?",
+# "2 milyonluk"); short ones (k, m, mn, mil) must stand alone so that
+# "5 kişilik", "2 metre" or "2 mile" are not read as thousands/millions.
+_UNIT = r"(?:(milyon|million|thousand|bin)[a-zçğıöşü]*|(mil|mn|k|m)(?![a-zçğıöşü]))"
+_AMOUNT_RE = re.compile(_NUMBER + r"\s*" + _UNIT + "?", re.IGNORECASE)
+# A shared unit in a range: "1 and 1.5 million", "1-1,5 milyon", "1 ile 2 milyon".
+_RANGE_RE = re.compile(
+    _NUMBER + r"\s*(?:-|–|and|to|or|ile|ila|veya)\s*" + _NUMBER + r"\s*" + _UNIT,
     re.IGNORECASE,
 )
 # Small numbers written as words ("yedi kişilik", "seven seats"). "bir"/"one"
@@ -81,6 +85,39 @@ _NUMBER_WORDS = {
 _NUMBER_WORD_RE = re.compile(
     r"(?<![a-zçğıöşü])(" + "|".join(_NUMBER_WORDS) + r")(?![a-zçğıöşü])", re.IGNORECASE
 )
+# Values for spelled-out amounts ("bir buçuk milyon", "yüz elli bin",
+# "one and a half million", "a hundred thousand").
+_WORD_VALUES = {
+    **_NUMBER_WORDS,
+    "bir": 1,
+    "one": 1,
+    "on": 10,
+    "yirmi": 20,
+    "otuz": 30,
+    "kırk": 40,
+    "elli": 50,
+    "altmış": 60,
+    "yetmiş": 70,
+    "seksen": 80,
+    "doksan": 90,
+    "ten": 10,
+    "eleven": 11,
+    "twelve": 12,
+    "fifteen": 15,
+    "twenty": 20,
+    "thirty": 30,
+    "forty": 40,
+    "fifty": 50,
+    "sixty": 60,
+    "seventy": 70,
+    "eighty": 80,
+    "ninety": 90,
+}
+_HUNDREDS = {"yüz", "hundred"}
+_HALVES = {"buçuk", "half"}
+_CONNECTORS = {"and", "a"}
+_MULTIPLIER_WORD_RE = re.compile(r"(milyon|million|thousand|bin)[a-zçğıöşü]*$|mil$|mn$")
+_WORD_RE = re.compile(r"[a-zçğıöşü]+")
 _CODE_FENCE_RE = re.compile(r"^```(?:json)?\s*|\s*```$", re.IGNORECASE)
 
 
@@ -96,21 +133,77 @@ def _token_values(token: str) -> set[float]:
     return values
 
 
+def _word_run_value(words: list[str]) -> float | None:
+    """Value of a run of number words, or ``None`` if it holds no number."""
+    value, half, seen = 0.0, False, False
+    for word in words:
+        if word in _WORD_VALUES:
+            value += _WORD_VALUES[word]
+            seen = True
+        elif word in _HUNDREDS:
+            value = (value or 1) * 100
+            seen = True
+        elif word in _HALVES:
+            half = seen = True
+    if not seen:
+        return None
+    return value + 0.5 if half else value
+
+
+def _spelled_amounts_to_digits(text: str) -> str:
+    """Rewrite spelled-out amounts as digits: "yüz elli bin" -> "150 bin".
+
+    Only runs followed by a multiplier, or made of two or more words, are
+    rewritten, so a lone "bir"/"one" ("bir araba") is never read as 1.
+    """
+    words = list(_WORD_RE.finditer(text))
+    pieces, last, i = [], 0, 0
+    while i < len(words):
+        j = i
+        while j < len(words):
+            word = words[j].group()
+            known = word in _WORD_VALUES or word in _HUNDREDS or word in _HALVES
+            if not known and word not in _CONNECTORS:
+                break
+            if j > i and text[words[j - 1].end() : words[j].start()].strip(" -"):
+                break  # punctuation between the words ends the run
+            j += 1
+        run = [w.group() for w in words[i:j]]
+        value = _word_run_value(run)
+        follower = words[j].group() if j < len(words) else ""
+        has_unit = bool(_MULTIPLIER_WORD_RE.match(follower))
+        numeric = [w for w in run if w not in _CONNECTORS]
+        if value is not None and (has_unit or len(numeric) >= 2):
+            pieces.append(text[last : words[i].start()])
+            pieces.append(f"{value:g}")
+            last = words[j - 1].end()
+        i = max(j, i + 1)
+    pieces.append(text[last:])
+    return "".join(pieces)
+
+
 def numbers_mentioned(text: str) -> set[int]:
     """All integer amounts the text can mean ("1,5 milyona", "20 bin", "yedi kişilik")."""
     # Python lower-cases "İ" to "i" + a combining dot, which would hide "MİLYON".
-    text = text.replace("İ", "i")
+    text = text.replace("İ", "i").lower()
     amounts: set[int] = set()
-    for match in _AMOUNT_RE.finditer(text):
-        unit = (match.group(2) or match.group(3) or "").lower()
-        multiplier = _MULTIPLIERS.get(unit, 1)
-        for value in _token_values(match.group(1)):
-            amount = value * multiplier
-            if amount.is_integer():
-                amounts.add(int(amount))
     for match in _NUMBER_WORD_RE.finditer(text):
-        amounts.add(_NUMBER_WORDS[match.group(1).lower()])
+        amounts.add(_NUMBER_WORDS[match.group(1)])
+    text = _spelled_amounts_to_digits(text)
+    for match in _AMOUNT_RE.finditer(text):
+        _add_amounts(amounts, match.group(1), match.group(2) or match.group(3))
+    for match in _RANGE_RE.finditer(text):
+        # The first number of a range shares the unit of the second one.
+        _add_amounts(amounts, match.group(1), match.group(3) or match.group(4))
     return amounts
+
+
+def _add_amounts(amounts: set[int], token: str, unit: str | None) -> None:
+    multiplier = _MULTIPLIERS.get((unit or "").lower(), 1)
+    for value in _token_values(token):
+        amount = value * multiplier
+        if amount.is_integer():
+            amounts.add(int(amount))
 
 
 # --- Parsing and validation --------------------------------------------------

@@ -137,6 +137,18 @@ def test_code_fenced_json_is_accepted():
         # Numbers written as words
         ("yedi kişilik", 7),
         ("seven seats", 7),
+        # Spelled-out amounts, slang and shared range units (T16 samples)
+        ("Bütçem bir buçuk milyon", 1_500_000),
+        ("Yüz elli bin liraya kadar", 150_000),
+        ("iki buçuk milyonluk", 2_500_000),
+        ("around one and a half million", 1_500_000),
+        ("a hundred thousand", 100_000),
+        ("half a million", 500_000),
+        ("on iki kişilik", 12),
+        ("something for like 2 mil", 2_000_000),
+        ("Between 1 and 1.5 million", 1_000_000),
+        ("1-1,5 milyon arası", 1_000_000),
+        ("1 ile 2 milyon arası", 1_000_000),
     ],
 )
 def test_numbers_mentioned_understands_tr_and_en_amounts(text, expected):
@@ -231,7 +243,14 @@ def test_rejected_extraction_is_not_cached():
 
 @pytest.mark.parametrize(
     ("text", "not_expected"),
-    [("5 kişilik", 5_000), ("2 metre", 2_000_000), ("bir araba", 1)],
+    [
+        ("5 kişilik", 5_000),
+        ("2 metre", 2_000_000),
+        ("bir araba", 1),
+        ("2 mile", 2_000_000),
+        ("on the highway", 10),
+        ("one car", 1),
+    ],
 )
 def test_short_units_and_bir_are_not_misread(text, not_expected):
     assert not_expected not in numbers_mentioned(text)
@@ -246,3 +265,16 @@ def test_budget_with_turkish_suffix_is_kept():
     assert result.preference.min_seats == 7
     assert result.preference.annual_km == 20_000
     assert result.missing_fields == []
+
+
+def test_all_nl_sample_numbers_are_grounded():
+    # Every number the T16 samples expect must survive the grounding check,
+    # otherwise a correct AI answer would be dropped as "invented".
+    from tests.nl_samples import load_nl_samples
+
+    for sample in load_nl_samples():
+        mentioned = numbers_mentioned(sample["text"])
+        for name in ("budget_max_try", "budget_min_try", "annual_km", "min_seats"):
+            value = sample["expected"].get(name)
+            if value is not None:
+                assert value in mentioned, (sample["id"], name, value)
