@@ -125,8 +125,6 @@ With `AI_PROVIDER=none` (default), rule-based and template fallbacks are used.
 
 ## Usage
 
-<!-- TODO (T17): step-by-step usage with screenshots. Full guide: docs/user-guide.md -->
-
 📖 Step-by-step user guide (with screenshots): [docs/user-guide.en.md](docs/user-guide.en.md) · [Türkçe](docs/user-guide.md)
 
 1. **Home:** choose "Start questionnaire" or "Describe your needs".

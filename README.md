@@ -125,8 +125,6 @@ GEMINI_API_KEY=buraya-anahtar
 
 ## Kullanım
 
-<!-- TODO (T17): Adım adım kullanım + ekran görüntüleri. Ayrıntılı kılavuz: docs/user-guide.md -->
-
 📖 Ayrıntılı kullanım kılavuzu (ekran görüntüleriyle): [docs/user-guide.md](docs/user-guide.md) · [English](docs/user-guide.en.md)
 
 1. **Ana sayfa:** "Anketle başla" ya da "İhtiyacını yaz" seçeneklerinden birini seçin.
