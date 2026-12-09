@@ -370,12 +370,12 @@ def conflict_report():
 def test_conflict_template_tr_uses_report_values(conflict_report):
     text = build_conflict_template(conflict_report, "tr")
     assert text.startswith("Seçtiğiniz kriterlerin tamamına uyan araç bulunamadı.")
-    assert "bütçe üst sınırı, kasa tipi ve yakıt türü" in text
+    assert "maksimum bütçe, kasa tipi ve yakıt tipi" in text
     assert (
-        "Bütçe üst sınırı 1.500.000 TL yerine 1.790.000 TL olursa "
+        "Maksimum bütçe 1.500.000 TL yerine 1.790.000 TL olursa "
         "1 araç daha uygun hale gelir." in text
     )
-    assert "Yakıt türü elektrikli yerine benzinli olursa" in text
+    assert "Yakıt tipi elektrikli yerine benzinli olursa" in text
 
 
 def test_conflict_template_en(conflict_report):
@@ -431,9 +431,51 @@ def test_conflict_template_handles_unknown_constraint_and_lists(conflict_report)
 
 def test_conflict_facts_exclude_free_text(conflict_report):
     facts = conflict_facts(conflict_report)
-    assert facts["conflicting_constraints"] == ["budget_max", "body_types", "fuel_types"]
+    assert facts["conflicting_constraints"] == ["maksimum bütçe", "kasa tipi", "yakıt tipi"]
     assert all("message" not in s for s in facts["suggestions"])
     assert "explanation" not in facts
+
+
+def test_conflict_facts_are_localized_and_formatted(conflict_report):
+    # Found with a real Gemini run: raw facts made the model write "1740000"
+    # and translate "any" word by word. The model now gets the template's values.
+    suggestions = [
+        conflict_report.suggestions[0].model_copy(
+            update={
+                "constraint": "budget_max",
+                "current_value": 1500000,
+                "suggested_value": 1740000,
+            }
+        ),
+        conflict_report.suggestions[0].model_copy(
+            update={
+                "constraint": "transmission",
+                "current_value": "automatic",
+                "suggested_value": "any",
+            }
+        ),
+    ]
+    report = conflict_report.model_copy(
+        update={
+            "conflicting_constraints": ["budget_max", "transmission"],
+            "suggestions": suggestions,
+        }
+    )
+    tr = conflict_facts(report, "tr")
+    assert tr["conflicting_constraints"] == ["maksimum bütçe", "vites tipi"]
+    budget, transmission = tr["suggestions"]
+    assert budget["current_value"] == "1.500.000 TL"
+    assert budget["suggested_value"] == "1.740.000 TL"
+    assert budget["remove_constraint"] is False
+    assert transmission == {
+        "constraint": "vites tipi",
+        "current_value": "otomatik",
+        "remove_constraint": True,
+        "additional_matches_unlocked": transmission["additional_matches_unlocked"],
+    }
+    en = conflict_facts(report, "en")
+    assert en["suggestions"][0]["suggested_value"] == "1,740,000 TL"
+    assert "any" not in str(en) and "budget_max" not in str(en)
 
 
 def test_conflict_none_provider_uses_template(conflict_report):
@@ -507,8 +549,8 @@ def test_conflict_removal_wording_for_fuel_and_transmission():
         budget_max_try=5_000_000, transmission="manual", fuel_types=["electric"]
     )
     tr = build_conflict_template(report, "tr")
-    assert "Yakıt türü kısıtı (elektrikli) kaldırılırsa" in tr
-    assert "Vites türü kısıtı (manuel) kaldırılırsa" in tr
+    assert "Yakıt tipi kısıtı (elektrikli) kaldırılırsa" in tr
+    assert "Vites tipi kısıtı (manuel) kaldırılırsa" in tr
 
 
 @pytest.mark.parametrize("value", ["any", "ANY", "", None, []])
@@ -517,14 +559,14 @@ def test_suggested_value_meaning_no_constraint_uses_removal_wording(conflict_rep
         update={"constraint": "fuel_types", "suggested_value": value}
     )
     report = conflict_report.model_copy(update={"suggestions": [suggestion]})
-    assert "Yakıt türü kısıtı (elektrikli) kaldırılırsa" in build_conflict_template(report, "tr")
+    assert "Yakıt tipi kısıtı (elektrikli) kaldırılırsa" in build_conflict_template(report, "tr")
     assert "Removing the fuel type constraint (electric)" in build_conflict_template(report, "en")
 
 
 def test_numeric_suggestions_keep_change_wording():
     # The largest vehicles in data/vehicles.csv have 7 seats, so 9 is relaxed to 7.
     report = _engine_conflict(budget_max_try=5_000_000, min_seats=9)
-    assert "En az koltuk sayısı 9 yerine 7 olursa" in build_conflict_template(report, "tr")
+    assert "Minimum koltuk sayısı 9 yerine 7 olursa" in build_conflict_template(report, "tr")
 
 
 # --- T35: hallucination guard ------------------------------------------------

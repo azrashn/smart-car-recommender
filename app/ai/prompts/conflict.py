@@ -11,7 +11,7 @@ from typing import Any
 
 from app.ai.prompts.recommendation import LANGUAGE_NAMES
 
-PROMPT_VERSION = "conflict-v1"
+PROMPT_VERSION = "conflict-v2"
 
 SYSTEM_INSTRUCTION = (
     "You explain why a car search returned no results. The conflicting "
@@ -30,6 +30,10 @@ def build_conflict_prompt(facts: dict[str, Any], language: str) -> str:
     return (
         f"Write the explanation in {language_name}.\n"
         "Tell the user which of their constraints conflict and which "
-        "relaxations would unlock vehicles, using the given counts.\n"
+        "relaxations would make more vehicles available, using the given counts.\n"
+        "Labels and values are already written for the user: copy their wording, "
+        "including number formatting and currency. When remove_constraint is true, "
+        "say that dropping that constraint would make those vehicles available. "
+        "Write natural, grammatical sentences that start with a capital letter.\n"
         f"FACTS (JSON):\n{facts_json}"
     )

@@ -35,7 +35,7 @@ CRITERION_LABELS: dict[str, dict[str, str]] = {
         "fuel_economy": "yakıt ekonomisi",
         "interior_space": "iç hacim",
         "performance": "performans",
-        "budget_fit": "bütçeye uygunluk",
+        "budget_fit": "bütçe uyumu",
         "safety": "güvenlik",
     },
     "en": {
