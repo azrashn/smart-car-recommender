@@ -14,6 +14,17 @@
   <main class="survey-main">
     <div class="survey-card">
 
+      <h1 class="survey-title" data-i18n="survey.freeText.heading">Araç tercih anketi</h1>
+
+      <!-- Tabs: Form | Serbest metin -->
+      <div class="survey-tabs" role="tablist" aria-label="Tercih giriş yöntemi" data-i18n-attr="aria-label:survey.freeText.tabsLabel">
+        <button type="button" role="tab" id="tabForm" class="survey-tab" aria-selected="true" aria-controls="panelForm" tabindex="0" data-i18n="survey.freeText.tabForm">Form</button>
+        <button type="button" role="tab" id="tabText" class="survey-tab" aria-selected="false" aria-controls="panelText" tabindex="-1" data-i18n="survey.freeText.tabText">Serbest metin</button>
+      </div>
+
+      <!-- Form tab -->
+      <div id="panelForm" role="tabpanel" aria-labelledby="tabForm">
+
       <!-- Progress / Stepper Header -->
       <div class="progress-container" aria-label="Anket İlerlemesi" data-i18n-attr="aria-label:survey.progress_label">
         <div class="progress-header">
@@ -375,6 +386,13 @@
         </div>
 
       </form>
+
+      </div><!-- /#panelForm -->
+
+      <!-- Free-text tab -->
+      <div id="panelText" role="tabpanel" aria-labelledby="tabText" hidden>
+        <p class="step-description" data-i18n="survey.freeText.intro">İstediğiniz aracı kendi cümlelerinizle anlatın; tercihlerinizi sizin için çıkaralım.</p>
+      </div>
     </div>
   </main>
 

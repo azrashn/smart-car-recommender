@@ -18,6 +18,7 @@
   // Storage keys
   const STORAGE_KEY_PREFERENCE = "automatch.preference";
   const STORAGE_KEY_DRAFT = "automatch.survey_draft";
+  const STORAGE_KEY_TAB = "automatch.survey_tab";
 
   // Texts come from i18n.js (tr.json / en.json). Until its JSON is loaded
   // (i18nReady) the Turkish fallback text in survey.html stays on screen.
@@ -194,6 +195,7 @@
     setupPriorityButtonListeners();
     setupNavigationListeners();
     setupEditButtonListeners();
+    setupTabs();
     restoreDraft();
     goToStep(state.currentStep);
 
@@ -222,6 +224,53 @@
     renderFieldErrors();
     if (state.currentStep === state.totalSteps) renderSummary();
     renderAlert();
+  }
+
+  // =========================================================================
+  // Tabs: Form | Serbest metin (WAI-ARIA tabs, roving tabindex)
+  // =========================================================================
+
+  const TAB_IDS = ["form", "text"];
+  const tabButtons = { form: document.getElementById("tabForm"), text: document.getElementById("tabText") };
+  const tabPanels = { form: document.getElementById("panelForm"), text: document.getElementById("panelText") };
+
+  function selectTab(name, focus) {
+    if (!tabButtons[name]) name = "form";
+    TAB_IDS.forEach((id) => {
+      const active = id === name;
+      tabButtons[id].setAttribute("aria-selected", active ? "true" : "false");
+      tabButtons[id].tabIndex = active ? 0 : -1;
+      tabPanels[id].hidden = !active;
+    });
+    if (focus) tabButtons[name].focus();
+    try {
+      sessionStorage.setItem(STORAGE_KEY_TAB, name);
+    } catch (e) {
+      // Storage blocked
+    }
+  }
+
+  function setupTabs() {
+    TAB_IDS.forEach((id, index) => {
+      tabButtons[id].addEventListener("click", () => selectTab(id, false));
+      tabButtons[id].addEventListener("keydown", (e) => {
+        let next = null;
+        if (e.key === "ArrowRight") next = (index + 1) % TAB_IDS.length;
+        else if (e.key === "ArrowLeft") next = (index - 1 + TAB_IDS.length) % TAB_IDS.length;
+        else if (e.key === "Home") next = 0;
+        else if (e.key === "End") next = TAB_IDS.length - 1;
+        if (next === null) return;
+        e.preventDefault();
+        selectTab(TAB_IDS[next], true);
+      });
+    });
+    let saved = "form";
+    try {
+      saved = sessionStorage.getItem(STORAGE_KEY_TAB) || "form";
+    } catch (e) {
+      // Storage blocked
+    }
+    selectTab(saved, false);
   }
 
   // =========================================================================
