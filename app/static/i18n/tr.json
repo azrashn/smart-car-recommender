@@ -320,5 +320,82 @@
       "thousand": "{n} bin TL",
       "plain": "{n} TL"
     }
+  },
+  "catalog": {
+    "pageTitle": "Araç Kataloğu",
+    "title": "Araç Kataloğu",
+    "subtitle": "Tüm araçlar, verinin kaynağı ve son kontrol tarihiyle birlikte.",
+    "loading": "Araçlar yükleniyor...",
+    "error": "Katalog yüklenemedi. Lütfen tekrar deneyin.",
+    "retry": "Tekrar dene",
+    "empty": "Filtrelerinize uyan araç bulunamadı.",
+    "found": "araç bulundu",
+    "noData": "veri yok",
+    "samplePrice": "örnek fiyat",
+    "checkedShort": "kontrol:",
+    "priceNote": "Fiyatlar örnektir; üreticinin resmî Türkiye fiyat listesinden alınmıştır ve güncel olmayabilir.",
+    "filters": {
+      "title": "Filtreler",
+      "any": "Tümü",
+      "brand": "Marka",
+      "fuelType": "Yakıt",
+      "bodyType": "Kasa tipi",
+      "transmission": "Vites",
+      "price": "Fiyat aralığı (TL)",
+      "minPrice": "En az fiyat (TL)",
+      "maxPrice": "En çok fiyat (TL)",
+      "minPlaceholder": "En az",
+      "maxPlaceholder": "En çok",
+      "priceError": "En az fiyat, en çok fiyattan büyük olamaz.",
+      "priceInvalid": "Fiyat pozitif bir tam sayı olmalıdır.",
+      "apply": "Filtrele",
+      "reset": "Temizle"
+    },
+    "fuel": {
+      "petrol": "Benzin",
+      "diesel": "Dizel",
+      "hybrid": "Hibrit",
+      "electric": "Elektrik"
+    },
+    "body": {
+      "hatchback": "Hatchback",
+      "sedan": "Sedan",
+      "suv": "SUV",
+      "wagon": "Station wagon",
+      "mpv": "MPV"
+    },
+    "transmission": {
+      "manual": "Manuel",
+      "automatic": "Otomatik"
+    },
+    "spec": {
+      "price": "Fiyat (örnek)",
+      "bodyType": "Kasa tipi",
+      "fuelType": "Yakıt",
+      "transmission": "Vites",
+      "consumption": "Tüketim (WLTP)",
+      "range": "Menzil (WLTP)",
+      "power": "Güç",
+      "seats": "Koltuk",
+      "trunk": "Bagaj",
+      "ncap": "Euro NCAP"
+    },
+    "pager": {
+      "label": "Sayfalar",
+      "prev": "Önceki",
+      "next": "Sonraki"
+    },
+    "detail": {
+      "open": "Detaylar ve kaynaklar",
+      "close": "Kapat",
+      "loading": "Yükleniyor...",
+      "error": "Araç bilgisi alınamadı.",
+      "notFound": "Araç bulunamadı.",
+      "sources": "Kaynak ve tarih",
+      "checkedAt": "Fiyatın kontrol edildiği tarih:",
+      "specSource": "Teknik veriler:",
+      "priceSource": "Fiyat:",
+      "missingNote": "Boş değerler kaynakta yayımlanmadığı için tahmin edilmedi."
+    }
   }
 }
