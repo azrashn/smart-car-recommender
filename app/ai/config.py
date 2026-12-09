@@ -15,7 +15,7 @@ from dataclasses import dataclass
 SUPPORTED_PROVIDERS = ("none", "gemini")
 
 DEFAULT_PROVIDER = "none"
-DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 DEFAULT_TIMEOUT_SECONDS = 10.0
 
 

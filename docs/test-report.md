@@ -1,7 +1,7 @@
 # AutoMatch — Test Raporu
 
 > **Görev:** T56 · **Issue:** #55 · **Sorumlu:** @azrashn
-> **Son otomatik çalıştırma:** 7 Aralık 2026, `main` · Python 3.13, pytest
+> **Son otomatik çalıştırma:** 9 Aralık 2026, `main` · Python 3.13, pytest
 
 Bu rapor iki bölümden oluşur: otomatik testlerin sonucu (komutla yeniden üretilebilir) ve elle testlerin sonuç tablosu.
 Elle test sütunları, testi yapan kişi tarafından doldurulur. Boş bırakılan satır "yapıldı" anlamına gelmez.
@@ -15,9 +15,9 @@ ruff check .              # stil ve basit hatalar
 
 | Sonuç | Değer |
 | --- | --- |
-| Çalışan test | 714 geçti, 1 atlandı |
-| Atlanan test | `tests/test_ai.py::…` (`google-genai` paketi kurulu olmayan ortamda Gemini testi atlanır, beklenen) |
-| Toplam kapsam (`app/`) | %98 (1764 satır, 44 satır kapsam dışı) |
+| Çalışan test | 861 geçti, 1 atlandı |
+| Atlanan test | `tests/test_ai.py::…` (`google-genai` paketi kurulu olmayan ortamda Gemini testi atlanır, beklenen; paket `requirements.txt`'te olduğu için kurulu ortamda çalışır) |
+| Toplam kapsam (`app/`) | %97 (1995 satır, 63 satır kapsam dışı) |
 | `ruff check .` | Temiz |
 | CI | `test` kontrolü her PR'da çalışır, merge için zorunludur |
 
@@ -25,19 +25,20 @@ ruff check .              # stil ve basit hatalar
 
 | Modül | Test dosyası | Test sayısı | Neyi doğrular |
 | --- | --- | --- | --- |
-| M1 Veri | `test_vehicle_csv.py`, `test_vehicle_schema.py` | 31 + 28 | CSV şeması, zorunlu alanlar, kaynak bağlantıları, benzersiz ID, Vehicle şeması |
-| M2 Tercih | `test_preferences.py`, `test_preferences_api.py`, `test_rule_parser.py`, `test_schemas.py` | 47 + 14 + 200 + 3 | Form doğrulama, normalizasyon, kural tabanlı metin ayrıştırıcı (TR) |
+| M1 Veri ve katalog | `test_vehicle_csv.py`, `test_vehicle_schema.py`, `test_db_seed.py`, `test_catalog_api.py`, `test_catalog_page.py` | 46 + 28 + 10 + 34 + 12 | CSV şeması, zorunlu alanlar, kaynak bağlantıları, benzersiz ID, Vehicle şeması, CSV → SQLite yükleme, `GET /api/vehicles` filtre ve sayfalama, katalog sayfasının TR/EN anahtarları |
+| M2 Tercih | `test_preferences.py`, `test_preferences_api.py`, `test_rule_parser.py`, `test_schemas.py`, `test_nl_samples.py` | 47 + 14 + 200 + 3 + 37 | Form doğrulama, normalizasyon, kural tabanlı metin ayrıştırıcı (TR), 30 örnek cümlelik doğruluk ölçümü |
 | M3 Motor | `test_engine.py`, `test_scoring.py`, `test_recommendations_api.py` | 7 + 10 + 19 | Sert filtreler, ağırlıklı puan, çelişki raporu, `POST /api/recommendations` |
-| M4 AI | `test_ai.py`, `test_ai_engine_integration.py`, `test_ai_extraction.py` | 85 + 7 + 37 | Sağlayıcı soyutlaması, önbellek, güvenlik filtreleri, serbest metinden tercih çıkarma (T31), AI kapalıyken yedek yol |
-| M5 Karşılaştırma ve maliyet | `test_compare.py`, `test_cost.py` | 41 + 105 | `GET /api/compare`, yıllık maliyet formülü, uç değerler |
+| M4 AI | `test_ai.py`, `test_ai_engine_integration.py`, `test_ai_extraction.py`, `test_ai_text_api.py` | 86 + 7 + 37 + 17 | Sağlayıcı soyutlaması, önbellek, güvenlik filtreleri, serbest metinden tercih çıkarma, `POST /api/preferences/text`, AI kapalıyken yedek yol |
+| M5 Karşılaştırma ve maliyet | `test_compare.py`, `test_cost.py`, `test_compare_page.py`, `test_compare_i18n.py` | 41 + 105 + 7 + 2 | `GET /api/compare`, yıllık maliyet formülü, uç değerler, karşılaştırma sayfası ve TR/EN anahtarları |
 | M6 Senaryo ve akış | `test_scenarios.py`, `test_break_even.py`, `test_e2e_flow.py` | 34 + 30 + 9 | `POST /api/scenarios`, `GET /api/scenarios/break-even`, anket→öneri→karşılaştırma→senaryo akışı |
+| Arayüz dili | `test_i18n.py` | 13 | `tr.json` / `en.json` anahtar eşitliği, HTML'deki `data-i18n` anahtarlarının sözlükte olması |
 | Sistem | `test_health.py` | 7 | `/health`, ayarlar, `.env` okuma |
 
 ### 1.2 Kapsam notları
 
-- Kapsamı en düşük dosya `app/ai/gemini.py` (%80): gerçek Gemini çağrısı testlerde yapılmaz (ağ ve API anahtarı gerekir). Bu yol elle test edilir (bölüm 2, madde E11–E12).
+- Kapsamı en düşük dosyalar: `app/ai/gemini.py` (%80), `app/db/session.py` (%82) ve `app/db/seed.py` (%83). Gerçek Gemini çağrısı testlerde yapılmaz (ağ ve API anahtarı gerekir), bu yol elle test edilir (bölüm 2, madde E11–E12). `seed.py` ve `session.py`'de kalan satırlar komut satırı girişi (`main()`) ve bağlantı hata dalları.
 - `app/engine/scoring.py` ve `app/engine/filters.py` %94: kalan satırlar savunma amaçlı hata dalları.
-- Yeni katalog API'si (T05, PR #98), veritabanı (T04, PR #97) ve karşılaştırma sayfası (PR #108) merge olunca rapor güncellenir.
+- Katalog API'si (T05), veritabanı (T04), katalog sayfası (T06) ve karşılaştırma sayfası (T45) bu çalıştırmaya dahildir. Sayfa testleri HTML/JS dosyalarını ve TR/EN anahtarlarını denetler, tarayıcıda çalıştırılmaz: görsel ve etkileşim kontrolü elle testlerdedir (bölüm 2).
 
 ### 1.3 Bilinen sınırlar
 
