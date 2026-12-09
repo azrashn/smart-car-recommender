@@ -5,6 +5,7 @@ from __future__ import annotations
 from fastapi import APIRouter
 
 from app.ai.extraction import TextPreferenceRequest, extract_text_preferences
+from app.preferences.follow_up import with_follow_up
 from app.preferences.form_parser import normalize_preference
 from app.schemas.preference import Preference, TextExtractionResult
 
@@ -23,5 +24,6 @@ def submit_text(request: TextPreferenceRequest) -> TextExtractionResult:
 
     Uses the AI layer when it is enabled and its output passes validation,
     otherwise M2's rule parser; ``method`` tells which one was used.
+    ``follow_up_questions`` is added for both paths.
     """
-    return extract_text_preferences(request.text, request.language)
+    return with_follow_up(extract_text_preferences(request.text, request.language))
