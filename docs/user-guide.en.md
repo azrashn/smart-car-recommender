@@ -31,7 +31,7 @@ The top menu is the same on every page: **Home · Survey · Results · Catalog �
 
 ![Home page](img/user-guide/01-home.png)
 
-1. **Start the survey**: opens the 5-step questionnaire (the recommended path).
+1. **Start the survey**: opens the 5-step survey (the recommended path).
 2. **Browse the catalog**: lets you explore all cars without taking the survey.
 
 The three boxes below summarise the idea: explained recommendations, Scenario Lab and transparent data.
@@ -44,24 +44,24 @@ The three boxes below summarise the idea: explained recommendations, Scenario La
 
 ![Survey, step 1](img/user-guide/02-survey-step1-budget.png)
 
-1. Fill in **Maximum Budget (TL)**. It is required (\*): the highest amount you do not want to exceed, e.g. `2.500.000`.
-2. Optionally enter **Minimum Budget (TL)**. It removes cars below that price.
+1. Fill in **Maximum budget (TL)**. It is required (\*): the highest amount you do not want to exceed, e.g. `2.500.000`.
+2. Optionally enter **Minimum budget (TL)**. It removes cars below that price.
 3. Press **Next**.
 
 If a value is wrong (for example the minimum is higher than the maximum), a red message appears under the field.
 
 ### Step 2: Usage profile
 
-1. Pick one **Primary Usage**: City, Highway, Mixed or Family.
-2. Optionally enter your **Estimated Annual Distance** (1,000 – 200,000 km). It drives the annual energy cost; if you leave it empty the app uses its own default.
+1. Pick one **Primary usage**: City, Highway, Mixed or Family.
+2. Optionally enter your **Estimated annual distance** (1,000 – 200,000 km). It drives the annual energy cost; if you leave it empty the app uses its own default.
 
 ### Step 3: Vehicle preferences
 
 ![Survey, step 3](img/user-guide/03-survey-step3-vehicle.png)
 
-- **Transmission**: No Preference, Manual or Automatic.
+- **Transmission**: No preference, Manual or Automatic.
 - **Fuel types** and **Body types**: you can select several. If you select none, all are accepted.
-- **Minimum Number of Seats** (2 – 9): optional.
+- **Minimum number of seats** (2 – 9): optional.
 
 These are **hard constraints**: cars that do not match are removed. Anything you leave unset counts as "No preference".
 
@@ -73,10 +73,10 @@ Set the importance of five criteria: **Low, Medium, High** (default Medium).
 
 | Criterion | Meaning |
 | --- | --- |
-| Fuel Economy | Low consumption and energy efficiency |
-| Interior Space and Trunk | Roomy cabin and trunk |
-| Engine Power and Performance | High horsepower |
-| Price Advantage | Staying as far below the maximum budget as possible |
+| Fuel economy | Low consumption and energy efficiency |
+| Interior space | Roomy cabin and a large boot |
+| Performance | High horsepower |
+| Budget fit | Staying as far below the maximum budget as possible |
 | Safety | Euro NCAP safety rating |
 
 Constraints remove cars; priorities decide the **order** of the remaining ones.
@@ -85,7 +85,7 @@ Constraints remove cars; priorities decide the **order** of the remaining ones.
 
 ![Survey, step 5](img/user-guide/05-survey-step5-summary.png)
 
-A summary of your answers appears. To change something, press **Edit** next to that section to return to that step. When everything is right, press **See Recommendations** to open the results.
+A summary of your answers appears. To change something, press **Edit** next to that section to return to that step. When everything is right, press **See recommendations** to open the results.
 
 > **Note:** If you stop halfway, your answers are kept temporarily in this browser tab and are deleted when you close it.
 >
@@ -116,10 +116,10 @@ If no car fits your constraints you see a report instead of an empty list:
 
 - **Reason**: a short description.
 - **Blocking constraints**: which constraints emptied the result (here, maximum budget).
-- **Relaxation suggestions**: what to loosen and how many more cars that would open (e.g. raising the budget to 1,460,000 TL unlocks 1 more car).
+- **How to widen your search**: what to loosen and how many more cars that would open (e.g. raising the budget to 1,460,000 TL unlocks 1 more car).
 - **Edit preferences**: reopens the survey.
 
-> The screenshot shows the Turkish interface; the English labels are "No cars match your criteria", "Blocking constraints", "Relaxation suggestions" and "Edit preferences".
+> The screenshot shows the Turkish interface; the English labels are "No cars match your criteria", "Blocking constraints", "How to widen your search" and "Edit preferences".
 
 ## 5. Catalog
 
@@ -127,7 +127,7 @@ If no car fits your constraints you see a report instead of an empty list:
 
 ![Catalog](img/user-guide/07-catalog.png)
 
-1. Use the filters on the left: **Brand, Fuel, Body type, Transmission** and **Price range**. Press **Apply**; **Clear** resets everything.
+1. Use the filters on the left: **Brand, Fuel type, Body type, Transmission** and **Price range**. Press **Apply**; **Clear** resets everything.
 2. Results show 12 cars per page; use **Previous / Next** at the bottom.
 3. Press **Details and sources** on a card.
 
@@ -150,7 +150,7 @@ Tip: your filters are kept in the address bar, so you can share the exact view b
 
 The page shows:
 
-- **Table**: year, body, fuel, transmission, price, annual energy cost, consumption, power, seats, trunk, Euro NCAP and source links. The best value in each row gets a green **Best** badge.
+- **Table**: year, body, fuel, transmission, price, annual energy cost, consumption, power, seats, boot, Euro NCAP and source links. The best value in each row gets a green **Best** badge.
 - **Charts**: two bar charts for annual energy cost and price. They are drawn by a component loaded from the internet; without internet the values are still in the table.
 - **Assumptions**: which annual km and petrol, diesel and electricity prices the cost uses. Hybrid cars are costed at the petrol price.
 
@@ -162,13 +162,13 @@ The page shows:
 
 ![Scenario Lab](img/user-guide/10-scenario.png)
 
-> Scenario Lab uses the preferences from your survey. If you open it without taking the survey, you are redirected to the survey with a "Take the survey first" message.
+> Scenario Lab uses the preferences from your survey. If you open it without taking the survey, you are redirected to the survey with a "Please complete the survey first" message.
 
 1. Under **Assumptions**, adjust **Annual km**, **Petrol price** and **Electricity price**. These only change the **annual cost estimate**.
 2. Under **Priority weights**, set each of the five criteria to Low (1), Medium (2) or High (3). The percentage beside it is that criterion's share of the total. **These change the ranking.**
-3. Under **Ranking: before / after**, the left list is the starting point (BEFORE) and the right one the new result (AFTER). Badges say what happened using both symbol and text: ▲ moved up, ▼ moved down, "=" unchanged, "new" entered the top 5, "✕" left the top 5. The sentence above summarises it (e.g. "1 car moved up, 1 car moved down.").
+3. Under **Ranking: before / after**, the left list is the starting point (BEFORE) and the right one the new result (AFTER). Badges say what happened using both symbol and text: ▲ moved up, ▼ moved down, "=" unchanged, "new" entered the top 5, "✕" left the top 5. The sentence above summarises it (e.g. "1 moved up, 1 moved down.").
 4. **Reset** returns everything to the starting values.
-5. At the bottom is the **Break-even km** card: pick two cars to see after how many km the pricier one pays back its price difference through lower energy costs. If it never does, the card says so ("Never breaks even").
+5. At the bottom is the **Break-even km** card: pick two cars to see after how many km the pricier one pays back its price difference through lower energy costs. If it never does, the card says so ("No break-even").
 
 ## 8. Switching language (TR/EN)
 
@@ -195,7 +195,7 @@ Nothing breaks. Filtering, scoring and cost calculation never use AI and follow 
 **Results or Scenario Lab sent me back to the survey.**
 Your preferences live in this browser tab. In a new tab, or after closing it, you need to fill in the survey again.
 
-**I see "Recommendations could not be loaded" or "Catalog could not be loaded".**
+**I see "Recommendations could not be loaded" or "The catalog could not be loaded".**
 The server cannot be reached. Check that it is running and press **Try again**.
 
 ## 10. Privacy

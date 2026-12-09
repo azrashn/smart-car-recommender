@@ -75,7 +75,7 @@ Metinler kısa yer tutucudur; gerçek metinler i18n dosyalarından gelir.
 |  Yıllık km:    [ ______ ] km                     |
 |  Kullanım tipi:[ v seçiniz ]                     |
 |  Öncelikler:   [x] Yakıt ekonomisi [ ] İç hacim  |
-|                [ ] Performans [ ] Fiyat avantajı |
+|                [ ] Performans [ ] Bütçe uyumu    |
 |                [ ] Güvenlik                      |
 |                                                  |
 |  [ Önerileri göster ]                            |
@@ -252,7 +252,7 @@ Araç detayı (`GET /api/vehicles/{id}`) modal olarak açılır; ayrı sayfa yok
 |  Yakıt ekonomisi: [0-1-2-(3)]  Yüksek (3) - %37,5 |
 |  İç hacim:        [0-1-(2)-3]  Orta (2) - %25    |
 |  Performans:      [0-(1)-2-3]  Düşük (1) - %12,5 |
-|  Fiyat avantajı:  [0-1-(2)-3]  Orta (2) - %25    |
+|  Bütçe uyumu:     [0-1-(2)-3]  Orta (2) - %25    |
 |  Güvenlik:        [(0)-1-2-3]  Hiç (0) - %0      |
 |                                                  |
 |  [ Sıfırla ]                                     |
@@ -325,7 +325,7 @@ Aktif sayfa menüde vurgulanır. Dil seçimi `tr.json` / `en.json` arasında ge�
 - **i18n anahtarları:** Sayfa öneki + nokta ile alt düzey kullanılır (`survey.budget.label`, `results.card.strengths`); ortak metinler (Karşılaştır, "örnek fiyat") `common.*` altındadır. `tr.json` ve `en.json` aynı anahtar kümesine sahip olur ve bu, iki dosyanın anahtarlarını eşleştiren küçük bir testle kontrol edilir. (Karar: Azra; son karar T15 sahibi Fatih'te.)
 - **Veri taşıma:** Tercih ve öneri sonucu sessionStorage'da `automatch.preference` anahtarıyla tutulur; karşılaştırma URL'de `?ids=1,2,3` ile taşınır (API ile aynı, paylaşılabilir). `automatch.preference` boşsa kullanıcı `survey.html`'e yönlendirilir (bkz. 3.6b). (Karar: Azra)
 - **Hibrit araçlar:** Hibritler `consumption_l_100km` ile, elektrikliler kWh/100km ile gösterilir; tüketim satırında dolu olan birim yazılır, birimler çevrilmez. Karşılaştırılabilirliği "Yıllık maliyet" satırı sağlar; plug-in hibrit kapsam dışıdır. Belis'ten `fuel_type` değerlerini T02 veri sözlüğünde netleştirmesi istenecek. (Karar: Azra; fuel_type veri sözlüğü: Belis.)
-- **Bütçe:** Min-max sert filtredir, min opsiyoneldir (`budget_min` Preference şemasında opsiyonel; Fatih ile T10'da netleşecek). "Bütçeye uygunluk" önceliği "Fiyat avantajı" adını alır. (Öneri: Azra; budget_min Fatih ile T10'da netleşecek.)
+- **Bütçe:** Min-max sert filtredir, min opsiyoneldir (`budget_min` Preference şemasında opsiyonel; Fatih ile T10'da netleşecek). Bu öncelik arayüzde "Bütçe uyumu" adıyla geçer (T19). (Öneri: Azra; budget_min Fatih ile T10'da netleşecek.)
 - **Araç detayı:** Modal olarak açılır, ayrı sayfa yoktur. (Karar: Azra)
 - **Ağırlıklar:** Normalizasyon gerekmez; sürgüler 0-3 ölçeğindedir. (Karar: Azra)
 - **Elektrik fiyatı sürgüsü:** Vardır; varsayılan değer "örnek fiyat" etiketiyle gösterilir. (Karar: Azra)
