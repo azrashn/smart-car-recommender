@@ -703,75 +703,74 @@
     try {
       const raw = sessionStorage.getItem(STORAGE_KEY_DRAFT);
       if (!raw) return;
-      const draft = JSON.parse(raw);
-
-      if (draft.budget_max_try !== undefined && draft.budget_max_try !== null && draft.budget_max_try !== "") {
-        inputBudgetMax.value = formatThousand(draft.budget_max_try);
-        updateBudgetPreview(inputBudgetMax, previewBudgetMax);
-      }
-      if (draft.budget_min_try !== undefined && draft.budget_min_try !== null && draft.budget_min_try !== "") {
-        inputBudgetMin.value = formatThousand(draft.budget_min_try);
-        updateBudgetPreview(inputBudgetMin, previewBudgetMin);
-      }
-
-      if (draft.usage_type) {
-        const r = document.querySelector(`input[name='usage_type'][value='${draft.usage_type}']`);
-        if (r) {
-          r.checked = true;
-          r.closest(".option-card").classList.add("selected");
-        }
-      }
-
-      if (draft.annual_km !== undefined && draft.annual_km !== null && draft.annual_km !== "") {
-        inputAnnualKm.value = formatThousand(draft.annual_km);
-      }
-
-      if (draft.transmission !== undefined) {
-        const t = document.querySelector(`input[name='transmission'][value='${draft.transmission}']`);
-        if (t) {
-          document.querySelectorAll("input[name='transmission']").forEach((item) => item.closest(".option-card").classList.remove("selected"));
-          t.checked = true;
-          t.closest(".option-card").classList.add("selected");
-        }
-      }
-
-      if (Array.isArray(draft.fuel_types)) {
-        draft.fuel_types.forEach((val) => {
-          const cb = document.querySelector(`input[name='fuel_types'][value='${val}']`);
-          if (cb) {
-            cb.checked = true;
-            cb.closest(".option-card").classList.add("selected");
-          }
-        });
-      }
-
-      if (Array.isArray(draft.body_types)) {
-        draft.body_types.forEach((val) => {
-          const cb = document.querySelector(`input[name='body_types'][value='${val}']`);
-          if (cb) {
-            cb.checked = true;
-            cb.closest(".option-card").classList.add("selected");
-          }
-        });
-      }
-
-      if (draft.min_seats !== undefined) inputMinSeats.value = draft.min_seats;
-
-      if (draft.priorities && typeof draft.priorities === "object") {
-        Object.keys(draft.priorities).forEach((k) => {
-          const val = draft.priorities[k];
-          state.priorities[k] = val;
-          const group = document.querySelector(`.priority-btn-group[data-field='${k}']`);
-          if (group) {
-            group.querySelectorAll(".priority-btn").forEach((b) => {
-              if (b.dataset.value === val) b.classList.add("active");
-              else b.classList.remove("active");
-            });
-          }
-        });
-      }
+      applyDraft(JSON.parse(raw));
     } catch (e) {
       // Draft parse error, ignore
+    }
+  }
+
+  // Put every form field back to its default (empty / "Fark etmez" / "Orta").
+  function resetFormFields() {
+    [inputBudgetMax, inputBudgetMin, inputAnnualKm, inputMinSeats].forEach((input) => {
+      input.value = "";
+      clearFieldError(input);
+    });
+    previewBudgetMax.textContent = "";
+    previewBudgetMin.textContent = "";
+    form.querySelectorAll(".option-card").forEach((card) => {
+      card.querySelector("input").checked = false;
+      card.classList.remove("selected");
+    });
+    const anyTrans = form.querySelector("input[name='transmission'][value='']");
+    anyTrans.checked = true;
+    anyTrans.closest(".option-card").classList.add("selected");
+    Object.keys(state.priorities).forEach((k) => setPriority(k, "medium"));
+  }
+
+  function setPriority(field, value) {
+    state.priorities[field] = value;
+    const group = document.querySelector(`.priority-btn-group[data-field='${field}']`);
+    if (!group) return;
+    group.querySelectorAll(".priority-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.value === value);
+    });
+  }
+
+  function checkOption(name, value) {
+    const input = form.querySelector(`input[name='${name}'][value='${value}']`);
+    if (!input) return;
+    input.checked = true;
+    input.closest(".option-card").classList.add("selected");
+  }
+
+  // Fill the form from a draft object (same shape saveDraft() writes).
+  function applyDraft(draft) {
+    resetFormFields();
+
+    if (draft.budget_max_try !== undefined && draft.budget_max_try !== null && draft.budget_max_try !== "") {
+      inputBudgetMax.value = formatThousand(draft.budget_max_try);
+      updateBudgetPreview(inputBudgetMax, previewBudgetMax);
+    }
+    if (draft.budget_min_try !== undefined && draft.budget_min_try !== null && draft.budget_min_try !== "") {
+      inputBudgetMin.value = formatThousand(draft.budget_min_try);
+      updateBudgetPreview(inputBudgetMin, previewBudgetMin);
+    }
+    if (draft.usage_type) checkOption("usage_type", draft.usage_type);
+    if (draft.annual_km !== undefined && draft.annual_km !== null && draft.annual_km !== "") {
+      inputAnnualKm.value = formatThousand(draft.annual_km);
+    }
+    if (draft.transmission) {
+      const target = form.querySelector(`input[name='transmission'][value='${draft.transmission}']`);
+      if (target) {
+        form.querySelectorAll("input[name='transmission']").forEach((item) => item.closest(".option-card").classList.remove("selected"));
+        checkOption("transmission", draft.transmission);
+      }
+    }
+    if (Array.isArray(draft.fuel_types)) draft.fuel_types.forEach((val) => checkOption("fuel_types", val));
+    if (Array.isArray(draft.body_types)) draft.body_types.forEach((val) => checkOption("body_types", val));
+    if (draft.min_seats !== undefined && draft.min_seats !== null) inputMinSeats.value = draft.min_seats;
+    if (draft.priorities && typeof draft.priorities === "object") {
+      Object.keys(draft.priorities).forEach((k) => setPriority(k, draft.priorities[k]));
     }
   }
 
@@ -915,7 +914,8 @@
     answers: {}, // follow-up answers by field: number|null, "value" or ["value", ...]
     errors: {}, // follow-up errors by field: { key, params }
     textError: null, // i18n key of the textarea error
-    busy: false,
+    extracting: false,
+    confirming: false,
   };
 
   const ftText = document.getElementById("ftText");
@@ -929,6 +929,8 @@
   const ftCardBody = document.getElementById("ftCardBody");
   const ftFollowUp = document.getElementById("ftFollowUp");
   const ftQuestions = document.getElementById("ftQuestions");
+  const btnFtConfirm = document.getElementById("btnFtConfirm");
+  const btnFtEdit = document.getElementById("btnFtEdit");
   const ftAlert = document.getElementById("ftAlert");
   const ftAlertMessage = document.getElementById("ftAlertMessage");
   const ftAlertActions = document.getElementById("ftAlertActions");
@@ -1221,12 +1223,13 @@
       renderFtCard();
       renderFtQuestions();
     }
-    if (ft.busy) setLabel(btnExtract, "survey.freeText.extracting");
+    if (ft.extracting) setLabel(btnExtract, "survey.freeText.extracting");
+    if (ft.confirming) setLabel(btnFtConfirm, "survey.btn_saving");
     ftRenderAlert();
   }
 
   async function extractPreferences() {
-    if (ft.busy) return;
+    if (ft.extracting || ft.confirming) return;
     ftClearAlert();
     const text = ftText.value.trim();
     if (!text) {
@@ -1243,7 +1246,7 @@
     ft.textError = null;
     renderFtTextError();
 
-    ft.busy = true;
+    ft.extracting = true;
     btnExtract.disabled = true;
     setLabel(btnExtract, "survey.freeText.extracting");
 
@@ -1277,10 +1280,135 @@
       console.warn("AutoMatch: /api/preferences/text failed.", err);
       ftShowMessage("survey.freeText.extractFailed", "danger");
     } finally {
-      ft.busy = false;
+      ft.extracting = false;
       btnExtract.disabled = false;
       setLabel(btnExtract, "survey.freeText.btnExtract");
     }
+  }
+
+  // --- confirm / edit in form ---
+  function ftPayload(d) {
+    const nz = (v) => (v === undefined ? null : v);
+    return {
+      budget_max_try: d.budget_max_try,
+      budget_min_try: nz(d.budget_min_try),
+      usage_type: nz(d.usage_type),
+      annual_km: nz(d.annual_km),
+      transmission: nz(d.transmission),
+      fuel_types: d.fuel_types || [],
+      body_types: d.body_types || [],
+      min_seats: nz(d.min_seats),
+      priorities: Object.assign(
+        { fuel_economy: "medium", interior_space: "medium", performance: "medium", budget_fit: "medium", safety: "medium" },
+        d.priorities || {}
+      ),
+      language: currentLang(),
+    };
+  }
+
+  // Budget is required; the other numbers must be in range. Errors go under the question.
+  function ftValidate() {
+    const d = ftMergedDraft();
+    Object.keys(ft.errors).forEach(ftClearError);
+    let firstField = null;
+    const fail = (field, key, params) => {
+      if (questionFor(field)) {
+        ftSetError(field, key, params);
+        if (!firstField) firstField = field;
+      } else {
+        // No question was offered for this field: show the error in the alert box.
+        ftShowAlert(function (box) { box.append(t(key, params)); }, "danger", false);
+      }
+    };
+
+    if (d.budget_max_try == null) fail("budget_max_try", "survey.error.budget_max_required");
+    else if (d.budget_max_try <= 0) fail("budget_max_try", "survey.error.budget_max_positive");
+    if (d.annual_km != null && (d.annual_km < 1000 || d.annual_km > 200000)) {
+      fail("annual_km", "survey.error.annual_km_range", { min: 1000, max: 200000 });
+    }
+    if (firstField) {
+      const input = document.getElementById("ftInput_" + firstField);
+      if (input) input.focus();
+      return false;
+    }
+    return d.budget_max_try != null && d.budget_max_try > 0 && !ftCurrentAlert;
+  }
+
+  async function confirmFreeText() {
+    if (!ft.result || ft.extracting || ft.confirming) return;
+    ftClearAlert();
+    if (!ftValidate()) return;
+    const payload = ftPayload(ftMergedDraft());
+
+    ft.confirming = true;
+    btnFtConfirm.disabled = true;
+    btnFtEdit.disabled = true;
+    setLabel(btnFtConfirm, "survey.btn_saving");
+    let redirecting = false;
+
+    try {
+      const response = await fetch("/api/preferences/form", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      if (response.ok) {
+        // Validated + normalised preference from the API
+        sessionStorage.setItem(STORAGE_KEY_PREFERENCE, JSON.stringify(await response.json()));
+        sessionStorage.removeItem(STORAGE_KEY_DRAFT);
+        redirecting = true;
+        window.location.href = "results.html";
+        return;
+      }
+      if (response.status === 422) {
+        ftShowAlert(build422(await response.json()), "danger", false);
+        return;
+      }
+      throw new Error(`HTTP ${response.status}`);
+    } catch (err) {
+      console.warn("AutoMatch: /api/preferences/form unavailable or network error. Falling back to local storage.", err);
+      // Same fallback as the form: keep the merged preference locally.
+      sessionStorage.setItem(STORAGE_KEY_PREFERENCE, JSON.stringify(payload));
+      sessionStorage.removeItem(STORAGE_KEY_DRAFT);
+      ftShowAlert(
+        function (box) {
+          const label = document.createElement("strong");
+          label.textContent = t("survey.alert.info_label");
+          box.append(label, " ", t("survey.alert.api_unavailable"));
+        },
+        "warning",
+        true
+      );
+    } finally {
+      ft.confirming = false;
+      if (!redirecting) {
+        btnFtConfirm.disabled = false;
+        btnFtEdit.disabled = false;
+        setLabel(btnFtConfirm, "survey.freeText.btnConfirm");
+      }
+    }
+  }
+
+  // Fill the 5-step form with the extracted + answered values and switch to it.
+  function editInForm() {
+    if (!ft.result) return;
+    const d = ftPayload(ftMergedDraft());
+    applyDraft({
+      budget_max_try: d.budget_max_try,
+      budget_min_try: d.budget_min_try,
+      usage_type: d.usage_type || "",
+      annual_km: d.annual_km,
+      transmission: d.transmission || "",
+      fuel_types: d.fuel_types,
+      body_types: d.body_types,
+      min_seats: d.min_seats,
+      priorities: d.priorities,
+    });
+    saveDraft();
+    clearAlert();
+    selectTab("form", false);
+    goToStep(1);
   }
 
   function setupFreeText() {
@@ -1292,6 +1420,8 @@
       renderFtCounter();
     });
     btnExtract.addEventListener("click", extractPreferences);
+    btnFtConfirm.addEventListener("click", confirmFreeText);
+    btnFtEdit.addEventListener("click", editInForm);
   }
 
   // Run init on script execution or load
