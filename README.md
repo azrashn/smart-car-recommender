@@ -213,7 +213,17 @@ pytest --cov=app/cost --cov-report=term-missing --cov-fail-under=70
 
 Sonuç özeti ve elle test tablosu: [docs/test-report.md](docs/test-report.md). 3–5 dakikalık demo akışı: [docs/demo-script.md](docs/demo-script.md).
 
-<!-- TODO (T37): ablation sonucu -->
+### AI ablation deneyi (T36)
+
+`scripts/ablation.py`, kural tabanlı ayrıştırıcıyı ve Gemini'yi 30 TR/EN cümle üzerinde karşılaştırır (`tests/fixtures/nl_samples.json`). Gerçek Gemini ile ölçülen sonuç (2026-12-09, `gemini-3.5-flash-lite`):
+
+| Sistem | Alan doğruluğu | Geçerli tercih | Ortanca gecikme |
+| --- | --- | --- | --- |
+| Kural tabanlı | 97/102 (%95,1) | %70,0 | ~0 ms |
+| Yalnızca AI | 92/102 (%90,2) | %80,0 | 1,1 sn |
+| **AI + kural yedeği** (`/text`'in döndürdüğü) | **98/102 (%96,1)** | **%83,3** | 1,1 sn |
+
+AI, kuralların kaçırdığı ifadeleri ("bir buçuk milyon", "yüz elli bin") okur; AI'ın cevap veremediği 2 istekte kural tabanlı yedek devreye girdi. Anahtarsız çalıştırma: `python scripts/ablation.py --no-ai`. Ayrıntılar: [docs/ablation-results.md](docs/ablation-results.md), [docs/ai-integration.md](docs/ai-integration.md).
 
 ## Veri kaynakları
 
@@ -236,7 +246,7 @@ Yeni araç eklemek için: satırı `data/vehicles.csv` sonuna sıradaki `id` ile
 app/        uygulama kodu (modül başına bir klasör)
 data/       araç verisi (CSV) ve kaynak listesi
 docs/       mimari, API, algoritma, test ve kullanım dokümanları
-scripts/    yardımcı scriptler
+scripts/    yardımcı scriptler (ablation.py: kural tabanlı ve AI karşılaştırması, T36)
 tests/      pytest testleri ve fixture'lar
 ```
 

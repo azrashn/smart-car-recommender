@@ -213,7 +213,17 @@ pytest --cov=app/cost --cov-report=term-missing --cov-fail-under=70
 
 Results summary and manual test table: [docs/test-report.md](docs/test-report.md). 3–5 minute demo flow: [docs/demo-script.md](docs/demo-script.md).
 
-<!-- TODO (T37): ablation result -->
+### AI ablation experiment (T36)
+
+`scripts/ablation.py` compares the rule-based parser with Gemini on 30 TR/EN sentences (`tests/fixtures/nl_samples.json`). Result of a real Gemini run (2026-12-09, `gemini-3.5-flash-lite`):
+
+| System | Field accuracy | Valid preference | Median latency |
+| --- | --- | --- | --- |
+| Rule-based | 97/102 (95.1%) | 70.0% | ~0 ms |
+| AI only | 92/102 (90.2%) | 80.0% | 1.1 s |
+| **AI + rule fallback** (what `/text` returns) | **98/102 (96.1%)** | **83.3%** | 1.1 s |
+
+AI reads wording the rules miss ("bir buçuk milyon", "yüz elli bin"); for the 2 requests AI could not answer, the rule-based fallback took over. Without a key: `python scripts/ablation.py --no-ai`. Details: [docs/ablation-results.md](docs/ablation-results.md), [docs/ai-integration.md](docs/ai-integration.md).
 
 ## Data sources
 
@@ -236,7 +246,7 @@ To add a vehicle: append the row to `data/vehicles.csv` with the next `id`, list
 app/        application code (one folder per module)
 data/       vehicle data (CSV) and source list
 docs/       architecture, API, algorithm, testing and user docs
-scripts/    helper scripts
+scripts/    helper scripts (ablation.py: rule-based vs AI comparison, T36)
 tests/      pytest tests and fixtures
 ```
 
