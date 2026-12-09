@@ -32,7 +32,9 @@
 
 Araç alırken bütçe, yakıt tüketimi, kullanım amacı, iç hacim ve güvenlik gibi pek çok kriteri birlikte değerlendirmek gerekiyor. AutoMatch, kullanıcının ihtiyaçlarını anketle ya da serbest metinle alıyor ve uygun araçları **puanlayıp gerekçesiyle** gösteriyor. Ayrıca kullanıcı yıllık kilometresini veya önceliklerini değiştirdiğinde **sıralamanın nasıl değiştiğini** gösteriyor.
 
-<!-- TODO (T09): 2-3 cümlelik problem tanımı ve hedef kullanıcılar -->
+**Problem:** Türkiye'de yeni araç alacak biri fiyat, tüketim, bagaj ve güvenlik bilgisini farklı üretici sitelerinden toplayıp kendisi karşılaştırmak zorunda kalıyor. Tercihleri çeliştiğinde (ör. düşük bütçe + elektrikli SUV) neden hiç sonuç çıkmadığını da göremiyor. AutoMatch bu bilgileri tek, kaynaklı bir katalogda topluyor ve her önerinin nedenini açıkça yazıyor.
+
+**Hedef kullanıcılar:** İlk kez ya da seyrek araç alan, teknik terimlere hâkim olmayan ve kararını gerekçeleriyle görmek isteyen bireysel alıcılar.
 
 ## Kapsam
 
@@ -49,16 +51,14 @@ Araç alırken bütçe, yakıt tüketimi, kullanım amacı, iç hacim ve güvenl
 
 ## Özellikler
 
-<!-- TODO: Her modül sahibi kendi özelliğini 1-2 cümle + ekran görüntüsüyle ekler -->
-
 | Özellik | Açıklama | Ekran görüntüsü |
 | --- | --- | --- |
-| Araç kataloğu | `catalog.html`: tüm araçları marka, yakıt, kasa, vites ve fiyat aralığına göre filtreleyip sayfalar halinde listeler. Her aracın detayında teknik veri ve fiyat kaynağı bağlantıları ile fiyatın kontrol tarihi görünür; kaynakta olmayan değerler "veri yok" olarak gösterilir. Filtreler adres çubuğunda tutulur (`?fuel_type=electric&id=10`). | <!-- docs/img/catalog.png --> |
-| İhtiyaç analizi | <!-- M2 --> | |
+| Araç kataloğu | `catalog.html`: tüm araçları marka, yakıt, kasa, vites ve fiyat aralığına göre filtreleyip sayfalar halinde listeler. Her aracın detayında teknik veri ve fiyat kaynağı bağlantıları ile fiyatın kontrol tarihi görünür; kaynakta olmayan değerler "veri yok" olarak gösterilir. Filtreler adres çubuğunda tutulur (`?fuel_type=electric&id=10`). | <img src="docs/img/catalog.png" alt="Katalog sayfası, elektrikli araç filtresi" width="260"> |
+| İhtiyaç analizi | `survey.html` anketi bütçe, kullanım, vites, yakıt, kasa, koltuk ve öncelikleri alır (`POST /api/preferences/form`). Serbest metin `POST /api/preferences/text` ile tercihe çevrilir (kural tabanlı Türkçe ayrıştırıcı, AI açıksa Gemini). Bütün sayfalar TR/EN çalışır (`js/i18n.js`, [docs/i18n.md](docs/i18n.md)). | |
 | Öneri motoru | Sert kısıt filtreleme (bütçe, vites, yakıt, koltuk, kasa), 0–100 ağırlıklı puanlama, güçlü/zayıf yan tespiti ve kısıt gevşetme önerileri. `app/engine/filters.py` saf Python fonksiyonları; veritabanı bağımlılığı yoktur. | |
-| AI açıklamaları | <!-- M4 --> | |
-| Karşılaştırma ve maliyet | <!-- M5 --> | |
-| Scenario Lab | <!-- M6 --> | |
+| AI açıklamaları | Gemini yalnızca metinden tercih çıkarır, sonuçları ve çelişkileri açıklar; sıralamayı değiştirmez. Katalogda olmayan sayılar elenir (`app/ai/safeguards.py`), kullanıcı metni prompt'ta sınırlandırılır, yanıtlar önbelleğe alınır (`app/ai/cache.py`). `AI_PROVIDER=none` iken şablon tabanlı yedekler kullanılır. | |
+| Karşılaştırma ve maliyet | `results.html` ilk 5 öneriyi skor, güçlü ve zayıf yanlarla gösterir. `compare.html` 2–3 aracı yan yana karşılaştırır (`GET /api/compare`). Yıllık yakıt/enerji maliyeti `app/cost/calculator.py` ile hesaplanır, varsayımlar tek yerde durur (`app/cost/defaults.py`, [docs/cost-model.md](docs/cost-model.md)). | |
+| Scenario Lab | `scenario.html`: yıllık km, yakıt/elektrik fiyatı ve öncelikler değişince sıralama yeniden hesaplanır ve her aracın sıra değişimi (▲/▼/=) gösterilir (`POST /api/scenarios`). İki araç için pahalı olanın kaç km'de kendini amorti ettiği hesaplanır (`GET /api/scenarios/break-even`). | |
 
 ## Mimari
 
@@ -107,9 +107,15 @@ uvicorn app.main:app --reload
 
 Tarayıcıda: <http://127.0.0.1:8000> — API dokümanı: <http://127.0.0.1:8000/docs>
 
-- **Katalog API (T05):** `GET /api/vehicles` (`brand`, `fuel_type`, `body_type`, `transmission`, `min_price`, `max_price`, `limit`, `offset`) ve `GET /api/vehicles/{id}` uçları aktiftir.
+`python -m app.db.seed` başarılı olunca `Seeded 40 vehicles from …/data/vehicles.csv into sqlite:///…/automatch.db` yazar. Kurulum kontrolü: <http://127.0.0.1:8000/health> `{"status":"ok", …, "ai_provider":"none"}` döndürmelidir.
 
-> **Not (`app.db.seed`):** `data/vehicles.csv` dosyasını `app.schemas.vehicle.Vehicle` şemasına göre doğrular (`vehicles` tablosu, `app/db/models.py`). Başlık uyuşmazlığı, tekrarlanan `id`, boş zorunlu kaynak/tarih alanları veya geçersiz enum değerleri varsa hata verir ve veritabanına yazmaz; tekrar çalıştırıldığında idempotent olarak günceller.
+> **Not (`app.db.seed`):** `data/vehicles.csv` dosyasını `app.schemas.vehicle.Vehicle` şemasına göre doğrular (`vehicles` tablosu, `app/db/models.py`). Başlık uyuşmazlığı, tekrarlanan `id`, boş zorunlu kaynak/tarih alanları veya geçersiz enum değerleri varsa hata verir ve veritabanına yazmaz; tekrar çalıştırıldığında idempotent olarak günceller. Uygulama her açılışta da kataloğu CSV'den yeniler; CSV geçersizse eski katalog korunur ve hata loglanır.
+
+**Sık karşılaşılan sorunlar:**
+
+- `python` bulunamadı / sürüm 3.11'den eski: macOS/Linux'ta `python3`, Windows'ta `py -3.11` kullanın.
+- `ModuleNotFoundError: No module named 'app'`: komutları proje kök klasöründen (`smart-car-recommender/`) çalıştırın ve sanal ortamın etkin olduğundan emin olun.
+- 8000 portu dolu: `uvicorn app.main:app --reload --port 8001`.
 
 ### AI'ı açmak (isteğe bağlı)
 
@@ -127,11 +133,14 @@ GEMINI_API_KEY=buraya-anahtar
 
 <!-- TODO (T17): Adım adım kullanım + ekran görüntüleri. Ayrıntılı kılavuz: docs/user-guide.md -->
 
-1. **Ana sayfa:** "Anketle başla" ya da "İhtiyacını yaz" seçeneklerinden birini seçin.
-2. **Anket / metin:** Bütçenizi, kullanım tipinizi ve önceliklerinizi girin. Örnek metin: *"Şehir içinde kullanacağım, otomatik vites olsun, az yaksın, bütçem 1,5 milyon TL."*
-3. **Sonuçlar:** İlk 5 araç; skor, güçlü ve zayıf yanlar ve açıklamayla listelenir.
+1. **Ana sayfa:** "Ankete başla" ile tercih girin ya da "Kataloğa göz at" ile bütün araçları inceleyin. Sağ üstteki seçiciden dili (Türkçe/English) değiştirebilirsiniz.
+2. **Anket:** Bütçenizi, kullanım tipinizi ve önceliklerinizi girin. Serbest metinle tercih şu an API üzerinden çalışır: `POST /api/preferences/text`, örnek metin: *"Şehir içinde kullanacağım, otomatik vites olsun, az yaksın, bütçem 1,5 milyon TL."* (<http://127.0.0.1:8000/docs> üzerinden denenebilir).
+3. **Sonuçlar:** İlk 5 araç; skor, güçlü ve zayıf yanlar ve açıklamayla listelenir. Hiç araç kalmazsa hangi tercihlerin çeliştiği ve neyin gevşetilebileceği gösterilir.
 4. **Karşılaştır:** En fazla 3 aracı seçip yan yana karşılaştırın.
 5. **Scenario Lab:** Yıllık km, yakıt fiyatı ve öncelikleri değiştirip sıralamanın nasıl değiştiğini görün.
+6. **Katalog:** Araçları filtreleyin; detayda teknik veri ve fiyat kaynakları ile fiyatın kontrol tarihi görünür.
+
+Adım adım demo akışı: [docs/demo-script.md](docs/demo-script.md) · Sayfa akışı: [docs/ui-flow.md](docs/ui-flow.md)
 
 ## API
 
@@ -144,6 +153,8 @@ GEMINI_API_KEY=buraya-anahtar
 | POST | `/api/recommendations` | Öneriler veya çelişki raporu |
 | GET | `/api/compare?ids=1,2,3` | Karşılaştırma |
 | POST | `/api/scenarios` | Senaryo ile yeniden sıralama |
+| GET | `/api/scenarios/break-even` | İki araç için amortisman (km ve yıl) |
+| GET | `/health` | Uygulama durumu ve AI sağlayıcısı |
 
 Sözleşme: [docs/api-contract.md](docs/api-contract.md)
 
@@ -206,9 +217,18 @@ Sonuç özeti ve elle test tablosu: [docs/test-report.md](docs/test-report.md). 
 
 ## Veri kaynakları
 
-Araç teknik bilgileri üreticilerin resmî sitelerinden derlendi. Her satırda kaynak bağlantısı ve kontrol tarihi bulunur. **Fiyatlar örnektir ve güncel olmayabilir.** Liste: [data/SOURCES.md](data/SOURCES.md)
+Katalogda 40 araç var (`data/vehicles.csv`). Teknik bilgiler ve fiyatlar üreticilerin resmî Türkiye sitelerinden alındı; her satırda teknik veri ve fiyat kaynağı bağlantısı ile fiyatın kontrol tarihi (`price_checked_at`) bulunur. Araç bazında kaynaklar ve verilen kararlar: [data/SOURCES.md](data/SOURCES.md)
 
-Kolonlar, birimler ve izin verilen değerler: [docs/data-dictionary.md](docs/data-dictionary.md)
+Veri kuralları ([docs/data-dictionary.md](docs/data-dictionary.md)):
+
+- Tüketim WLTP birleşik değerdir; aralık verilmişse üst değer alınır.
+- Fiyat kampanyasız, anahtar teslim **liste fiyatıdır** (TL). Fiyatlar kontrol tarihinden sonra değişebilir.
+- Bagaj yalnızca VDA ölçüsüyle yazılır; Euro NCAP yalnızca geçerli bir derece varsa yazılır.
+- **NFR-04:** Kaynakta yayımlanmayan değer tahmin edilmez, alan boş bırakılır. Arayüz bunu "veri yok" olarak gösterir, puanlama ve maliyet hesabı bu değeri yok sayar.
+- PHEV, LPG ve CNG MVP kapsamı dışındadır.
+
+Yeni araç eklemek için: satırı `data/vehicles.csv` sonuna sıradaki `id` ile ekleyin, kaynaklarını `data/SOURCES.md`'ye yazın ve `pytest tests/test_vehicle_csv.py tests/test_vehicle_schema.py` çalıştırın.
+
 
 ## Proje yapısı
 
@@ -216,7 +236,7 @@ Kolonlar, birimler ve izin verilen değerler: [docs/data-dictionary.md](docs/dat
 app/        uygulama kodu (modül başına bir klasör)
 data/       araç verisi (CSV) ve kaynak listesi
 docs/       mimari, API, algoritma, test ve kullanım dokümanları
-scripts/    yardımcı scriptler (ablation deneyi)
+scripts/    yardımcı scriptler
 tests/      pytest testleri ve fixture'lar
 ```
 

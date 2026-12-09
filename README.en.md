@@ -32,7 +32,9 @@
 
 Buying a car means weighing budget, fuel consumption, usage, space and safety at the same time. AutoMatch collects the user's needs through a questionnaire or free text, then **scores and explains** matching vehicles. It also shows **how the ranking changes** when annual mileage or priorities change.
 
-<!-- TODO (T19): 2-3 sentence problem statement and target users -->
+**Problem:** Someone buying a new car in Turkey has to collect price, consumption, boot space and safety data from different manufacturer sites and compare them by hand. When their preferences conflict (e.g. a low budget and an electric SUV), they cannot see why nothing matches. AutoMatch gathers this data in one sourced catalogue and states the reason behind every recommendation.
+
+**Target users:** Individual buyers who buy a car for the first time or rarely, are not comfortable with technical terms and want to see the reasoning behind their decision.
 
 ## Scope
 
@@ -49,16 +51,14 @@ Buying a car means weighing budget, fuel consumption, usage, space and safety at
 
 ## Features
 
-<!-- TODO: each module owner adds 1-2 sentences and a screenshot -->
-
 | Feature | Description | Screenshot |
 | --- | --- | --- |
-| Vehicle catalog | `catalog.html` lists every vehicle with brand, fuel, body, transmission and price-range filters and pagination. Each vehicle's details show links to the technical-data and price sources and the price check date; values the source does not publish are shown as "no data". Filters are kept in the URL (`?fuel_type=electric&id=10`). | |
-| Needs analysis | <!-- M2 --> | |
+| Vehicle catalog | `catalog.html` lists every vehicle with brand, fuel, body, transmission and price-range filters and pagination. Each vehicle's details show links to the technical-data and price sources and the price check date; values the source does not publish are shown as "no data". Filters are kept in the URL (`?fuel_type=electric&id=10`). | <img src="docs/img/catalog.png" alt="Catalogue page filtered to electric vehicles" width="260"> |
+| Needs analysis | The `survey.html` questionnaire collects budget, usage, transmission, fuel, body type, seats and priorities (`POST /api/preferences/form`). Free text is turned into preferences by `POST /api/preferences/text` (rule-based Turkish parser, Gemini when AI is on). Every page works in TR/EN (`js/i18n.js`, [docs/i18n.md](docs/i18n.md)). | |
 | Recommendation engine | Hard constraint filtering (budget, transmission, fuel type, seats, body type), 0–100 weighted scoring, strengths/weaknesses detection, and constraint relaxation suggestions. `app/engine/filters.py` is a pure Python module with no database dependency. | |
-| AI explanations | <!-- M4 --> | |
-| Comparison and cost | <!-- M5 --> | |
-| Scenario Lab | <!-- M6 --> | |
+| AI explanations | Gemini only extracts preferences from text and explains results and conflicts; it never changes the ranking. Numbers not in the catalogue are rejected (`app/ai/safeguards.py`), user text is fenced in the prompt and responses are cached (`app/ai/cache.py`). With `AI_PROVIDER=none`, template-based fallbacks are used. | |
+| Comparison and cost | `results.html` shows the top 5 recommendations with score, strengths and weaknesses. `compare.html` compares 2–3 vehicles side by side (`GET /api/compare`). Annual fuel/energy cost comes from `app/cost/calculator.py`, with all assumptions in one place (`app/cost/defaults.py`, [docs/cost-model.md](docs/cost-model.md)). | |
+| Scenario Lab | `scenario.html`: when annual mileage, fuel/electricity price or priorities change, the ranking is recomputed and each vehicle's rank change (▲/▼/=) is shown (`POST /api/scenarios`). For two vehicles it computes after how many km the pricier one pays back (`GET /api/scenarios/break-even`). | |
 
 ## Architecture
 
@@ -107,9 +107,15 @@ uvicorn app.main:app --reload
 
 Open <http://127.0.0.1:8000> — API docs: <http://127.0.0.1:8000/docs>
 
-- **Catalogue API (T05):** `GET /api/vehicles` (`brand`, `fuel_type`, `body_type`, `transmission`, `min_price`, `max_price`, `limit`, `offset`) and `GET /api/vehicles/{id}` endpoints are enabled.
+On success, `python -m app.db.seed` prints `Seeded 40 vehicles from …/data/vehicles.csv into sqlite:///…/automatch.db`. To check the setup, <http://127.0.0.1:8000/health> should return `{"status":"ok", …, "ai_provider":"none"}`.
 
-> **Note (`app.db.seed`):** Validates `data/vehicles.csv` against `app.schemas.vehicle.Vehicle` before seeding the `vehicles` table (`app/db/models.py`). Fails fast without writing if the header is invalid, duplicate IDs exist, required source/date fields are empty, or enum values are invalid; safe to re-run idempotently.
+> **Note (`app.db.seed`):** Validates `data/vehicles.csv` against `app.schemas.vehicle.Vehicle` before seeding the `vehicles` table (`app/db/models.py`). Fails fast without writing if the header is invalid, duplicate IDs exist, required source/date fields are empty, or enum values are invalid; safe to re-run idempotently. The app also reloads the catalogue from the CSV on every start; if the CSV is invalid, the previous catalogue is kept and the error is logged.
+
+**Common problems:**
+
+- `python` not found / older than 3.11: use `python3` on macOS/Linux or `py -3.11` on Windows.
+- `ModuleNotFoundError: No module named 'app'`: run the commands from the project root (`smart-car-recommender/`) with the virtual environment activated.
+- Port 8000 is busy: `uvicorn app.main:app --reload --port 8001`.
 
 ### Enabling AI (optional)
 
@@ -127,11 +133,14 @@ With `AI_PROVIDER=none` (default), rule-based and template fallbacks are used.
 
 <!-- TODO (T17): step-by-step usage with screenshots. Full guide: docs/user-guide.md -->
 
-1. **Home:** choose "Start questionnaire" or "Describe your needs".
-2. **Questionnaire / text:** enter your budget, usage and priorities. Example: *"Mostly city driving, automatic, fuel efficient, budget 1.5 million TRY."*
-3. **Results:** the top 5 vehicles with score, strengths, weaknesses and an explanation.
+1. **Home:** choose "Start the survey" to enter preferences or "Browse the catalog" to see every vehicle. Switch the language (Türkçe/English) from the selector at the top right.
+2. **Questionnaire:** enter your budget, usage and priorities. Free-text preferences currently work through the API: `POST /api/preferences/text`, for example *"Şehir içinde kullanacağım, otomatik vites olsun, az yaksın, bütçem 1,5 milyon TL."* (try it at <http://127.0.0.1:8000/docs>).
+3. **Results:** the top 5 vehicles with score, strengths, weaknesses and an explanation. If nothing matches, the page shows which preferences conflict and what could be relaxed.
 4. **Compare:** select up to 3 vehicles and compare them side by side.
 5. **Scenario Lab:** change annual mileage, fuel price and priorities and watch the ranking update.
+6. **Catalogue:** filter the vehicles; the detail view shows the technical and price sources and the price check date.
+
+Step-by-step demo: [docs/demo-script.md](docs/demo-script.md) · Page flow: [docs/ui-flow.md](docs/ui-flow.md)
 
 ## API
 
@@ -144,6 +153,8 @@ With `AI_PROVIDER=none` (default), rule-based and template fallbacks are used.
 | POST | `/api/recommendations` | Recommendations or conflict report |
 | GET | `/api/compare?ids=1,2,3` | Comparison |
 | POST | `/api/scenarios` | Scenario-based re-ranking |
+| GET | `/api/scenarios/break-even` | Break-even (km and years) for two vehicles |
+| GET | `/health` | App status and AI provider |
 
 Contract: [docs/api-contract.md](docs/api-contract.md)
 
@@ -153,6 +164,17 @@ Contract: [docs/api-contract.md](docs/api-contract.md)
 pip install -r requirements-dev.txt
 pytest --cov=app
 ruff check .
+```
+
+### End-to-end tests
+
+`tests/test_e2e_flow.py` runs the questionnaire → recommendations → comparison → scenario flow
+against the real app and the real catalogue (AI off). It checks properties instead of vehicle
+names (ranking, budget and transmission fit, consistency between steps), so it does not break
+when the catalogue grows. Manual checklist for the pages: [docs/manual-tests/e2e.md](docs/manual-tests/e2e.md).
+
+```bash
+pytest tests/test_e2e_flow.py -v
 ```
 
 ### Catalogue and seed tests
@@ -189,13 +211,24 @@ pytest tests/test_cost.py -v
 pytest --cov=app/cost --cov-report=term-missing --cov-fail-under=70
 ```
 
-<!-- TODO (T56): test summary, link to docs/test-report.md and ablation result (T37) -->
+Results summary and manual test table: [docs/test-report.md](docs/test-report.md). 3–5 minute demo flow: [docs/demo-script.md](docs/demo-script.md).
+
+<!-- TODO (T37): ablation result -->
 
 ## Data sources
 
-Vehicle specifications were collected from manufacturers' official websites. Each row has a source link and a check date. **Prices are examples and may be outdated.** List: [data/SOURCES.md](data/SOURCES.md)
+The catalogue has 40 vehicles (`data/vehicles.csv`). Specifications and prices come from the manufacturers' official Turkish websites; each row has links to its technical and price sources and the price check date (`price_checked_at`). Sources and decisions per vehicle: [data/SOURCES.md](data/SOURCES.md)
 
-Columns, units and allowed values: [docs/data-dictionary.md](docs/data-dictionary.md)
+Data rules ([docs/data-dictionary.md](docs/data-dictionary.md)):
+
+- Consumption is the WLTP combined value; when a range is given, the upper value is used.
+- Prices are turnkey **list prices** without campaigns (TRY). They may change after the check date.
+- Boot space is recorded only as a VDA figure; Euro NCAP only when a rating is still valid.
+- **NFR-04:** A value the source does not publish is never estimated; the field stays empty. The UI shows it as "no data", and scoring and cost ignore it.
+- PHEV, LPG and CNG are out of MVP scope.
+
+To add a vehicle: append the row to `data/vehicles.csv` with the next `id`, list its sources in `data/SOURCES.md` and run `pytest tests/test_vehicle_csv.py tests/test_vehicle_schema.py`.
+
 
 ## Project structure
 
@@ -203,7 +236,7 @@ Columns, units and allowed values: [docs/data-dictionary.md](docs/data-dictionar
 app/        application code (one folder per module)
 data/       vehicle data (CSV) and source list
 docs/       architecture, API, algorithm, testing and user docs
-scripts/    helper scripts (ablation experiment)
+scripts/    helper scripts
 tests/      pytest tests and fixtures
 ```
 
@@ -218,8 +251,8 @@ tests/      pytest tests and fixtures
 | Member | GitHub | Module | Responsibility |
 | --- | --- | --- | --- |
 | Belis Özçelik | [@Belisozcelik](https://github.com/Belisozcelik) | M1 | Vehicle data and catalog |
-| (full name) | [@fatihoguzkaya](https://github.com/fatihoguzkaya) | M2 | Preference input and i18n |
-| (full name) | [@karya-karya](https://github.com/karya-karya) | M3 | Recommendation engine |
+| Fatih Oğuz Kaya | [@fatihoguzkaya](https://github.com/fatihoguzkaya) | M2 | Preference input and i18n |
+| Karya Demirciler | [@karya-karya](https://github.com/karya-karya) | M3 | Recommendation engine |
 | Orhan Çardak | [@orhancardak](https://github.com/orhancardak) | M4 | AI layer |
 | Sude Karakoç | [@SudeKarakoc1](https://github.com/SudeKarakoc1) | M5 | Comparison, cost and results UI |
 | Esma Azra Şahin | [@azrashn](https://github.com/azrashn) | M6 | Scenario Lab, testing and CI |
