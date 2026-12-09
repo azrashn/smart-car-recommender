@@ -39,7 +39,7 @@ _SPECS: list[tuple[str, str, str, str, list[FollowUpOption]]] = [
         "budget_max_try",
         "number",
         "Maksimum bütçeniz nedir (TL)?",
-        "What is your maximum budget (TRY)?",
+        "What is your maximum budget (TL)?",
         [],
     ),
     (
@@ -51,7 +51,7 @@ _SPECS: list[tuple[str, str, str, str, list[FollowUpOption]]] = [
             [
                 (UsageType.city.value, "Şehir içi", "City"),
                 (UsageType.highway.value, "Uzun yol", "Highway"),
-                (UsageType.mixed.value, "Karışık", "Mixed"),
+                (UsageType.mixed.value, "Karma", "Mixed"),
                 (UsageType.family.value, "Aile", "Family"),
             ]
         ),
@@ -66,7 +66,7 @@ _SPECS: list[tuple[str, str, str, str, list[FollowUpOption]]] = [
     (
         "fuel_types",
         "multi_choice",
-        "Yakıt türü tercihiniz var mı?",
+        "Yakıt tipi tercihiniz var mı?",
         "Do you have a fuel type preference?",
         _opts(
             [
@@ -87,7 +87,7 @@ _SPECS: list[tuple[str, str, str, str, list[FollowUpOption]]] = [
                 (BodyType.hatchback.value, "Hatchback", "Hatchback"),
                 (BodyType.sedan.value, "Sedan", "Sedan"),
                 (BodyType.suv.value, "SUV", "SUV"),
-                (BodyType.wagon.value, "Station Wagon", "Station Wagon"),
+                (BodyType.wagon.value, "Station wagon", "Station wagon"),
                 (BodyType.mpv.value, "MPV", "MPV"),
             ]
         ),

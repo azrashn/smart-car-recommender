@@ -62,7 +62,7 @@ def test_fuel_question_texts():
     qs = build_follow_up_questions(_full_draft(fuel_types=[]), "en")
     assert [q.field for q in qs] == ["fuel_types"]
     assert qs[0].question == "Do you have a fuel type preference?"
-    assert qs[0].question_tr == "Yakıt türü tercihiniz var mı?"
+    assert qs[0].question_tr == "Yakıt tipi tercihiniz var mı?"
     assert qs[0].input_type == "multi_choice"
 
 
@@ -113,7 +113,7 @@ def test_wagon_label_matches_survey():
     draft = _full_draft(body_types=[])
     (q,) = build_follow_up_questions(draft, "tr")
     wagon = next(o for o in q.options if o.value == "wagon")
-    assert wagon.label_tr == wagon.label_en == "Station Wagon"
+    assert wagon.label_tr == wagon.label_en == "Station wagon"
 
 
 def test_with_follow_up_idempotent_and_does_not_touch_missing_fields():

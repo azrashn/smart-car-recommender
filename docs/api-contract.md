@@ -360,14 +360,14 @@ and listed in `missing_fields`.
       "field": "budget_max_try",
       "question": "Maksimum bütçeniz nedir (TL)?",
       "question_tr": "Maksimum bütçeniz nedir (TL)?",
-      "question_en": "What is your maximum budget (TRY)?",
+      "question_en": "What is your maximum budget (TL)?",
       "input_type": "number",
       "options": []
     },
     {
       "field": "fuel_types",
-      "question": "Yakıt türü tercihiniz var mı?",
-      "question_tr": "Yakıt türü tercihiniz var mı?",
+      "question": "Yakıt tipi tercihiniz var mı?",
+      "question_tr": "Yakıt tipi tercihiniz var mı?",
       "question_en": "Do you have a fuel type preference?",
       "input_type": "multi_choice",
       "options": [

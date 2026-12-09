@@ -114,7 +114,7 @@ Akış: metin yaz -> [Tercihleri çıkar] -> "Anladığımız tercihler" kartı 
 |  ...           (tüm alanlar düzenlenebilir)      |
 +--------------------------------------------------+
 | Eksik bilgi (yalnızca eksik alan varsa)          |
-|  Yakıt türü tercihiniz var mı?  [ v seçiniz ]    |
+|  Yakıt tipi tercihiniz var mı?  [ v seçiniz ]    |
 +--------------------------------------------------+
 |  [ Onayla ve önerileri göster ]                  |
 +--------------------------------------------------+
