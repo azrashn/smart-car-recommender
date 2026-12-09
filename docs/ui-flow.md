@@ -375,3 +375,12 @@ Ortak stiller `app/static/css/base.css` içindedir. Sayfalar renk, boşluk ve be
 - Aktif nav linki `class="active"` ve `aria-current="page"` ile işaretlenir.
 - Nav hizası: `.site-nav` yan padding'i taşır, `.site-header` yan padding taşımaz. Böylece nav içeriği `.container` içeriğiyle aynı hizada kalır.
 - Hedef kontrol genişlikleri: 320, 375, 768, 1280px.
+
+### Erişilebilirlik ve yükleme/hata durumları (T48)
+
+- Her sayfada tek bir `<h1>` ve bir `<main>` bulunur. Anket sayfasında `h1` görsel olarak gizlidir (`visually-hidden`), adım başlıkları `h2`'dir.
+- `nav.js` her sayfaya "Ana içeriğe geç" bağlantısı ekler (`nav.skipToContent`); yalnızca klavye odağı alınca görünür.
+- Klavye odağı tüm etkileşimli öğelerde aynı görünür (`base.css`, `:focus-visible`). `prefers-reduced-motion` açıksa animasyonlar kapanır.
+- Metin renkleri WCAG AA kontrastını (4.5:1) sağlar. Renk değiştirirken önce `--color-*` değişkenlerini kontrol edin.
+- Liste yüklenirken sonuç sayfası iskelet kartlar gösterir (`.skeleton-card`, ekran okuyuculardan gizli). Hata durumunda her sayfa anlaşılır bir mesaj ve "Tekrar dene" düğmesi sunar; ham HTTP/ağ hatası metni kullanıcıya gösterilmez.
+- Kontrol: `axe-core` (wcag2a, wcag2aa, wcag21aa, best-practice) yedi sayfada, TR/EN ve 375/1280px için çalıştırıldı, ihlal yok. `tests/test_ui_a11y.py` temel kuralları otomatik denetler.
