@@ -88,8 +88,19 @@ Constraints remove cars; priorities decide the **order** of the remaining ones.
 A summary of your answers appears. To change something, press **Edit** next to that section to return to that step. When everything is right, press **See Recommendations** to open the results.
 
 > **Note:** If you stop halfway, your answers are kept temporarily in this browser tab and are deleted when you close it.
->
-> The interface has no free-text input ("city driving, automatic, low consumption…"); preferences are collected through the survey only.
+
+### Describing in free text
+
+With the **Free text** tab at the top of the survey page you can also describe your preferences in your own words ("up to 1.5 million, city driving, automatic, a fuel-efficient SUV…").
+
+![Survey, free text](img/user-guide/13-survey-free-text.png)
+
+1. **Write:** type what you are looking for in the text box (up to 2000 characters).
+2. Press **Extract preferences**. The "What we understood" card shows the values found in your text and the method used.
+3. **Answer the missing questions:** questions appear for information the text lacks (e.g. budget, usage, fuel). You can pick "No preference" if you like. **The budget is required.**
+4. **Confirm:** **Confirm and show recommendations** opens the results. To adjust every field yourself, press **Edit in form**; the values arrive filled in the 5-step form.
+
+> **Note:** When AI is turned off or unavailable, extraction is **rule-based**; the card says "Method: Rule-based". It understands only known phrases and leaves anything unclear empty, then asks you.
 
 ## 4. Results
 
