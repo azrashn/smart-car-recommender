@@ -127,6 +127,8 @@ GEMINI_API_KEY=buraya-anahtar
 
 <!-- TODO (T17): Adım adım kullanım + ekran görüntüleri. Ayrıntılı kılavuz: docs/user-guide.md -->
 
+📖 Ayrıntılı kullanım kılavuzu (ekran görüntüleriyle): [docs/user-guide.md](docs/user-guide.md) · [English](docs/user-guide.en.md)
+
 1. **Ana sayfa:** "Anketle başla" ya da "İhtiyacını yaz" seçeneklerinden birini seçin.
 2. **Anket / metin:** Bütçenizi, kullanım tipinizi ve önceliklerinizi girin. Örnek metin: *"Şehir içinde kullanacağım, otomatik vites olsun, az yaksın, bütçem 1,5 milyon TL."*
 3. **Sonuçlar:** İlk 5 araç; skor, güçlü ve zayıf yanlar ve açıklamayla listelenir.

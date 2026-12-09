@@ -127,6 +127,8 @@ With `AI_PROVIDER=none` (default), rule-based and template fallbacks are used.
 
 <!-- TODO (T17): step-by-step usage with screenshots. Full guide: docs/user-guide.md -->
 
+📖 Step-by-step user guide (with screenshots): [docs/user-guide.en.md](docs/user-guide.en.md) · [Türkçe](docs/user-guide.md)
+
 1. **Home:** choose "Start questionnaire" or "Describe your needs".
 2. **Questionnaire / text:** enter your budget, usage and priorities. Example: *"Mostly city driving, automatic, fuel efficient, budget 1.5 million TRY."*
 3. **Results:** the top 5 vehicles with score, strengths, weaknesses and an explanation.
