@@ -66,6 +66,88 @@
       "unlocks": "Additional cars unlocked:",
       "editPreferences": "Edit preferences"
     }
+
+  },
+  "compare": {
+    "title": "Compare cars",
+    "subtitle": "Review 2 or 3 cars side by side.",
+    "selector": {
+      "title": "Choose cars",
+      "label": "Vehicle IDs",
+      "hint": "Enter 2 or 3 vehicle IDs separated by commas (e.g. 2,6,10).",
+      "submit": "Compare"
+    },
+    "loading": "Loading comparison...",
+    "error": "The comparison could not be loaded. Please try again.",
+    "notFound": "Some of the selected cars were not found.",
+    "retry": "Try again",
+    "empty": {
+      "message": "Select 2 or 3 cars to compare.",
+      "link": "Back to results"
+    },
+    "noData": "no data",
+    "best": "Best",
+    "table": {
+      "caption": "Comparison of the selected cars",
+      "feature": "Feature"
+    },
+    "rows": {
+      "year": "Year",
+      "bodyType": "Body type",
+      "fuelType": "Fuel type",
+      "transmission": "Transmission",
+      "price": "Price",
+      "annualCost": "Annual energy cost",
+      "consumption": "Consumption",
+      "power": "Power (hp)",
+      "seats": "Seats",
+      "trunk": "Boot (L)",
+      "ncap": "Euro NCAP stars",
+      "sources": "Sources"
+    },
+    "priceNote": "Sample price, checked on {date}",
+    "sources": {
+      "spec": "Specifications",
+      "price": "Price list"
+    },
+    "fuel": {
+      "petrol": "Petrol",
+      "diesel": "Diesel",
+      "hybrid": "Hybrid",
+      "electric": "Electric"
+    },
+    "body": {
+      "hatchback": "Hatchback",
+      "sedan": "Sedan",
+      "suv": "SUV",
+      "wagon": "Station wagon",
+      "mpv": "MPV"
+    },
+    "transmission": {
+      "manual": "Manual",
+      "automatic": "Automatic"
+    },
+    "charts": {
+      "title": "Charts",
+      "costTitle": "Annual energy cost (TRY)",
+      "priceTitle": "Price (TRY)",
+      "costAria": "Bar chart of the cars' annual energy cost",
+      "priceAria": "Bar chart of the cars' prices",
+      "axisVehicle": "Car",
+      "axisTry": "TRY",
+      "missing": "{vehicle}: no data",
+      "fallback": "The values are listed in the table above."
+    },
+    "assumptions": {
+      "title": "Assumptions",
+      "annualKm": "Annual distance: {km} km",
+      "petrol": "Petrol price: {price}/L",
+      "diesel": "Diesel price: {price}/L",
+      "electricity": "Electricity price: {price}/kWh",
+      "checked": "Fuel and electricity unit prices are example values, checked on {date}.",
+      "hybrid": "Hybrid costs are calculated with the petrol price."
+    }
+
   },
   "scenario": {
     "page_title": "AutoMatch — Scenario Lab",

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="compare.title">Araç karşılaştırma</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/compare.css">
+</head>
+<body>
+  <header class="site-header" data-site-nav></header>
+
+  <main class="container compare-page">
+    <h1 id="compareTitle" class="compare-title" data-i18n="compare.title">Araç karşılaştırma</h1>
+    <p class="card-subtitle" data-i18n="compare.subtitle">Seçtiğiniz 2 veya 3 aracı yan yana inceleyin.</p>
+
+    <section class="card compare-selector" aria-labelledby="selectorTitle">
+      <h2 id="selectorTitle" class="card-title" data-i18n="compare.selector.title">Araç seçimi</h2>
+      <form id="compareForm" class="compare-form" novalidate>
+        <div class="form-group compare-form-field">
+          <label class="form-label" for="compareIdsInput" data-i18n="compare.selector.label">Araç kimlikleri</label>
+          <span id="compareIdsHint" class="form-hint" data-i18n="compare.selector.hint">2 veya 3 araç kimliğini virgülle ayırarak girin (ör. 2,6,10).</span>
+          <input id="compareIdsInput" class="form-input" type="text" inputmode="numeric" autocomplete="off" aria-describedby="compareIdsHint">
+        </div>
+        <button id="compareSubmit" class="btn btn-primary" type="submit" disabled data-i18n="compare.selector.submit">Karşılaştır</button>
+      </form>
+    </section>
+
+    <p id="compareLoading" class="compare-muted" role="status" aria-live="polite" hidden data-i18n="compare.loading">Karşılaştırma yükleniyor...</p>
+
+    <div id="compareError" class="alert-box alert-danger" role="alert" hidden>
+      <p id="compareErrorText" class="compare-alert-text" data-i18n="compare.error">Karşılaştırma alınamadı. Lütfen tekrar deneyin.</p>
+      <div class="alert-actions">
+        <button type="button" id="compareRetry" class="btn btn-secondary" data-i18n="compare.retry">Tekrar dene</button>
+      </div>
+    </div>
+
+    <section id="compareEmpty" class="card" aria-live="polite" hidden>
+      <p class="compare-empty-text" data-i18n="compare.empty.message">Karşılaştırmak için 2 veya 3 araç seçin.</p>
+      <a href="results.html" class="btn btn-secondary" data-i18n="compare.empty.link">Sonuçlara dön</a>
+    </section>
+
+    <section id="compareSuccess" aria-live="polite" aria-labelledby="compareTitle" hidden>
+      <div class="compare-table-wrap" tabindex="0" role="region" aria-labelledby="compareCaption">
+        <table id="compareTable" class="compare-table">
+          <caption id="compareCaption" class="visually-hidden" data-i18n="compare.table.caption">Seçilen araçların karşılaştırması</caption>
+          <thead id="compareHead"></thead>
+          <tbody id="compareBody"></tbody>
+        </table>
+      </div>
+
+      <section id="compareCharts" class="compare-charts" aria-labelledby="chartsTitle">
+        <h2 id="chartsTitle" class="card-title compare-section-title" data-i18n="compare.charts.title">Grafikler</h2>
+        <div class="compare-charts-grid">
+          <figure class="card compare-chart">
+            <div class="compare-chart-box">
+              <canvas id="costChart" role="img" aria-label="Araçların yıllık enerji maliyetini gösteren çubuk grafik" data-i18n-aria-label="compare.charts.costAria">
+                <p data-i18n="compare.charts.fallback">Değerler yukarıdaki tabloda yer alır.</p>
+              </canvas>
+            </div>
+            <ul id="costChartMissing" class="compare-chart-missing" hidden></ul>
+          </figure>
+          <figure class="card compare-chart">
+            <div class="compare-chart-box">
+              <canvas id="priceChart" role="img" aria-label="Araçların fiyatını gösteren çubuk grafik" data-i18n-aria-label="compare.charts.priceAria">
+                <p data-i18n="compare.charts.fallback">Değerler yukarıdaki tabloda yer alır.</p>
+              </canvas>
+            </div>
+            <ul id="priceChartMissing" class="compare-chart-missing" hidden></ul>
+          </figure>
+        </div>
+      </section>
+
+      <section class="card compare-assumptions" aria-labelledby="assumptionsTitle">
+        <h2 id="assumptionsTitle" class="card-title" data-i18n="compare.assumptions.title">Varsayımlar</h2>
+        <ul id="assumptionsList" class="compare-assumptions-list"></ul>
+      </section>
+    </section>
+  </main>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="js/compare.js"></script>
+</body>
+</html>
