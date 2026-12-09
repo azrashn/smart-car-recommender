@@ -135,8 +135,13 @@
   /**
    * Attach live thousand formatting with cursor preservation
    */
-  function attachThousandFormatting(input, previewEl) {
+  function attachThousandFormatting(input, previewEl, onInput) {
     if (!input) return;
+    // Default: form behaviour (clear the field error, save the draft).
+    const afterInput = onInput || function () {
+      clearFieldError(this);
+      saveDraft();
+    };
 
     input.addEventListener("input", function () {
       const oldVal = this.value;
@@ -151,8 +156,7 @@
       if (!rawDigits) {
         this.value = "";
         if (previewEl) previewEl.textContent = "";
-        clearFieldError(this);
-        saveDraft();
+        afterInput.call(this);
         return;
       }
 
@@ -182,8 +186,7 @@
         updateBudgetPreview(this, previewEl);
       }
 
-      clearFieldError(this);
-      saveDraft();
+      afterInput.call(this);
     });
   }
 
@@ -196,6 +199,7 @@
     setupNavigationListeners();
     setupEditButtonListeners();
     setupTabs();
+    setupFreeText();
     restoreDraft();
     goToStep(state.currentStep);
 
@@ -224,6 +228,7 @@
     renderFieldErrors();
     if (state.currentStep === state.totalSteps) renderSummary();
     renderAlert();
+    renderFreeText();
   }
 
   // =========================================================================
@@ -872,8 +877,12 @@
   }
 
   function render422Errors(errData) {
-    showAlert(
-      function (box) {
+    showAlert(build422(errData), "danger", false);
+  }
+
+  // Returns a builder that fills an alert box with the 422 detail list.
+  function build422(errData) {
+    return function (box) {
         const heading = document.createElement("strong");
         const list = document.createElement("ul");
         heading.textContent = t("survey.alert.fix_errors");
@@ -893,10 +902,396 @@
           list.appendChild(li);
         }
         box.append(heading, list);
+    };
+  }
+
+  // =========================================================================
+  // Free-text tab (POST /api/preferences/text, FR-04 / FR-05)
+  // =========================================================================
+
+  const FT_MAX = 2000;
+  const ft = {
+    result: null, // TextExtractionResult from the API
+    answers: {}, // follow-up answers by field: number|null, "value" or ["value", ...]
+    errors: {}, // follow-up errors by field: { key, params }
+    textError: null, // i18n key of the textarea error
+    busy: false,
+  };
+
+  const ftText = document.getElementById("ftText");
+  const ftCounter = document.getElementById("ftCounter");
+  const ftTextError = document.getElementById("ftTextError");
+  const btnExtract = document.getElementById("btnExtract");
+  const ftResult = document.getElementById("ftResult");
+  const ftCardTitle = document.getElementById("ftCardTitle");
+  const ftMethod = document.getElementById("ftMethod");
+  const ftCardEmpty = document.getElementById("ftCardEmpty");
+  const ftCardBody = document.getElementById("ftCardBody");
+  const ftFollowUp = document.getElementById("ftFollowUp");
+  const ftQuestions = document.getElementById("ftQuestions");
+  const ftAlert = document.getElementById("ftAlert");
+  const ftAlertMessage = document.getElementById("ftAlertMessage");
+  const ftAlertActions = document.getElementById("ftAlertActions");
+
+  function currentLang() {
+    return i18n ? i18n.getLanguage() : "tr";
+  }
+
+  // Pick "<base>_tr" / "<base>_en" for the selected language.
+  function localized(obj, base) {
+    const value = obj[base + (currentLang() === "en" ? "_en" : "_tr")];
+    return value || obj[base] || "";
+  }
+
+  function setLabel(button, key) {
+    // data-i18n keeps the label in the right language if the user switches meanwhile.
+    button.setAttribute("data-i18n", key);
+    button.textContent = t(key);
+  }
+
+  // --- alert box of the free-text tab (same markup/behaviour as the form's) ---
+  let ftCurrentAlert = null;
+
+  function ftClearAlert() {
+    ftCurrentAlert = null;
+    ftAlert.style.display = "none";
+    ftAlert.className = "alert-box";
+    ftAlertMessage.replaceChildren();
+    ftAlertActions.style.display = "none";
+  }
+
+  function ftRenderAlert() {
+    if (!ftCurrentAlert) return;
+    ftAlert.className = `alert-box alert-${ftCurrentAlert.type}`;
+    ftAlertMessage.replaceChildren();
+    ftCurrentAlert.build(ftAlertMessage);
+    ftAlertActions.style.display = ftCurrentAlert.showContinueBtn ? "flex" : "none";
+    ftAlert.style.display = "block";
+  }
+
+  function ftShowAlert(build, type, showContinueBtn) {
+    ftCurrentAlert = { build: build, type: type, showContinueBtn: showContinueBtn };
+    ftRenderAlert();
+    ftAlert.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function ftShowMessage(key, type) {
+    ftShowAlert(
+      function (box) {
+        box.append(t(key));
       },
-      "danger",
+      type,
       false
     );
+  }
+
+  // --- merged draft: extracted preference + follow-up answers ---
+  function questionFor(field) {
+    return ft.result.follow_up_questions.find((q) => q.field === field);
+  }
+
+  function ftMergedDraft() {
+    const draft = JSON.parse(JSON.stringify(ft.result.preference));
+    Object.keys(ft.answers).forEach((field) => {
+      const q = questionFor(field);
+      if (!q) return;
+      const answer = ft.answers[field];
+      if (q.input_type === "number") {
+        draft[field] = answer;
+      } else if (q.input_type === "choice") {
+        // "any" means no preference -> null
+        draft[field] = answer === undefined || answer === "any" ? null : answer;
+      } else {
+        // multi_choice: "any" means no preference -> []
+        draft[field] = Array.isArray(answer) && answer.indexOf("any") === -1 ? answer.slice() : [];
+      }
+    });
+    return draft;
+  }
+
+  function hasAnyValue(draft) {
+    const p = draft.priorities || {};
+    return (
+      draft.budget_max_try != null ||
+      draft.budget_min_try != null ||
+      draft.usage_type != null ||
+      draft.annual_km != null ||
+      draft.transmission != null ||
+      draft.min_seats != null ||
+      (draft.fuel_types || []).length > 0 ||
+      (draft.body_types || []).length > 0 ||
+      Object.keys(p).some((k) => p[k] !== "medium")
+    );
+  }
+
+  // --- "Anladığımız tercihler" card ---
+  function ftAddRow(parent, labelKey, value) {
+    const row = document.createElement("div");
+    const label = document.createElement("span");
+    const val = document.createElement("span");
+    row.className = "summary-item";
+    label.className = "summary-item-label";
+    val.className = "summary-item-val";
+    label.textContent = t(labelKey);
+    val.textContent = value;
+    row.append(label, val);
+    parent.appendChild(row);
+  }
+
+  function renderFtCard() {
+    if (!ft.result) return;
+    const d = ftMergedDraft();
+    const notSpecified = t("survey.summary.not_specified");
+    const anyValue = t("survey.summary.any");
+    const methodName = t(ft.result.method === "ai" ? "survey.freeText.methodAi" : "survey.freeText.methodRule");
+
+    ftMethod.textContent = t("survey.freeText.method", { method: methodName });
+    ftCardEmpty.hidden = hasAnyValue(d);
+    ftCardBody.replaceChildren();
+
+    ftAddRow(ftCardBody, "survey.summary.budget_max", d.budget_max_try != null ? formatTRY(d.budget_max_try) : notSpecified);
+    ftAddRow(ftCardBody, "survey.summary.budget_min", d.budget_min_try != null ? formatTRY(d.budget_min_try) : notSpecified);
+    ftAddRow(ftCardBody, "survey.summary.usage_type", d.usage_type ? labelFor(USAGE_KEYS, d.usage_type) : notSpecified);
+    ftAddRow(ftCardBody, "survey.summary.annual_km", d.annual_km ? t("survey.summary.km_value", { n: fmtNum(d.annual_km) }) : notSpecified);
+    ftAddRow(ftCardBody, "survey.summary.transmission", d.transmission ? labelFor(TRANS_KEYS, d.transmission) : anyValue);
+    ftAddRow(ftCardBody, "survey.summary.fuel_types", d.fuel_types.length ? d.fuel_types.map((f) => labelFor(FUEL_KEYS, f)).join(", ") : anyValue);
+    ftAddRow(ftCardBody, "survey.summary.body_types", d.body_types.length ? d.body_types.map((b) => labelFor(BODY_KEYS, b)).join(", ") : anyValue);
+    ftAddRow(ftCardBody, "survey.summary.min_seats", d.min_seats ? t("survey.summary.min_seats_value", { n: fmtNum(d.min_seats) }) : anyValue);
+
+    // Only priorities that differ from the default are worth showing.
+    const prioLabels = {
+      fuel_economy: "survey.summary.prio_fuel",
+      interior_space: "survey.summary.prio_space",
+      performance: "survey.summary.prio_perf",
+      budget_fit: "survey.summary.prio_budget",
+      safety: "survey.summary.prio_safety",
+    };
+    Object.keys(prioLabels).forEach((field) => {
+      const level = (d.priorities || {})[field];
+      if (level && level !== "medium") ftAddRow(ftCardBody, prioLabels[field], labelFor(PRIO_KEYS, level));
+    });
+  }
+
+  // --- follow-up questions ---
+  function ftErrorEl(field) {
+    return document.getElementById("ftError_" + field);
+  }
+
+  function ftSetError(field, key, params) {
+    ft.errors[field] = { key: key, params: params };
+    const el = ftErrorEl(field);
+    if (el) el.textContent = errorText(ft.errors[field]);
+    const input = document.getElementById("ftInput_" + field);
+    if (input) input.classList.add("has-error");
+  }
+
+  function ftClearError(field) {
+    delete ft.errors[field];
+    const el = ftErrorEl(field);
+    if (el) el.textContent = "";
+    const input = document.getElementById("ftInput_" + field);
+    if (input) input.classList.remove("has-error");
+  }
+
+  function syncSelected(group) {
+    group.querySelectorAll(".option-card").forEach((card) => {
+      card.classList.toggle("selected", card.querySelector("input").checked);
+    });
+  }
+
+  function buildNumberQuestion(q, wrap) {
+    const inputId = "ftInput_" + q.field;
+    const label = document.createElement("label");
+    const input = document.createElement("input");
+    const preview = document.createElement("div");
+    label.className = "form-label";
+    label.htmlFor = inputId;
+    label.textContent = localized(q, "question");
+    input.type = "text";
+    input.inputMode = "numeric";
+    input.id = inputId;
+    input.className = "form-input";
+    input.autocomplete = "off";
+    input.placeholder = t(q.field === "annual_km" ? "survey.annual_km.placeholder" : "survey.budget_max.placeholder");
+    preview.className = "form-preview";
+    preview.setAttribute("aria-live", "polite");
+
+    const answered = ft.answers[q.field];
+    if (answered != null) input.value = formatThousand(answered);
+    const isBudget = q.field === "budget_max_try";
+    if (isBudget) updateBudgetPreview(input, preview);
+
+    attachThousandFormatting(input, isBudget ? preview : null, function () {
+      ft.answers[q.field] = parseRawInt(this.value);
+      ftClearError(q.field);
+      renderFtCard();
+    });
+    wrap.append(label, input);
+    if (isBudget) wrap.appendChild(preview);
+  }
+
+  function buildChoiceQuestion(q, wrap, multi) {
+    const group = document.createElement("div");
+    group.className = "option-grid";
+    if (!multi) group.setAttribute("role", "radiogroup");
+    group.setAttribute("aria-labelledby", "ftLegend_" + q.field);
+    const answered = ft.answers[q.field];
+
+    q.options.forEach((opt) => {
+      const card = document.createElement("label");
+      const input = document.createElement("input");
+      const text = document.createElement("span");
+      card.className = "option-card";
+      input.type = multi ? "checkbox" : "radio";
+      input.name = "ft_" + q.field;
+      input.value = opt.value;
+      input.checked = multi ? Array.isArray(answered) && answered.indexOf(opt.value) !== -1 : answered === opt.value;
+      text.textContent = localized(opt, "label");
+      card.append(input, text);
+      group.appendChild(card);
+
+      input.addEventListener("change", function () {
+        if (multi) {
+          if (this.checked && opt.value === "any") {
+            group.querySelectorAll("input").forEach((other) => {
+              if (other !== this) other.checked = false;
+            });
+          } else if (this.checked) {
+            group.querySelectorAll("input").forEach((other) => {
+              if (other.value === "any") other.checked = false;
+            });
+          }
+          ft.answers[q.field] = Array.from(group.querySelectorAll("input:checked")).map((i) => i.value);
+        } else {
+          ft.answers[q.field] = this.value;
+        }
+        syncSelected(group);
+        renderFtCard();
+      });
+    });
+    syncSelected(group);
+    wrap.appendChild(group);
+  }
+
+  function renderFtQuestions() {
+    ftQuestions.replaceChildren();
+    const questions = ft.result ? ft.result.follow_up_questions : [];
+    ftFollowUp.hidden = questions.length === 0;
+
+    questions.forEach((q) => {
+      const isNumber = q.input_type === "number";
+      const wrap = document.createElement(isNumber ? "div" : "fieldset");
+      wrap.className = "ft-question form-group";
+      if (!isNumber) {
+        const legend = document.createElement("legend");
+        legend.className = "form-label";
+        legend.id = "ftLegend_" + q.field;
+        legend.textContent = localized(q, "question");
+        wrap.appendChild(legend);
+      }
+      if (isNumber) buildNumberQuestion(q, wrap);
+      else buildChoiceQuestion(q, wrap, q.input_type === "multi_choice");
+
+      const err = document.createElement("div");
+      err.className = "form-error";
+      err.id = "ftError_" + q.field;
+      err.setAttribute("aria-live", "polite");
+      wrap.appendChild(err);
+      ftQuestions.appendChild(wrap);
+      if (ft.errors[q.field]) ftSetError(q.field, ft.errors[q.field].key, ft.errors[q.field].params);
+    });
+  }
+
+  function renderFtCounter() {
+    ftCounter.textContent = t("survey.freeText.counter", { n: fmtNum(ftText.value.length), max: fmtNum(FT_MAX) });
+  }
+
+  function renderFtTextError() {
+    ftTextError.textContent = ft.textError ? t(ft.textError.key, ft.textError.params) : "";
+    ftText.classList.toggle("has-error", !!ft.textError);
+  }
+
+  // Draw everything of the free-text tab that depends on the language.
+  // The entered text and the answers live in ftText / ft.answers and are kept.
+  function renderFreeText() {
+    if (!i18nReady) return;
+    renderFtCounter();
+    renderFtTextError();
+    if (ft.result) {
+      renderFtCard();
+      renderFtQuestions();
+    }
+    if (ft.busy) setLabel(btnExtract, "survey.freeText.extracting");
+    ftRenderAlert();
+  }
+
+  async function extractPreferences() {
+    if (ft.busy) return;
+    ftClearAlert();
+    const text = ftText.value.trim();
+    if (!text) {
+      ft.textError = { key: "survey.freeText.errorEmpty" };
+      renderFtTextError();
+      ftText.focus();
+      return;
+    }
+    if (text.length > FT_MAX) {
+      ft.textError = { key: "survey.freeText.errorTooLong", params: { max: fmtNum(FT_MAX) } };
+      renderFtTextError();
+      return;
+    }
+    ft.textError = null;
+    renderFtTextError();
+
+    ft.busy = true;
+    btnExtract.disabled = true;
+    setLabel(btnExtract, "survey.freeText.extracting");
+
+    try {
+      const response = await fetch("/api/preferences/text", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: text, language: currentLang() }),
+      });
+
+      if (response.status === 422) {
+        ftShowAlert(build422(await response.json()), "danger", false);
+        return;
+      }
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+      const data = await response.json();
+      if (!data || typeof data.preference !== "object" || data.preference === null) {
+        throw new Error("Unexpected response shape");
+      }
+      data.follow_up_questions = Array.isArray(data.follow_up_questions) ? data.follow_up_questions : [];
+      ft.result = data;
+      ft.answers = {};
+      ft.errors = {};
+      ftResult.hidden = false;
+      renderFtCard();
+      renderFtQuestions();
+      ftCardTitle.focus();
+      ftCardTitle.scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch (err) {
+      console.warn("AutoMatch: /api/preferences/text failed.", err);
+      ftShowMessage("survey.freeText.extractFailed", "danger");
+    } finally {
+      ft.busy = false;
+      btnExtract.disabled = false;
+      setLabel(btnExtract, "survey.freeText.btnExtract");
+    }
+  }
+
+  function setupFreeText() {
+    ftText.addEventListener("input", function () {
+      if (ft.textError) {
+        ft.textError = null;
+        renderFtTextError();
+      }
+      renderFtCounter();
+    });
+    btnExtract.addEventListener("click", extractPreferences);
   }
 
   // Run init on script execution or load
