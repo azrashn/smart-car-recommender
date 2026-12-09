@@ -1,0 +1,77 @@
+/* AutoMatch - Catalogue page (T06). Only base.css variables; single 600px breakpoint. */
+.catalog-page [hidden] { display: none !important; }
+.catalog-page { padding-top: var(--space-4); padding-bottom: var(--space-5); }
+.catalog-title { margin: 0 0 var(--space-2); font-size: var(--font-size-xl); }
+.catalog-muted { margin: 0 0 var(--space-3); color: var(--color-text-muted); }
+.catalog-alert-text { margin: 0; }
+
+.catalog-layout {
+  display: grid; grid-template-columns: 18rem 1fr; gap: var(--space-4);
+  align-items: start; margin-top: var(--space-4);
+}
+
+/* Filter panel */
+.catalog-filters { position: sticky; top: var(--space-3); }
+.catalog-filters-title { margin: 0 0 var(--space-3); font-size: var(--font-size-lg); }
+.catalog-price { margin: 0 0 1.25rem; padding: 0; border: 0; min-width: 0; }
+.catalog-price-inputs { display: grid; gap: var(--space-2); }
+.catalog-filter-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+/* Vehicle cards */
+.catalog-list {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: var(--space-3); margin: 0 0 var(--space-4); padding: 0; list-style: none;
+}
+.catalog-card { display: flex; flex-direction: column; height: 100%; margin: 0; }
+.catalog-card-title { margin: 0; font-size: var(--font-size-lg); }
+.catalog-card-variant { margin: 0 0 var(--space-2); color: var(--color-text-muted); font-size: var(--font-size-sm); }
+.catalog-tags { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: 0 0 var(--space-3); padding: 0; list-style: none; }
+.catalog-tag {
+  display: inline-block; padding: 0 var(--space-2); font-size: var(--font-size-sm);
+  color: var(--color-text-muted); background-color: var(--color-hover-bg);
+  border: 1px solid var(--color-border-subtle); border-radius: var(--radius-md);
+}
+.catalog-price-value { margin: 0; font-size: var(--font-size-lg); font-weight: 700; }
+.catalog-price-label { margin: 0 0 var(--space-2); font-size: var(--font-size-sm); color: var(--color-text-muted); }
+.catalog-card-specs { margin: 0 0 var(--space-3); font-size: var(--font-size-sm); }
+.catalog-card .btn { margin-top: auto; }
+
+/* Spec lists (card + dialog) */
+.catalog-specs {
+  display: grid; grid-template-columns: auto 1fr; gap: var(--space-1) var(--space-3); margin: 0;
+}
+.catalog-specs dt { color: var(--color-text-muted); }
+.catalog-specs dd { margin: 0; }
+.catalog-no-data { color: var(--color-text-muted); font-style: italic; }
+
+/* Pager + note */
+.catalog-pager {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+  gap: var(--space-2) var(--space-3); margin-bottom: var(--space-3);
+}
+.catalog-pager .catalog-muted { margin: 0; }
+.catalog-note { margin: 0; font-size: var(--font-size-sm); color: var(--color-text-muted); }
+
+/* Detail dialog */
+.catalog-dialog {
+  width: min(40rem, calc(100% - 2 * var(--space-3))); max-height: calc(100% - 2 * var(--space-4));
+  padding: var(--space-4); color: var(--color-text); background-color: var(--color-surface);
+  border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-md);
+}
+.catalog-dialog::backdrop { background-color: rgba(15, 23, 42, 0.5); }
+.catalog-dialog-header {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: var(--space-3); margin-bottom: var(--space-2);
+}
+.catalog-dialog-title { margin: 0; font-size: var(--font-size-xl); }
+.catalog-dialog-section { margin-top: var(--space-4); }
+.catalog-dialog-section h3 { margin: 0 0 var(--space-2); font-size: var(--font-size-base); }
+.catalog-source-list { margin: 0; padding-left: var(--space-4); }
+.catalog-source-list li { margin-bottom: var(--space-1); overflow-wrap: anywhere; }
+
+@media (max-width: 600px) {
+  .catalog-layout { grid-template-columns: 1fr; }
+  .catalog-filters { position: static; }
+  .catalog-filter-actions .btn, .catalog-pager .btn { flex: 1 1 auto; }
+  .catalog-dialog { padding: var(--space-3); }
+}
