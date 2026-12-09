@@ -353,16 +353,69 @@ and listed in `missing_fields`.
     },
     "language": "tr"
   },
-  "missing_fields": ["budget_max_try", "annual_km"],
-  "method": "rule"
+  "missing_fields": ["budget_max_try"],
+  "method": "rule",
+  "follow_up_questions": [
+    {
+      "field": "budget_max_try",
+      "question": "Maksimum bütçeniz nedir (TL)?",
+      "question_tr": "Maksimum bütçeniz nedir (TL)?",
+      "question_en": "What is your maximum budget (TRY)?",
+      "input_type": "number",
+      "options": []
+    },
+    {
+      "field": "fuel_types",
+      "question": "Yakıt türü tercihiniz var mı?",
+      "question_tr": "Yakıt türü tercihiniz var mı?",
+      "question_en": "Do you have a fuel type preference?",
+      "input_type": "multi_choice",
+      "options": [
+        { "value": "petrol", "label_tr": "Benzin", "label_en": "Petrol" },
+        { "value": "diesel", "label_tr": "Dizel", "label_en": "Diesel" },
+        { "value": "hybrid", "label_tr": "Hibrit", "label_en": "Hybrid" },
+        { "value": "electric", "label_tr": "Elektrik", "label_en": "Electric" },
+        { "value": "any", "label_tr": "Fark etmez", "label_en": "No preference" }
+      ]
+    },
+    {
+      "field": "annual_km",
+      "question": "Yılda yaklaşık kaç km yapıyorsunuz?",
+      "question_tr": "Yılda yaklaşık kaç km yapıyorsunuz?",
+      "question_en": "Roughly how many km do you drive per year?",
+      "input_type": "number",
+      "options": []
+    }
+  ]
 }
 ```
+
+(`follow_up_questions` is shortened here; at most 3 entries are returned.)
 
 | Field | Type | Description |
 |---|---|---|
 | `preference` | PreferenceDraft | Extracted preference draft (all fields optional; defaults fill undetected priorities/language) |
 | `missing_fields` | array[string] | Preference field names that could not be inferred from the text. The frontend prompts the user for these (FR-05) before submitting the finalized `Preference` to `POST /api/recommendations`. |
 | `method` | string | `"ai"` or `"rule"` — which extractor was used |
+| `follow_up_questions` | array[FollowUpQuestion] | Up to 3 suggested extra questions for fields the text left empty (`null` or `[]`), in priority order: `budget_max_try`, `usage_type`, `transmission`, `fuel_types`, `body_types`, `annual_km`. Empty when everything is filled. Present for both `ai` and `rule`; it does not change `missing_fields`. |
+
+`missing_fields` lists **only mandatory** fields (currently `budget_max_try`). Optional fields
+such as `annual_km` appear only in `follow_up_questions`.
+
+**`FollowUpQuestion`:** `field` (PreferenceDraft field the answer fills), `question` (text in the
+draft's `language`), `question_tr`, `question_en` (both always filled), `input_type`
+(`"number"` | `"choice"` | `"multi_choice"`), `options` (empty for `number`).
+
+**`FollowUpOption`:** `value`, `label_tr`, `label_en`. Values equal the enum values
+(`UsageType`, `FuelType`, `BodyType`, `manual`/`automatic`). The special value `"any"`
+means "no preference" ("Fark etmez" / "No preference"): the frontend sends `null` for
+single-value fields (`usage_type`, `transmission`) and `[]` for list fields
+(`fuel_types`, `body_types`).
+
+> [!WARNING]
+> **Known limitation:** the parser cannot tell "transmission doesn't matter" (`vites fark etmez`)
+> from "not mentioned" — both give `transmission: null`, so the transmission question may be
+> asked even though the user already said they don't care. The same holds for fuel and body types.
 
 > [!TIP]
 > **Workflow (FR-05):**  
