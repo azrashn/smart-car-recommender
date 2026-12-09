@@ -147,3 +147,35 @@ Menüdeki dil seçici (TR / English) anketin tüm metinlerini, hata mesajların�
 | **5.8** | Gönderilen dil | Dili English yapıp formu gönderin; `JSON.parse(sessionStorage.getItem("automatch.preference")).language` değerine bakın. | Değer `"en"` olmalıdır (TR seçiliyken `"tr"`). | [ ] |
 | **5.9** | Kalıcılık | Dili English yapıp sayfayı yenileyin, sonra `results.html`'e geçin. | Dil korunmalı; konsolda hata veya eksik anahtar uyarısı olmamalıdır. | [ ] |
 | **5.10** | Mobil (375px) | Dili English yapıp 375px genişlikte adımları gezin. | Daha uzun İngilizce metinlerde yatay kaydırma çıkmamalı, dokunma alanları ≥ 44px kalmalıdır. | [ ] |
+
+---
+
+## 6. Serbest Metin Sekmesi (FR-04, FR-05)
+
+Sunucuyu AI kapalı başlatın (`AI_PROVIDER=none`), böylece her yanıt `method: "rule"` olur:
+
+```powershell
+$env:AI_PROVIDER = "none"; python -m uvicorn app.main:app --port 8000
+```
+
+Tarayıcıda `http://127.0.0.1:8000/survey.html` açın; başlangıçta `sessionStorage` ve `localStorage["automatch.lang"]` temiz olsun.
+
+| Test No | Senaryo | Yapılacak İşlem | Beklenen Sonuç | Durum |
+|---|---|---|---|---|
+| **6.1** | Sekmeler | "Serbest metin" sekmesine tıklayın; `←` `→` `Home` `End` tuşlarını deneyin; sayfayı yenileyin. | Seçili sekme `aria-selected="true"`; oklar sekmeler arasında geçer; yenilemeden sonra son seçilen sekme açılır. Form sekmesi eskisi gibi çalışır. | [ ] |
+| **6.2** | Boş metin | Metin alanı boşken "Tercihleri çıkar"a basın. | İstek gitmez; alanın altında `"Lütfen aramak istediğiniz aracı yazın."` çıkar. | [ ] |
+| **6.3** | Sayaç | Birkaç karakter yazın. | Sayaç `n / 2.000` biçiminde güncellenir; 2000. karakterden sonra yazılamaz. | [ ] |
+| **6.4** | Bütçesiz cümle | `otomatik az yakan bir SUV istiyorum` yazıp "Tercihleri çıkar"a basın. | Buton yüklenirken devre dışı ve "Çıkarılıyor…" olur. "Anladığımız tercihler" kartında `Yöntem: Kural tabanlı`, Vites: Otomatik, Kasa: SUV, Yakıt Ekonomisi: Yüksek (3) görünür. "Eksik bilgi" altında bütçe (sayı), kullanım ve yakıt soruları gelir. | [ ] |
+| **6.5** | Bütçe zorunlu | Bütçe sorusunu boş bırakıp "Onayla ve önerileri göster"e basın. | Yönlendirme olmaz; bütçe sorusunun altında `"Maksimum bütçe zorunludur."` çıkar ve odak o alana gider. | [ ] |
+| **6.6** | Cevaplama | Bütçeye `1500000` yazın (`1.500.000` olmalı, altında `1,5 milyon TL`), kullanımda "Şehir içi", yakıtta "Dizel" seçin. | Kart cevaplarla anında güncellenir (Maksimum Bütçe, Kullanım Amacı, Yakıt Tipleri). | [ ] |
+| **6.7** | "Fark etmez" | Yakıt sorusunda "Dizel"i seçip ardından "Fark etmez"i seçin; sonra tekrar "Benzin"i seçin. | "Fark etmez" seçilince diğerleri kalkar, kartta `Yakıt Tipleri: Fark etmez` olur; başka seçim yapılınca "Fark etmez" kalkar. Tek seçimli soruda (kullanım) "Fark etmez" alanı `null` yapar (kartta `Belirtilmedi`). | [ ] |
+| **6.8** | Onay | 6.6'daki cevaplarla "Onayla ve önerileri göster"e basın. | Buton "Kaydediliyor..." olur, `results.html` açılır; `JSON.parse(sessionStorage.getItem("automatch.preference"))` içinde `budget_max_try: 1500000`, `usage_type: "city"`, `fuel_types: ["diesel"]`, `body_types: ["suv"]`, `transmission: "automatic"` bulunur. | [ ] |
+| **6.9** | Tam cümle | Yeni metin: `1,5 milyona kadar dizel sedan, şehir içi` → "Tercihleri çıkar". | Bütçe, kullanım, yakıt ve kasa kartta dolu; bütçe ve kullanım soruları **sorulmaz** (yalnızca eksik olanlar: vites, yıllık km). Sorular boş bırakılarak doğrudan onaylanabilir; `results.html` açılır. | [ ] |
+| **6.10** | Formda düzenle | 6.9'daki kartta "Formda düzenle"ye basın. | Form sekmesi açılır, Adım 1'e gidilir. Bütçe `1.500.000`, Kullanım "Şehir İçi", Yakıt "Dizel", Kasa "Sedan" dolu gelir; diğer alanlar varsayılandır. Adımlar arasında gezilip her alan düzenlenebilir ve gönderilebilir. | [ ] |
+| **6.11** | Dil değişimi (EN) | Kart ve sorular açıkken menüden "English"i seçin. | Kart etiketleri, `Method: Rule-based`, soru metinleri, seçenekler ("City", "No preference"), butonlar ve sayaç (`35 / 2,000`) İngilizceye döner; yazılan metin, girilen bütçe (`1,500,000`) ve seçili seçenekler korunur. | [ ] |
+| **6.12** | EN ile uçtan uca | Dili English yapıp `fuel efficient SUV under 2 million` yazın; çıkarın, sorulara cevap verip onaylayın. | İstek `language: "en"` ile gider; sorular İngilizcedir; kaydedilen tercihte `language` değeri `"en"` olur. | [ ] |
+| **6.13** | AI kapalı | Sunucu `AI_PROVIDER=none` iken (veya `GEMINI_API_KEY` yokken) herhangi bir metni çıkarın. | Hata çıkmaz; kart başlığında `Yöntem: Kural tabanlı` (EN: `Method: Rule-based`) yazar. AI açıkken `Yapay zekâ` / `AI` yazmalıdır. | [ ] |
+| **6.14** | Hata durumları | (a) Çıkarma isteği başarısız olsun (sunucuyu kapatın). (b) Çıkarma sonrası sunucuyu kapatıp onaylayın. | (a) Kırmızı `"Tercihler şu anda çıkarılamadı..."` uyarısı, buton eski haline döner, metin korunur. (b) Formdaki gibi sarı uyarı + "Sonuçlara Devam Et"; tercih `sessionStorage`'a yerel olarak yazılır, otomatik yönlenme olmaz. | [ ] |
+| **6.15** | Mobil (375px) | Serbest metin sekmesini 375px genişlikte gezin. | Yatay kaydırma çıkmaz; kart, soru seçenekleri ve butonlar (≥ 44px, tam genişlik) düzgün sığar. | [ ] |
+| **6.16** | Konsol | Tüm senaryolar boyunca konsolu izleyin. | Hata veya eksik i18n anahtarı uyarısı olmaz (API kapalıyken beklenen `AutoMatch: ... unavailable` uyarısı hariç). | [ ] |
+
