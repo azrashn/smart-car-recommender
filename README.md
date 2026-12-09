@@ -131,7 +131,7 @@ GEMINI_API_KEY=buraya-anahtar
 
 ## Kullanım
 
-<!-- TODO (T17): Adım adım kullanım + ekran görüntüleri. Ayrıntılı kılavuz: docs/user-guide.md -->
+📖 Ayrıntılı kullanım kılavuzu (ekran görüntüleriyle): [docs/user-guide.md](docs/user-guide.md) · [English](docs/user-guide.en.md)
 
 1. **Ana sayfa:** "Ankete başla" ile tercih girin ya da "Kataloğa göz at" ile bütün araçları inceleyin. Sağ üstteki seçiciden dili (Türkçe/English) değiştirebilirsiniz.
 2. **Anket:** Bütçenizi, kullanım tipinizi ve önceliklerinizi girin. Serbest metinle tercih şu an API üzerinden çalışır: `POST /api/preferences/text`, örnek metin: *"Şehir içinde kullanacağım, otomatik vites olsun, az yaksın, bütçem 1,5 milyon TL."* (<http://127.0.0.1:8000/docs> üzerinden denenebilir).

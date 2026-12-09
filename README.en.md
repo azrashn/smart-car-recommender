@@ -131,7 +131,7 @@ With `AI_PROVIDER=none` (default), rule-based and template fallbacks are used.
 
 ## Usage
 
-<!-- TODO (T17): step-by-step usage with screenshots. Full guide: docs/user-guide.md -->
+📖 Step-by-step user guide (with screenshots): [docs/user-guide.en.md](docs/user-guide.en.md) · [Türkçe](docs/user-guide.md)
 
 1. **Home:** choose "Start the survey" to enter preferences or "Browse the catalog" to see every vehicle. Switch the language (Türkçe/English) from the selector at the top right.
 2. **Questionnaire:** enter your budget, usage and priorities. Free-text preferences currently work through the API: `POST /api/preferences/text`, for example *"Şehir içinde kullanacağım, otomatik vites olsun, az yaksın, bütçem 1,5 milyon TL."* (try it at <http://127.0.0.1:8000/docs>).
