@@ -29,11 +29,11 @@ MAX_SUGGESTIONS_IN_TEXT = 3
 # Constraint names used by the engine filters (app/engine/filters.py).
 CONSTRAINT_LABELS: dict[str, dict[str, str]] = {
     "tr": {
-        "budget_max": "bütçe üst sınırı",
-        "transmission": "vites türü",
-        "fuel_type": "yakıt türü",
-        "fuel_types": "yakıt türü",
-        "seats_min": "en az koltuk sayısı",
+        "budget_max": "maksimum bütçe",
+        "transmission": "vites tipi",
+        "fuel_type": "yakıt tipi",
+        "fuel_types": "yakıt tipi",
+        "seats_min": "minimum koltuk sayısı",
         "body_type": "kasa tipi",
         "body_types": "kasa tipi",
     },
@@ -167,19 +167,30 @@ def build_conflict_template(report: ConflictReport, language: str = "tr") -> str
     return " ".join(parts)
 
 
-def conflict_facts(report: ConflictReport) -> dict:
-    """The only data sent to the model: values already computed by M3."""
+def conflict_facts(report: ConflictReport, language: str = "tr") -> dict:
+    """The only data sent to the model: values already computed by M3.
+
+    Labels and values are localized and formatted exactly as in the template
+    ("1.740.000 TL", "vites tipi"), so the model never sees raw keys such as
+    ``budget_max`` or ``"any"`` and cannot print them.
+    """
+    lang = normalize_language(language)
+    suggestions = []
+    for s in report.suggestions[:MAX_SUGGESTIONS_IN_TEXT]:
+        item = {
+            "constraint": _constraint_label(s.constraint, lang),
+            "current_value": _suggestion_value(s.constraint, s.current_value, lang),
+            "remove_constraint": _removes_constraint(s.suggested_value),
+            "additional_matches_unlocked": s.additional_matches_unlocked,
+        }
+        if not item["remove_constraint"]:
+            item["suggested_value"] = _suggestion_value(s.constraint, s.suggested_value, lang)
+        suggestions.append(item)
     return {
-        "conflicting_constraints": report.conflicting_constraints,
-        "suggestions": [
-            {
-                "constraint": s.constraint,
-                "current_value": s.current_value,
-                "suggested_value": s.suggested_value,
-                "additional_matches_unlocked": s.additional_matches_unlocked,
-            }
-            for s in report.suggestions[:MAX_SUGGESTIONS_IN_TEXT]
+        "conflicting_constraints": [
+            _constraint_label(name, lang) for name in report.conflicting_constraints
         ],
+        "suggestions": suggestions,
     }
 
 
@@ -191,7 +202,7 @@ def explain_conflict(
 ) -> Explanation:
     """Explain a conflict report; falls back to the template on any AI issue."""
     lang = normalize_language(language)
-    facts = conflict_facts(report)
+    facts = conflict_facts(report, lang)
     return generate_or_fallback(
         provider or get_provider(),
         operation="conflict_explanation",
