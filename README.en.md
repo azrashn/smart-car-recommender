@@ -134,7 +134,7 @@ With `AI_PROVIDER=none` (default), rule-based and template fallbacks are used.
 📖 Step-by-step user guide (with screenshots): [docs/user-guide.en.md](docs/user-guide.en.md) · [Türkçe](docs/user-guide.md)
 
 1. **Home:** choose "Start the survey" to enter preferences or "Browse the catalog" to see every vehicle. Switch the language (Türkçe/English) from the selector at the top right.
-2. **Survey:** enter your budget, usage and priorities. Free-text preferences currently work through the API: `POST /api/preferences/text`, for example *"I want an automatic SUV under 2 million TL"* (Turkish text works too) (try it at <http://127.0.0.1:8000/docs>).
+2. **Survey:** enter your budget, usage and priorities. Instead of filling in the form, you can also describe the car you want in your own words on the "Free text" tab, for example *"I want an automatic SUV under 2 million TL"* (Turkish text works too). You are asked for the missing information, and after you confirm you are taken to the results page. To try the API directly: `POST /api/preferences/text` (<http://127.0.0.1:8000/docs>).
 3. **Results:** the top 5 vehicles with score, strengths, weaknesses and an explanation. If nothing matches, the page shows which preferences conflict and what could be relaxed.
 4. **Compare:** select up to 3 vehicles and compare them side by side.
 5. **Scenario Lab:** change annual mileage, fuel price and priorities and watch the ranking update.

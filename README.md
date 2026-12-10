@@ -134,7 +134,7 @@ GEMINI_API_KEY=buraya-anahtar
 📖 Ayrıntılı kullanım kılavuzu (ekran görüntüleriyle): [docs/user-guide.md](docs/user-guide.md) · [English](docs/user-guide.en.md)
 
 1. **Ana sayfa:** "Ankete başla" ile tercih girin ya da "Kataloğa göz at" ile bütün araçları inceleyin. Sağ üstteki seçiciden dili (Türkçe/English) değiştirebilirsiniz.
-2. **Anket:** Bütçenizi, kullanım tipinizi ve önceliklerinizi girin. Serbest metinle tercih şu an API üzerinden çalışır: `POST /api/preferences/text`, örnek metin: *"Şehir içinde kullanacağım, otomatik vites olsun, az yaksın, bütçem 1,5 milyon TL."* (<http://127.0.0.1:8000/docs> üzerinden denenebilir).
+2. **Anket:** Bütçenizi, kullanım tipinizi ve önceliklerinizi girin. Formu doldurmak yerine "Serbest metin" sekmesinde aradığınız aracı kendi cümlelerinizle de yazabilirsiniz, örnek metin: *"Şehir içinde kullanacağım, otomatik vites olsun, az yaksın, bütçem 1,5 milyon TL."* Eksik kalan bilgiler size sorulur; onayladıktan sonra sonuçlar sayfasına gidilir. API'yi doğrudan denemek için: `POST /api/preferences/text` (<http://127.0.0.1:8000/docs>).
 3. **Sonuçlar:** İlk 5 araç; skor, güçlü ve zayıf yanlar ve açıklamayla listelenir. Hiç araç kalmazsa hangi tercihlerin çeliştiği ve neyin gevşetilebileceği gösterilir.
 4. **Karşılaştır:** En fazla 3 aracı seçip yan yana karşılaştırın.
 5. **Scenario Lab:** Yıllık km, yakıt fiyatı ve öncelikleri değiştirip sıralamanın nasıl değiştiğini görün.
