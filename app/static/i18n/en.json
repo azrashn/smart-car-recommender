@@ -237,7 +237,6 @@
   "survey": {
     "page_title": "AutoMatch — Car Preference Survey",
     "progress_label": "Survey progress",
-    "heading": "Vehicle preference survey",
     "step_indicator": "Step {step} / {total}",
     "step1_heading": "Set Your Budget",
     "step2_heading": "Usage Profile",
