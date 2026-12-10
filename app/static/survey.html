@@ -12,8 +12,18 @@
   <header class="site-header" data-site-nav></header>
 
   <main class="survey-main">
-    <h1 class="visually-hidden" data-i18n="survey.heading">Araç tercih anketi</h1>
     <div class="survey-card">
+
+      <h1 class="survey-title" data-i18n="survey.freeText.heading">Araç tercih anketi</h1>
+
+      <!-- Tabs: Form | Serbest metin -->
+      <div class="survey-tabs" role="tablist" aria-label="Tercih giriş yöntemi" data-i18n-attr="aria-label:survey.freeText.tabsLabel">
+        <button type="button" role="tab" id="tabForm" class="survey-tab" aria-selected="true" aria-controls="panelForm" tabindex="0" data-i18n="survey.freeText.tabForm">Form</button>
+        <button type="button" role="tab" id="tabText" class="survey-tab" aria-selected="false" aria-controls="panelText" tabindex="-1" data-i18n="survey.freeText.tabText">Serbest metin</button>
+      </div>
+
+      <!-- Form tab -->
+      <div id="panelForm" role="tabpanel" aria-labelledby="tabForm">
 
       <!-- Progress / Stepper Header -->
       <div class="progress-container">
@@ -376,6 +386,52 @@
         </div>
 
       </form>
+
+      </div><!-- /#panelForm -->
+
+      <!-- Free-text tab -->
+      <div id="panelText" role="tabpanel" aria-labelledby="tabText" hidden>
+        <div id="ftAlert" class="alert-box" role="alert" aria-live="polite">
+          <div id="ftAlertMessage"></div>
+          <div class="alert-actions" id="ftAlertActions" style="display: none;">
+            <a href="results.html" class="btn btn-primary" data-i18n="survey.btn_continue_to_results">Sonuçlara Devam Et</a>
+          </div>
+        </div>
+
+        <p class="step-description" data-i18n="survey.freeText.intro">İstediğiniz aracı kendi cümlelerinizle anlatın; tercihlerinizi sizin için çıkaralım.</p>
+
+        <div class="form-group">
+          <label for="ftText" class="form-label" data-i18n="survey.freeText.textLabel">Ne aradığınızı yazın</label>
+          <span class="form-hint" data-i18n="survey.freeText.textHint">Bütçe, kullanım, yakıt ve kasa tipi gibi bilgileri yazabilirsiniz.</span>
+          <textarea id="ftText" class="form-input ft-textarea" rows="5" maxlength="2000" placeholder="Örn: 1,5 milyona kadar, şehir içinde kullanacağım, otomatik vites, az yakan bir SUV arıyorum." data-i18n-attr="placeholder:survey.freeText.placeholder"></textarea>
+          <div class="ft-counter" id="ftCounter">0 / 2.000</div>
+          <div class="form-error" id="ftTextError" aria-live="polite"></div>
+        </div>
+
+        <button type="button" id="btnExtract" class="btn btn-primary" data-i18n="survey.freeText.btnExtract">Tercihleri çıkar</button>
+
+        <div id="ftResult" class="ft-result" hidden>
+          <section class="summary-section ft-card" aria-labelledby="ftCardTitle">
+            <div class="summary-header">
+              <h3 id="ftCardTitle" tabindex="-1" data-i18n="survey.freeText.cardTitle">Anladığımız tercihler</h3>
+              <span class="ft-method" id="ftMethod"></span>
+            </div>
+            <p class="form-hint" id="ftCardEmpty" data-i18n="survey.freeText.cardEmpty" hidden>Metinden belirgin bir tercih çıkaramadık. Aşağıdaki soruları yanıtlayabilir veya formu kullanabilirsiniz.</p>
+            <div id="ftCardBody"></div>
+          </section>
+
+          <section class="ft-followup" id="ftFollowUp" aria-labelledby="ftFollowUpTitle" hidden>
+            <h3 id="ftFollowUpTitle" data-i18n="survey.freeText.followUpTitle">Eksik bilgi</h3>
+            <p class="step-description" data-i18n="survey.freeText.followUpHint">Daha iyi öneriler için aşağıdaki sorulara yanıt verin. İsterseniz "Fark etmez" seçebilirsiniz.</p>
+            <div id="ftQuestions"></div>
+          </section>
+
+          <div class="ft-actions">
+            <button type="button" id="btnFtEdit" class="btn btn-secondary" data-i18n="survey.freeText.btnEdit">Formda düzenle</button>
+            <button type="button" id="btnFtConfirm" class="btn btn-primary" data-i18n="survey.freeText.btnConfirm">Onayla ve önerileri göster</button>
+          </div>
+        </div>
+      </div>
     </div>
   </main>
 

@@ -237,7 +237,6 @@
   "survey": {
     "page_title": "AutoMatch — Araç Tercih Anketi",
     "progress_label": "Anket İlerlemesi",
-    "heading": "Araç tercih anketi",
     "btn_continue_to_results": "Sonuçlara Devam Et",
     "step1": {
       "title": "Ne kadarlık bir bütçe ayırdınız?",
@@ -404,6 +403,32 @@
       "million": "{n} milyon TL",
       "thousand": "{n} bin TL",
       "plain": "{n} TL"
+    },
+    "freeText": {
+      "heading": "Araç tercih anketi",
+      "tabsLabel": "Tercih giriş yöntemi",
+      "tabForm": "Form",
+      "tabText": "Serbest metin",
+      "intro": "İstediğiniz aracı kendi cümlelerinizle anlatın; tercihlerinizi sizin için çıkaralım.",
+      "textLabel": "Ne aradığınızı yazın",
+      "textHint": "Bütçe, kullanım, yakıt ve kasa tipi gibi bilgileri yazabilirsiniz.",
+      "placeholder": "Örn: 1,5 milyona kadar, şehir içinde kullanacağım, otomatik vites, az yakan bir SUV arıyorum.",
+      "counter": "{n} / {max}",
+      "btnExtract": "Tercihleri çıkar",
+      "extracting": "Çıkarılıyor…",
+      "errorEmpty": "Lütfen aramak istediğiniz aracı yazın.",
+      "errorTooLong": "Metin en fazla {max} karakter olabilir.",
+      "extractFailed": "Tercihler şu anda çıkarılamadı. Lütfen tekrar deneyin veya formu kullanın.",
+      "cardTitle": "Anladığımız tercihler",
+      "method": "Yöntem: {method}",
+      "methodAi": "Yapay zekâ",
+      "methodRule": "Kural tabanlı",
+      "cardEmpty": "Metinden belirgin bir tercih çıkaramadık. Aşağıdaki soruları yanıtlayabilir veya formu kullanabilirsiniz.",
+      "priorities": "Öncelikler:",
+      "followUpTitle": "Eksik bilgi",
+      "followUpHint": "Daha iyi öneriler için aşağıdaki sorulara yanıt verin. İsterseniz \"Fark etmez\" seçebilirsiniz.",
+      "btnConfirm": "Onayla ve önerileri göster",
+      "btnEdit": "Formda düzenle"
     }
   },
   "catalog": {

@@ -237,7 +237,6 @@
   "survey": {
     "page_title": "AutoMatch — Car Preference Survey",
     "progress_label": "Survey progress",
-    "heading": "Vehicle preference survey",
     "step_indicator": "Step {step} / {total}",
     "step1_heading": "Set Your Budget",
     "step2_heading": "Usage Profile",
@@ -404,6 +403,32 @@
       "million": "{n} million TL",
       "thousand": "{n} thousand TL",
       "plain": "{n} TL"
+    },
+    "freeText": {
+      "heading": "Car preference survey",
+      "tabsLabel": "How to enter your preferences",
+      "tabForm": "Form",
+      "tabText": "Free text",
+      "intro": "Describe the car you want in your own words and we will pick out your preferences.",
+      "textLabel": "Describe what you are looking for",
+      "textHint": "You can mention budget, usage, fuel type, body type and more.",
+      "placeholder": "e.g. Up to 1.5 million, city driving, automatic, a fuel-efficient SUV.",
+      "counter": "{n} / {max}",
+      "btnExtract": "Extract preferences",
+      "extracting": "Extracting…",
+      "errorEmpty": "Please describe the car you are looking for.",
+      "errorTooLong": "The text can be at most {max} characters.",
+      "extractFailed": "Preferences could not be extracted right now. Please try again or use the form.",
+      "cardTitle": "What we understood",
+      "method": "Method: {method}",
+      "methodAi": "AI",
+      "methodRule": "Rule-based",
+      "cardEmpty": "We could not find a clear preference in your text. You can answer the questions below or use the form.",
+      "priorities": "Priorities:",
+      "followUpTitle": "Missing information",
+      "followUpHint": "Answer the questions below for better recommendations. You can pick \"No preference\" if you like.",
+      "btnConfirm": "Confirm and show recommendations",
+      "btnEdit": "Edit in form"
     }
   },
   "catalog": {

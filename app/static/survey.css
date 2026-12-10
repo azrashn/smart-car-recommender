@@ -23,6 +23,52 @@
   padding: 2rem;
 }
 
+.survey-title {
+  font-size: var(--font-size-xl);
+  margin: 0 0 1rem;
+}
+
+/* Tabs (Form | Serbest metin) */
+.survey-tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.survey-tab {
+  flex: 1;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+  cursor: pointer;
+}
+
+.survey-tab:hover {
+  color: var(--color-primary);
+  background-color: var(--color-hover-bg);
+}
+
+.survey-tab[aria-selected="true"] {
+  color: var(--color-primary);
+  border-bottom-color: var(--color-primary);
+}
+
+.survey-tab:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.survey-card [hidden] {
+  display: none !important;
+}
+
 /* Progress & Stepper */
 .progress-container {
   margin-bottom: 2rem;
@@ -299,6 +345,72 @@
   border-top: 1px solid var(--color-border);
 }
 
+/* Free-text tab */
+#ftAlert {
+  display: none;
+}
+
+.ft-textarea {
+  resize: vertical;
+  min-height: 7rem;
+  font-family: inherit;
+}
+
+.ft-counter {
+  text-align: right;
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+  margin-top: 0.25rem;
+}
+
+.ft-result {
+  margin-top: 1.5rem;
+}
+
+.ft-method {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  background-color: var(--color-primary-light);
+  border-radius: 9999px;
+  padding: 0.125rem 0.625rem;
+}
+
+.ft-card .summary-item-val {
+  text-align: right;
+  overflow-wrap: anywhere;
+  padding-left: 1rem;
+}
+
+.ft-followup {
+  margin-top: 1.5rem;
+}
+
+.ft-followup h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
+
+.ft-question {
+  border: 0;
+  padding: 0;
+  margin: 0 0 1.25rem;
+  min-width: 0;
+}
+
+.ft-question legend {
+  padding: 0;
+}
+
+.ft-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-border);
+}
+
 /* Responsive adjustments */
 @media (max-width: 600px) {
   .survey-card {
@@ -311,6 +423,15 @@
   }
 
   .wizard-actions .btn {
+    width: 100%;
+  }
+
+  .ft-actions {
+    flex-direction: column-reverse;
+  }
+
+  .ft-actions .btn,
+  #btnExtract {
     width: 100%;
   }
 }

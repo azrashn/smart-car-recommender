@@ -88,8 +88,19 @@ Kısıtlar araçları eler, öncelikler ise kalan araçların **sıralamasını*
 Seçimlerinizin özeti görünür. Bir şeyi değiştirmek için ilgili bölümün yanındaki **Düzenle**'ye basın; o adıma dönersiniz. Her şey doğruysa **Önerileri Gör**'e basın; sonuçlar sayfası açılır.
 
 > **Not:** Anket yarıda kalırsa seçimleriniz bu tarayıcı sekmesinde geçici olarak saklanır. Sekmeyi kapatınca silinir.
->
-> Arayüzde serbest metinle ("şehir içinde, otomatik, az yakan…") tercih girişi yoktur; tercihler yalnızca anketle alınır.
+
+### Serbest metinle anlatma
+
+Anket sayfasının üstündeki **Serbest metin** sekmesiyle tercihlerinizi kendi cümlelerinizle de anlatabilirsiniz ("1,5 milyona kadar, şehir içinde, otomatik, az yakan bir SUV…").
+
+![Anket, serbest metin](img/user-guide/13-survey-free-text.png)
+
+1. **Yazın:** ne aradığınızı metin alanına yazın (en fazla 2000 karakter).
+2. **Tercihleri çıkar**'a basın. "Anladığımız tercihler" kartında metinden çıkarılan değerler ve çıkarma yöntemi görünür.
+3. **Eksik soruları cevaplayın:** metinde olmayan bilgiler (ör. bütçe, kullanım, yakıt) için sorular çıkar. İsterseniz "Fark etmez" seçebilirsiniz. **Bütçe zorunludur.**
+4. **Onaylayın:** **Onayla ve önerileri göster** sonuçlar sayfasını açar. Her alanı kendiniz ayarlamak isterseniz **Formda düzenle**'ye basın; değerler 5 adımlı forma dolu gelir.
+
+> **Not:** Yapay zekâ kapalıyken ya da ulaşılamazken çıkarma **kural tabanlı** çalışır; kartta "Yöntem: Kural tabanlı" yazar. Yalnızca bilinen ifadeleri tanır, anlaşılmayan bilgiyi boş bırakıp size sorar.
 
 ## 4. Sonuçlar
 
