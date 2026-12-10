@@ -46,5 +46,14 @@
 
 @media (max-width: 600px) {
   .compare-form .btn { width: 100%; }
+  /* Narrow label column that stays in view while the vehicle columns scroll. */
+  .compare-table { min-width: 28rem; }
+  .compare-table th, .compare-table td { padding: 0.6rem var(--space-2); }
+  .compare-table tbody th {
+    width: 7rem; position: sticky; left: 0; z-index: 1;
+    background-color: var(--color-surface); font-size: var(--font-size-sm);
+    box-shadow: 1px 0 0 var(--color-border-subtle);
+  }
+  .compare-table thead th:first-child { position: sticky; left: 0; z-index: 1; }
   .compare-charts-grid { grid-template-columns: 1fr; }
 }
