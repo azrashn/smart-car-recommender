@@ -30,7 +30,7 @@ Tarayıcıda açın:
 
 | Test No | Senaryo | Yapılacak İşlem | Beklenen Sonuç | Durum |
 |---|---|---|---|---|
-| **1.1** | Boş Maksimum Bütçe | "Maksimum Bütçe" alanını boş bırakıp "İleri" butonuna tıklayın. | İlerleme engellenmeli; alan kırmızı olmalı ve altında `"Maksimum bütçe zorunludur."` hata mesajı çıkmalıdır. | [ ] |
+| **1.1** | Boş Maksimum Bütçe | "Maksimum bütçe" alanını boş bırakıp "İleri" butonuna tıklayın. | İlerleme engellenmeli; alan kırmızı olmalı ve altında `"Maksimum bütçe zorunludur."` hata mesajı çıkmalıdır. | [ ] |
 | **1.2** | Negatif / 0 Bütçe | Maksimum bütçeye `-1000` veya `0` girip "İleri"ye tıklayın. | İlerleme engellenmeli; `"Maksimum bütçe 0'dan büyük bir tamsayı olmalıdır."` hatası gösterilmelidir. | [ ] |
 | **1.3** | Minimum > Maksimum | Maksimum: `1.000.000`, Minimum: `1.500.000` girip "İleri"ye tıklayın. | `"Minimum bütçe maksimum bütçeden büyük olamaz."` hatası gösterilmelidir. | [ ] |
 | **1.4** | Minimum Bütçe 0 | Maksimum: `1.500.000`, Minimum: `0` girip "İleri"ye tıklayın. | Hata vermemeli, Adım 2'ye geçmelidir (şema 0 tabanına izin verir). | [ ] |
@@ -45,7 +45,7 @@ Tarayıcıda açın:
 
 | Test No | Senaryo | Yapılacak İşlem | Beklenen Sonuç | Durum |
 |---|---|---|---|---|
-| **2.1** | Kullanım Tipi Seçimi | "Şehir İçi", "Uzun Yol", "Karma" veya "Aile" kartlarına tıklayın. | Seçilen kart mavi vurgulanmalı (`selected`), diğerleri kalkmalıdır. | [ ] |
+| **2.1** | Kullanım Tipi Seçimi | "Şehir içi", "Uzun yol", "Karma" veya "Aile" kartlarına tıklayın. | Seçilen kart mavi vurgulanmalı (`selected`), diğerleri kalkmalıdır. | [ ] |
 | **2.2** | Seçim Yapmadan Geçiş | Kullanım tipini seçmeden ve km girmeden "İleri"ye tıklayın. | Her iki alan da opsiyonel olduğundan hata vermeden Adım 3'e geçmelidir. | [ ] |
 | **2.3** | Düşük Yıllık km (<1.000) | Yıllık km alanına `500` yazıp "İleri"ye tıklayın. | `"Yıllık km 1.000 ile 200.000 arasında olmalıdır."` hatası gösterilmeli, geçiş engellenmelidir. | [ ] |
 | **2.4** | Yüksek Yıllık km (>200.000) | Yıllık km alanına `250000` yazıp "İleri"ye tıklayın. | Aynı şekilde aralık hatası gösterilmelidir. | [ ] |
@@ -58,7 +58,7 @@ Tarayıcıda açın:
 
 | Test No | Senaryo | Yapılacak İşlem | Beklenen Sonuç | Durum |
 |---|---|---|---|---|
-| **3.1** | Vites Tipi | "Fark Etmez", "Manuel" ve "Otomatik" kartlarına tıklayın. | Tekil seçim yapılabilmeli, varsayılan "Fark Etmez" (`null`) olmalıdır. | [ ] |
+| **3.1** | Vites Tipi | "Fark etmez", "Manuel" ve "Otomatik" kartlarına tıklayın. | Tekil seçim yapılabilmeli, varsayılan "Fark etmez" (`null`) olmalıdır. | [ ] |
 | **3.2** | Yakıt Tipleri (Çoklu) | "Benzin" ve "Hibrit" kartlarını seçin. | Birden fazla kart aynı anda seçili (`selected`) olabilmelidir. | [ ] |
 | **3.3** | Kasa Tipleri (Çoklu) | "SUV" seçin, ardından seçim yapmadan bırakmayı deneyin. | Hiçbiri seçilmezse boş liste (`[]`) = "Fark etmez" sayılmalıdır. | [ ] |
 | **3.4** | Koltuk Sayısı Sınırları | Koltuk alanına `1` veya `10` girip "İleri"ye tıklayın. | `"Koltuk sayısı 2 ile 9 arasında olmalıdır."` hatası gösterilmelidir. | [ ] |
@@ -70,8 +70,8 @@ Tarayıcıda açın:
 
 | Test No | Senaryo | Yapılacak İşlem | Beklenen Sonuç | Durum |
 |---|---|---|---|---|
-| **4.1** | Varsayılan Değerler | Adım 4 açıldığında 5 kriterin (Yakıt, İç Hacim, Performans, Fiyat, Güvenlik) butonlarını inceleyin. | Tüm kriterlerde "Orta" butonu mavi aktif (`active`) olmalıdır. | [ ] |
-| **4.2** | Değer Değiştirme | Yakıt Ekonomisi için "Yüksek", Performans için "Düşük" butonuna tıklayın. | İlgili buton aktifleşmeli, önceki buton pasife dönmelidir. | [ ] |
+| **4.1** | Varsayılan Değerler | Adım 4 açıldığında 5 kriterin (Yakıt ekonomisi, İç hacim, Performans, Bütçe uyumu, Güvenlik) butonlarını inceleyin. | Tüm kriterlerde "Orta" butonu mavi aktif (`active`) olmalıdır. | [ ] |
+| **4.2** | Değer Değiştirme | Yakıt ekonomisi için "Yüksek", Performans için "Düşük" butonuna tıklayın. | İlgili buton aktifleşmeli, önceki buton pasife dönmelidir. | [ ] |
 | **4.3** | İleri Geçiş | "İleri" butonuna tıklayın. | Adım 5 (Özet) ekranına geçmeli, ilerleme çubuğu %100 olmalıdır. | [ ] |
 
 ---
@@ -80,7 +80,7 @@ Tarayıcıda açın:
 
 | Test No | Senaryo | Yapılacak İşlem | Beklenen Sonuç | Durum |
 |---|---|---|---|---|
-| **5.1** | Özet Doğruluğu | Özet kartlarındaki değerleri inceleyin. | Önceki adımlarda girilen değerler biçimlendirilmiş olarak (örn: `1.500.000 TL`, `Şehir İçi`, `SUV`, `Yüksek (3)`) görünmelidir. | [ ] |
+| **5.1** | Özet Doğruluğu | Özet kartlarındaki değerleri inceleyin. | Önceki adımlarda girilen değerler biçimlendirilmiş olarak (örn: `1.500.000 TL`, `Şehir içi`, `SUV`, `Yüksek (3)`) görünmelidir. | [ ] |
 | **5.2** | "Düzenle" ile Adıma Dönüş | "Bütçe" başlığındaki "Düzenle" butonuna tıklayın. | Sayfa Adım 1'e dönmeli, önceki girilen değerler formda korunmalıdır. | [ ] |
 | **5.3** | Geri / İleri Butonları | "Geri" butonuna basarak adım adım geri gidin, "İleri" ile özet ekranına dönün. | Veri kaybı olmadan adımlar arasında gezilebilmelidir. | [ ] |
 
@@ -99,7 +99,7 @@ Tarayıcıda açın:
 
 ### Senaryo B: 404 / Ağ Hatası Durumu (Dayanıklılık Testi)
 
-1. Adım 5'te "Önerileri Gör" butonuna tıklayın (T12 henüz yazılmadığı için backend 404 veya bağlantı hatası verecektir).
+1. Adım 5'te "Önerileri gör" butonuna tıklayın (T12 henüz yazılmadığı için backend 404 veya bağlantı hatası verecektir).
 2. **Beklenen Sonuç:**
    - Sayfa ÇÖKMEMELİDİR.
    - Konsolda `AutoMatch: /api/preferences/form unavailable...` uyarısı yazmalıdır.
@@ -142,7 +142,7 @@ Menüdeki dil seçici (TR / English) anketin tüm metinlerini, hata mesajların�
 | **5.3** | Girilen değerler | Maksimum bütçeye `1500000`, minimuma `800000` yazın; dili TR ↔ EN değiştirin. | Değerler silinmemeli, ayraç dile uymalıdır (`1.500.000` ↔ `1,500,000`). Önizleme `"1,5 milyon TL"` ↔ `"1.5 million TL"` olmalıdır. | [ ] |
 | **5.4** | Görünen hata | Maksimum bütçeyi boş bırakıp "İleri"ye tıklayın, sonra dili değiştirin. | Hata mesajı yeni dilde yeniden yazılmalı, alan kırmızı kalmalıdır. Aynısını min > max ve yıllık km `500` için de deneyin (`1.000` ↔ `1,000`). | [ ] |
 | **5.5** | Adım başlığı | Her adımda dili değiştirin. | "Adım 2 / 5" ↔ "Step 2 / 5" ve adım başlığı değişmeli; adım ve seçili kartlar/öncelikler korunmalıdır. | [ ] |
-| **5.6** | Özet | Adım 5'te dili değiştirin. | Özet etiketleri ve değerler (örn. `Aile` ↔ `Family`, `Orta (2)` ↔ `Medium (2)`, `En az 5 koltuk` ↔ `At least 5 seats`, `Belirtilmedi` ↔ `Not specified`) yeni dilde olmalıdır. Kasa tipi "Station Wagon" her iki dilde aynı kalır. | [ ] |
+| **5.6** | Özet | Adım 5'te dili değiştirin. | Özet etiketleri ve değerler (örn. `Aile` ↔ `Family`, `Orta (2)` ↔ `Medium (2)`, `En az 5 koltuk` ↔ `At least 5 seats`, `Belirtilmedi` ↔ `Not specified`) yeni dilde olmalıdır. Kasa tipi "Station wagon" her iki dilde aynı kalır. | [ ] |
 | **5.7** | API uyarıları | Senaryo B'deki gibi API'yi kapatıp gönderin; uyarı açıkken dili değiştirin. | Sarı uyarı metni ve "Sonuçlara Devam Et" / "Continue to Results" düğmesi yeni dile geçmelidir. 422 kırmızı uyarısı için de tekrarlayın. | [ ] |
 | **5.8** | Gönderilen dil | Dili English yapıp formu gönderin; `JSON.parse(sessionStorage.getItem("automatch.preference")).language` değerine bakın. | Değer `"en"` olmalıdır (TR seçiliyken `"tr"`). | [ ] |
 | **5.9** | Kalıcılık | Dili English yapıp sayfayı yenileyin, sonra `results.html`'e geçin. | Dil korunmalı; konsolda hata veya eksik anahtar uyarısı olmamalıdır. | [ ] |

@@ -56,7 +56,7 @@
       "fuelEconomy": "Yakıt ekonomisi",
       "interiorSpace": "İç hacim",
       "performance": "Performans",
-      "budgetFit": "Fiyat avantajı",
+      "budgetFit": "Bütçe uyumu",
       "safety": "Güvenlik"
     },
     "conflict": {
@@ -130,8 +130,8 @@
     },
     "charts": {
       "title": "Grafikler",
-      "costTitle": "Yıllık enerji maliyeti (TRY)",
-      "priceTitle": "Fiyat (TRY)",
+      "costTitle": "Yıllık enerji maliyeti (TL)",
+      "priceTitle": "Fiyat (TL)",
       "costAria": "Araçların yıllık enerji maliyetini gösteren çubuk grafik",
       "priceAria": "Araçların fiyatını gösteren çubuk grafik",
       "axisVehicle": "Araç",
@@ -175,15 +175,15 @@
       "fuelEconomy": "Yakıt ekonomisi",
       "interiorSpace": "İç hacim",
       "performance": "Performans",
-      "budgetFit": "Fiyat avantajı",
+      "budgetFit": "Bütçe uyumu",
       "safety": "Güvenlik"
     },
     "priorityValue": "{level} ({n}) · %{pct}",
     "status": {
-      "calculating": "Hesaplanıyor…"
+      "calculating": "Hesaplanıyor..."
     },
     "error": {
-      "needSurvey": "Önce anket yapın. Anket sayfasına yönlendiriliyorsunuz…",
+      "needSurvey": "Önce anket yapın. Anket sayfasına yönlendiriliyorsunuz...",
       "invalidPreference": "Tercihleriniz doğrulanamadı. Lütfen anketi yeniden doldurun.",
       "unreachable": "Senaryo hesaplanamadı. Bağlantınızı kontrol edip tekrar deneyin.",
       "retry": "Tekrar dene",
@@ -235,20 +235,20 @@
     }
   },
   "survey": {
-    "page_title": "AutoMatch — Araç Tercih Anketi",
-    "progress_label": "Anket İlerlemesi",
-    "btn_continue_to_results": "Sonuçlara Devam Et",
+    "page_title": "AutoMatch — Araç tercih anketi",
+    "progress_label": "Anket ilerlemesi",
+    "btn_continue_to_results": "Sonuçlara devam et",
     "step1": {
       "title": "Ne kadarlık bir bütçe ayırdınız?",
-      "desc": "Bütçenize en uygun ve fiyat avantajı sunan araçları filtrelememize yardımcı olur."
+      "desc": "Bütçenize uyan araçları bulmamıza yardımcı olur."
     },
     "budget_max": {
-      "label": "Maksimum Bütçe (TL)",
+      "label": "Maksimum bütçe (TL)",
       "hint": "Aşmak istemediğiniz en yüksek tutar.",
       "placeholder": "Örn: 1.500.000"
     },
     "budget_min": {
-      "label": "Minimum Bütçe (TL)",
+      "label": "Minimum bütçe (TL)",
       "hint": "İsteğe bağlı. Belirli bir fiyatın altındaki araçları eler.",
       "placeholder": "Örn: 800.000"
     },
@@ -257,34 +257,34 @@
       "desc": "Kullanım profiliniz ve yıllık mesafeniz yakıt/enerji maliyetinizi hesaplamakta kullanılır."
     },
     "usage_type": {
-      "label": "Birincil Kullanım Amacı",
-      "group_label": "Kullanım Amacı"
+      "label": "Birincil kullanım amacı",
+      "group_label": "Kullanım amacı"
     },
     "usage": {
-      "city": "Şehir İçi",
-      "highway": "Uzun Yol",
+      "city": "Şehir içi",
+      "highway": "Uzun yol",
       "mixed": "Karma",
       "family": "Aile"
     },
     "annual_km": {
-      "label": "Tahmini Yıllık Kilometre (km)",
+      "label": "Tahmini yıllık kilometre (km)",
       "hint": "İsteğe bağlı (1.000 – 200.000 km arası). Yakıt maliyetinde kullanılır.",
       "placeholder": "Örn: 15.000"
     },
     "step3": {
-      "title": "Araç Tercihleriniz Neler?",
+      "title": "Araç tercihleriniz neler?",
       "desc": "Seçim yapmadığınız alanlar \"Fark etmez\" olarak değerlendirilir ve tüm seçenekler listelenir."
     },
     "transmission": {
-      "label": "Vites Tipi"
+      "label": "Vites tipi"
     },
     "trans": {
-      "any": "Fark Etmez",
+      "any": "Fark etmez",
       "manual": "Manuel",
       "auto": "Otomatik"
     },
     "fuel_types": {
-      "label": "Kabul Edilen Yakıt Tipleri (Çoklu Seçim)",
+      "label": "Kabul edilen yakıt tipleri (çoklu seçim)",
       "hint": "Hiçbirini seçmezseniz tüm yakıt tipleri geçerli sayılır."
     },
     "fuel": {
@@ -294,77 +294,77 @@
       "electric": "Elektrik"
     },
     "body_types": {
-      "label": "Gövde / Kasa Tipi (Çoklu Seçim)",
+      "label": "Kasa tipi (çoklu seçim)",
       "hint": "Hiçbirini seçmezseniz tüm kasa tipleri geçerli sayılır."
     },
     "body": {
       "hatchback": "Hatchback",
       "sedan": "Sedan",
       "suv": "SUV",
-      "wagon": "Station Wagon",
+      "wagon": "Station wagon",
       "mpv": "MPV"
     },
     "min_seats": {
-      "label": "Minimum Koltuk Sayısı",
+      "label": "Minimum koltuk sayısı",
       "hint": "İsteğe bağlı (2 – 9 arası). Geniş aileler için önerilir.",
       "placeholder": "Örn: 5"
     },
     "step4": {
-      "title": "Öncelikleriniz Neler?",
+      "title": "Öncelikleriniz neler?",
       "desc": "Her kriter için önem derecesini belirleyin. Varsayılan seviye \"Orta\"dır."
     },
     "priority": {
       "fuel": {
-        "title": "Yakıt Ekonomisi",
+        "title": "Yakıt ekonomisi",
         "desc": "Düşük tüketim ve yüksek enerji verimliliği.",
-        "group_label": "Yakıt Ekonomisi Önceliği"
+        "group_label": "Yakıt ekonomisi önceliği"
       },
       "low": "Düşük",
       "medium": "Orta",
       "high": "Yüksek",
       "space": {
-        "title": "İç Hacim ve Bagaj",
+        "title": "İç hacim",
         "desc": "Geniş oturma alanı ve büyük bagaj kapasitesi.",
-        "group_label": "İç Hacim Önceliği"
+        "group_label": "İç hacim önceliği"
       },
       "perf": {
-        "title": "Motor Gücü ve Performans",
+        "title": "Performans",
         "desc": "Yüksek beygir gücü ve seri hızlanma.",
-        "group_label": "Performans Önceliği"
+        "group_label": "Performans önceliği"
       },
       "budget": {
-        "title": "Fiyat Avantajı (Bütçe Uyumu)",
+        "title": "Bütçe uyumu",
         "desc": "Maksimum bütçenin mümkün olduğunca altında kalmak.",
-        "group_label": "Bütçe Uyumu Önceliği"
+        "group_label": "Bütçe uyumu önceliği"
       },
       "safety": {
         "title": "Güvenlik",
         "desc": "Euro NCAP çarpışma testi güvenlik puanı.",
-        "group_label": "Güvenlik Önceliği"
+        "group_label": "Güvenlik önceliği"
       }
     },
     "step5": {
-      "title": "Tercihlerinizi Onaylayın",
-      "desc": "Seçtiğiniz kriterlerin özeti aşağıdadır. Değiştirmek istediğiniz bölümün yanındaki \"Düzenle\" butonuna basarak o adıma dönebilirsiniz."
+      "title": "Tercihlerinizi onaylayın",
+      "desc": "Seçtiğiniz kriterlerin özeti aşağıdadır. Değiştirmek istediğiniz bölümün yanındaki \"Düzenle\" düğmesine basarak o adıma dönebilirsiniz."
     },
     "summary": {
       "budget_title": "Bütçe",
       "edit": "Düzenle",
-      "budget_max": "Maksimum Bütçe:",
-      "budget_min": "Minimum Bütçe:",
-      "usage_title": "Kullanım Profili",
-      "usage_type": "Kullanım Amacı:",
-      "annual_km": "Yıllık Kilometre:",
-      "vehicle_title": "Araç Tercihleri",
+      "budget_max": "Maksimum bütçe:",
+      "budget_min": "Minimum bütçe:",
+      "usage_title": "Kullanım profili",
+      "usage_type": "Kullanım amacı:",
+      "annual_km": "Yıllık kilometre:",
+      "vehicle_title": "Araç tercihleri",
       "transmission": "Vites:",
-      "fuel_types": "Yakıt Tipleri:",
-      "body_types": "Kasa Tipleri:",
-      "min_seats": "Min Koltuk:",
+      "fuel_types": "Yakıt tipleri:",
+      "body_types": "Kasa tipleri:",
+      "min_seats": "Minimum koltuk sayısı:",
       "priority_title": "Öncelikler",
-      "prio_fuel": "Yakıt Ekonomisi:",
-      "prio_space": "İç Hacim:",
+      "prio_fuel": "Yakıt ekonomisi:",
+      "prio_space": "İç hacim:",
       "prio_perf": "Performans:",
-      "prio_budget": "Fiyat Avantajı:",
+      "prio_budget": "Bütçe uyumu:",
       "prio_safety": "Güvenlik:",
       "not_specified": "Belirtilmedi",
       "any": "Fark etmez",
@@ -376,13 +376,13 @@
     },
     "btn_prev": "Geri",
     "btn_next": "İleri",
-    "btn_submit": "Önerileri Gör",
+    "btn_submit": "Önerileri gör",
     "step_indicator": "Adım {step} / {total}",
-    "step1_heading": "Bütçe Belirleme",
-    "step2_heading": "Kullanım Profili",
-    "step3_heading": "Araç Tercihleri",
+    "step1_heading": "Bütçe belirleme",
+    "step2_heading": "Kullanım profili",
+    "step3_heading": "Araç tercihleri",
     "step4_heading": "Öncelikler",
-    "step5_heading": "Tercih Özeti",
+    "step5_heading": "Tercih özeti",
     "btn_saving": "Kaydediliyor...",
     "error": {
       "budget_max_required": "Maksimum bütçe zorunludur.",
@@ -394,7 +394,7 @@
     },
     "alert": {
       "info_label": "Bilgi:",
-      "api_unavailable": "Tercih API servisine ulaşılamadı (henüz aktif olmayabilir). Tercihleriniz yerel olarak tarayıcınıza kaydedildi. Sonuçları görüntülemek için aşağıdaki butonla devam edebilirsiniz.",
+      "api_unavailable": "Tercih servisine ulaşılamadı. Tercihleriniz tarayıcınıza kaydedildi; aşağıdaki düğmeyle sonuçlara devam edebilirsiniz.",
       "fix_errors": "Lütfen formdaki hataları düzeltin:",
       "validation_error": "Doğrulama hatası",
       "form_field": "Form"
@@ -432,8 +432,8 @@
     }
   },
   "catalog": {
-    "pageTitle": "Araç Kataloğu",
-    "title": "Araç Kataloğu",
+    "pageTitle": "Araç kataloğu",
+    "title": "Araç kataloğu",
     "subtitle": "Tüm araçlar, verinin kaynağı ve son kontrol tarihiyle birlikte.",
     "loading": "Araçlar yükleniyor...",
     "error": "Katalog yüklenemedi. Lütfen tekrar deneyin.",
@@ -448,7 +448,7 @@
       "title": "Filtreler",
       "any": "Tümü",
       "brand": "Marka",
-      "fuelType": "Yakıt",
+      "fuelType": "Yakıt tipi",
       "bodyType": "Kasa tipi",
       "transmission": "Vites",
       "price": "Fiyat aralığı (TL)",
@@ -481,7 +481,7 @@
     "spec": {
       "price": "Fiyat (örnek)",
       "bodyType": "Kasa tipi",
-      "fuelType": "Yakıt",
+      "fuelType": "Yakıt tipi",
       "transmission": "Vites",
       "consumption": "Tüketim (WLTP)",
       "range": "Menzil (WLTP)",

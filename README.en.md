@@ -30,9 +30,9 @@
 
 ## Purpose
 
-Buying a car means weighing budget, fuel consumption, usage, space and safety at the same time. AutoMatch collects the user's needs through a questionnaire or free text, then **scores and explains** matching vehicles. It also shows **how the ranking changes** when annual mileage or priorities change.
+Buying a car means weighing budget, fuel consumption, usage, space and safety at the same time. AutoMatch collects the user's needs through a survey or free text, then **scores and explains** matching vehicles. It also shows **how the ranking changes** when annual mileage or priorities change.
 
-**Problem:** Someone buying a new car in Turkey has to collect price, consumption, boot space and safety data from different manufacturer sites and compare them by hand. When their preferences conflict (e.g. a low budget and an electric SUV), they cannot see why nothing matches. AutoMatch gathers this data in one sourced catalogue and states the reason behind every recommendation.
+**Problem:** Someone buying a new car in Turkey has to collect price, consumption, boot space and safety data from different manufacturer sites and compare them by hand. When their preferences conflict (e.g. a low budget and an electric SUV), they cannot see why nothing matches. AutoMatch gathers this data in one sourced catalog and states the reason behind every recommendation.
 
 **Target users:** Individual buyers who buy a car for the first time or rarely, are not comfortable with technical terms and want to see the reasoning behind their decision.
 
@@ -41,7 +41,7 @@ Buying a car means weighing budget, fuel consumption, usage, space and safety at
 **In scope:**
 
 - A catalog of 40 vehicle variants, each with a source link and check date
-- Preference input via questionnaire and free text (TR/EN)
+- Preference input via survey and free text (TR/EN)
 - Rule-based filtering and weighted scoring (0–100)
 - Recommendation explanations and explanations of conflicting preferences
 - Side-by-side comparison of 2–3 vehicles with annual fuel/energy cost
@@ -53,10 +53,10 @@ Buying a car means weighing budget, fuel consumption, usage, space and safety at
 
 | Feature | Description | Screenshot |
 | --- | --- | --- |
-| Vehicle catalog | `catalog.html` lists every vehicle with brand, fuel, body, transmission and price-range filters and pagination. Each vehicle's details show links to the technical-data and price sources and the price check date; values the source does not publish are shown as "no data". Filters are kept in the URL (`?fuel_type=electric&id=10`). | <img src="docs/img/catalog.png" alt="Catalogue page filtered to electric vehicles" width="260"> |
-| Needs analysis | The `survey.html` questionnaire collects budget, usage, transmission, fuel, body type, seats and priorities (`POST /api/preferences/form`). Free text is turned into preferences by `POST /api/preferences/text` (rule-based Turkish parser, Gemini when AI is on). Every page works in TR/EN (`js/i18n.js`, [docs/i18n.md](docs/i18n.md)). | |
+| Vehicle catalog | `catalog.html` lists every vehicle with brand, fuel, body, transmission and price-range filters and pagination. Each vehicle's details show links to the technical-data and price sources and the price check date; values the source does not publish are shown as "no data". Filters are kept in the URL (`?fuel_type=electric&id=10`). | <img src="docs/img/catalog.png" alt="Catalog page filtered to electric vehicles" width="260"> |
+| Needs analysis | The `survey.html` survey collects budget, usage, transmission, fuel, body type, seats and priorities (`POST /api/preferences/form`). Free text is turned into preferences by `POST /api/preferences/text` (rule-based Turkish/English parser, Gemini when AI is on); the response suggests up to 3 follow-up questions for fields left empty. Every page works in TR/EN (`js/i18n.js`, [docs/i18n.md](docs/i18n.md)). | |
 | Recommendation engine | Hard constraint filtering (budget, transmission, fuel type, seats, body type), 0–100 weighted scoring, strengths/weaknesses detection, and constraint relaxation suggestions. `app/engine/filters.py` is a pure Python module with no database dependency. | |
-| AI explanations | Gemini only extracts preferences from text and explains results and conflicts; it never changes the ranking. Numbers not in the catalogue are rejected (`app/ai/safeguards.py`), user text is fenced in the prompt and responses are cached (`app/ai/cache.py`). With `AI_PROVIDER=none`, template-based fallbacks are used. | |
+| AI explanations | Gemini only extracts preferences from text and explains results and conflicts; it never changes the ranking. Numbers not in the catalog are rejected (`app/ai/safeguards.py`), user text is fenced in the prompt and responses are cached (`app/ai/cache.py`). With `AI_PROVIDER=none`, template-based fallbacks are used. | |
 | Comparison and cost | `results.html` shows the top 5 recommendations with score, strengths and weaknesses. `compare.html` compares 2–3 vehicles side by side (`GET /api/compare`). Annual fuel/energy cost comes from `app/cost/calculator.py`, with all assumptions in one place (`app/cost/defaults.py`, [docs/cost-model.md](docs/cost-model.md)). | |
 | Scenario Lab | `scenario.html`: when annual mileage, fuel/electricity price or priorities change, the ranking is recomputed and each vehicle's rank change (▲/▼/=) is shown (`POST /api/scenarios`). For two vehicles it computes after how many km the pricier one pays back (`GET /api/scenarios/break-even`). | |
 
@@ -109,7 +109,7 @@ Open <http://127.0.0.1:8000> — API docs: <http://127.0.0.1:8000/docs>
 
 On success, `python -m app.db.seed` prints `Seeded 40 vehicles from …/data/vehicles.csv into sqlite:///…/automatch.db`. To check the setup, <http://127.0.0.1:8000/health> should return `{"status":"ok", …, "ai_provider":"none"}`.
 
-> **Note (`app.db.seed`):** Validates `data/vehicles.csv` against `app.schemas.vehicle.Vehicle` before seeding the `vehicles` table (`app/db/models.py`). Fails fast without writing if the header is invalid, duplicate IDs exist, required source/date fields are empty, or enum values are invalid; safe to re-run idempotently. The app also reloads the catalogue from the CSV on every start; if the CSV is invalid, the previous catalogue is kept and the error is logged.
+> **Note (`app.db.seed`):** Validates `data/vehicles.csv` against `app.schemas.vehicle.Vehicle` before seeding the `vehicles` table (`app/db/models.py`). Fails fast without writing if the header is invalid, duplicate IDs exist, required source/date fields are empty, or enum values are invalid; safe to re-run idempotently. The app also reloads the catalog from the CSV on every start; if the CSV is invalid, the previous catalog is kept and the error is logged.
 
 **Common problems:**
 
@@ -134,11 +134,11 @@ With `AI_PROVIDER=none` (default), rule-based and template fallbacks are used.
 📖 Step-by-step user guide (with screenshots): [docs/user-guide.en.md](docs/user-guide.en.md) · [Türkçe](docs/user-guide.md)
 
 1. **Home:** choose "Start the survey" to enter preferences or "Browse the catalog" to see every vehicle. Switch the language (Türkçe/English) from the selector at the top right.
-2. **Questionnaire:** enter your budget, usage and priorities. Free-text preferences currently work through the API: `POST /api/preferences/text`, for example *"Şehir içinde kullanacağım, otomatik vites olsun, az yaksın, bütçem 1,5 milyon TL."* (try it at <http://127.0.0.1:8000/docs>).
+2. **Survey:** enter your budget, usage and priorities. Free-text preferences currently work through the API: `POST /api/preferences/text`, for example *"I want an automatic SUV under 2 million TL"* (Turkish text works too) (try it at <http://127.0.0.1:8000/docs>).
 3. **Results:** the top 5 vehicles with score, strengths, weaknesses and an explanation. If nothing matches, the page shows which preferences conflict and what could be relaxed.
 4. **Compare:** select up to 3 vehicles and compare them side by side.
 5. **Scenario Lab:** change annual mileage, fuel price and priorities and watch the ranking update.
-6. **Catalogue:** filter the vehicles; the detail view shows the technical and price sources and the price check date.
+6. **Catalog:** filter the vehicles; the detail view shows the technical and price sources and the price check date.
 
 Step-by-step demo: [docs/demo-script.md](docs/demo-script.md) · Page flow: [docs/ui-flow.md](docs/ui-flow.md)
 
@@ -148,7 +148,7 @@ Step-by-step demo: [docs/demo-script.md](docs/demo-script.md) · Page flow: [doc
 | --- | --- | --- |
 | GET | `/api/vehicles` | Vehicle list and filters |
 | GET | `/api/vehicles/{id}` | Vehicle detail |
-| POST | `/api/preferences/form` | Preferences from questionnaire |
+| POST | `/api/preferences/form` | Preferences from the survey |
 | POST | `/api/preferences/text` | Preferences from free text |
 | POST | `/api/recommendations` | Recommendations or conflict report |
 | GET | `/api/compare?ids=1,2,3` | Comparison |
@@ -168,22 +168,22 @@ ruff check .
 
 ### End-to-end tests
 
-`tests/test_e2e_flow.py` runs the questionnaire → recommendations → comparison → scenario flow
-against the real app and the real catalogue (AI off). It checks properties instead of vehicle
+`tests/test_e2e_flow.py` runs the survey → recommendations → comparison → scenario flow
+against the real app and the real catalog (AI off). It checks properties instead of vehicle
 names (ranking, budget and transmission fit, consistency between steps), so it does not break
-when the catalogue grows. Manual checklist for the pages: [docs/manual-tests/e2e.md](docs/manual-tests/e2e.md).
+when the catalog grows. Manual checklist for the pages: [docs/manual-tests/e2e.md](docs/manual-tests/e2e.md).
 
 ```bash
 pytest tests/test_e2e_flow.py -v
 ```
 
-### Catalogue and seed tests
+### Catalog and seed tests
 
 `tests/test_db_seed.py` covers the CSV → SQLite load (idempotent; missing sources, invalid
 enums, duplicate ids and a wrong header are rejected). `tests/test_catalog_api.py` covers
 `GET /api/vehicles` and `GET /api/vehicles/{id}`: single filters and filter combinations
 (case-insensitive brand, inclusive price bounds), paging, 422/404 errors, the detail matching
-its CSV row, and the catalogue reload on startup. Expected results are computed from the CSV
+its CSV row, and the catalog reload on startup. Expected results are computed from the CSV
 on every run, so adding vehicles does not break them; the tests use a temporary database and
 never touch `automatch.db`.
 
@@ -197,7 +197,7 @@ The annual energy cost (`app/cost/calculator.py`) is computed as
 `annual_cost = annual_km / 100 * consumption_per_100km * unit_price`
 (L/100 km and TRY/L for combustion and hybrid vehicles, kWh/100 km and TRY/kWh for electric).
 The tests live in `tests/test_cost.py`. They check the documented example (12,000 km,
-5.2 L/100 km, 50 TRY/L → 31,200 TRY) and a real catalogue row (Corolla 1.8 Hybrid Dream).
+5.2 L/100 km, 50 TRY/L → 31,200 TRY) and a real catalog row (Corolla 1.8 Hybrid Dream).
 Edge cases covered:
 
 - 0, 1, 100 and 10,000,000 km; zero price
@@ -217,7 +217,7 @@ Results summary and manual test table: [docs/test-report.md](docs/test-report.md
 
 ## Data sources
 
-The catalogue has 40 vehicles (`data/vehicles.csv`). Specifications and prices come from the manufacturers' official Turkish websites; each row has links to its technical and price sources and the price check date (`price_checked_at`). Sources and decisions per vehicle: [data/SOURCES.md](data/SOURCES.md)
+The catalog has 40 vehicles (`data/vehicles.csv`). Specifications and prices come from the manufacturers' official Turkish websites; each row has links to its technical and price sources and the price check date (`price_checked_at`). Sources and decisions per vehicle: [data/SOURCES.md](data/SOURCES.md)
 
 Data rules ([docs/data-dictionary.md](docs/data-dictionary.md)):
 

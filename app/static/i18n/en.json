@@ -56,14 +56,14 @@
       "fuelEconomy": "Fuel economy",
       "interiorSpace": "Interior space",
       "performance": "Performance",
-      "budgetFit": "Price advantage",
+      "budgetFit": "Budget fit",
       "safety": "Safety"
     },
     "conflict": {
       "title": "No cars match your criteria",
       "reason": "Reason",
       "constraints": "Blocking constraints",
-      "suggestions": "Relaxation suggestions",
+      "suggestions": "How to widen your search",
       "unlocks": "Additional cars unlocked:",
       "editPreferences": "Edit preferences"
     }
@@ -130,12 +130,12 @@
     },
     "charts": {
       "title": "Charts",
-      "costTitle": "Annual energy cost (TRY)",
-      "priceTitle": "Price (TRY)",
+      "costTitle": "Annual energy cost (TL)",
+      "priceTitle": "Price (TL)",
       "costAria": "Bar chart of the cars' annual energy cost",
       "priceAria": "Bar chart of the cars' prices",
       "axisVehicle": "Car",
-      "axisTry": "TRY",
+      "axisTry": "TL",
       "missing": "{vehicle}: no data",
       "fallback": "The values are listed in the table above."
     },
@@ -145,7 +145,7 @@
       "petrol": "Petrol price: {price}/L",
       "diesel": "Diesel price: {price}/L",
       "electricity": "Electricity price: {price}/kWh",
-      "checked": "Fuel and electricity unit prices are example values, checked on {date}.",
+      "checked": "Fuel and electricity unit prices are sample values, checked on {date}.",
       "hybrid": "Hybrid costs are calculated with the petrol price."
     }
 
@@ -156,13 +156,13 @@
     "lead": "Change the assumptions and see how the ranking changes.",
     "assumptions": "Assumptions",
     "annual_km": "Annual km",
-    "fuel_price": "Petrol price (TRY/L)",
-    "electricity_price": "Electricity price (TRY/kWh)",
+    "fuel_price": "Petrol price (TL/L)",
+    "electricity_price": "Electricity price (TL/kWh)",
     "price_hint": "Prices are sample values. Annual km and prices only change the annual cost estimate; the ranking is affected by the priority weights.",
     "priorities": "Priority weights",
     "reset": "Reset",
     "ranking": "Ranking: before / after",
-    "cost_chart": "Estimated annual cost (TRY)",
+    "cost_chart": "Estimated annual cost (TL)",
     "before": "BEFORE",
     "after": "AFTER",
     "costChartLabel": "Annual cost bar chart",
@@ -175,15 +175,15 @@
       "fuelEconomy": "Fuel economy",
       "interiorSpace": "Interior space",
       "performance": "Performance",
-      "budgetFit": "Price advantage",
+      "budgetFit": "Budget fit",
       "safety": "Safety"
     },
     "priorityValue": "{level} ({n}) · {pct}%",
     "status": {
-      "calculating": "Calculating…"
+      "calculating": "Calculating..."
     },
     "error": {
-      "needSurvey": "Please complete the survey first. Redirecting you to the survey page…",
+      "needSurvey": "Please complete the survey first. Redirecting you to the survey page...",
       "invalidPreference": "Your preferences could not be validated. Please fill in the survey again.",
       "unreachable": "The scenario could not be calculated. Check your connection and try again.",
       "retry": "Try again",
@@ -211,10 +211,10 @@
       "costPerYear": "≈ {cost} TL/year"
     },
     "summary": {
-      "up": "Moved up: {n}",
-      "down": "Moved down: {n}",
-      "entered": "Entered the top 5: {n}",
-      "left": "Left the top 5: {n}",
+      "up": "{n} moved up",
+      "down": "{n} moved down",
+      "entered": "{n} entered the top 5",
+      "left": "{n} left the top 5",
       "unchanged": "The ranking did not change."
     },
     "chart": {
@@ -235,26 +235,26 @@
     }
   },
   "survey": {
-    "page_title": "AutoMatch — Car Preference Survey",
+    "page_title": "AutoMatch — Car preference survey",
     "progress_label": "Survey progress",
     "step_indicator": "Step {step} / {total}",
-    "step1_heading": "Set Your Budget",
-    "step2_heading": "Usage Profile",
-    "step3_heading": "Vehicle Preferences",
+    "step1_heading": "Set your budget",
+    "step2_heading": "Usage profile",
+    "step3_heading": "Vehicle preferences",
     "step4_heading": "Priorities",
-    "step5_heading": "Preference Summary",
-    "btn_continue_to_results": "Continue to Results",
+    "step5_heading": "Preference summary",
+    "btn_continue_to_results": "Continue to results",
     "step1": {
-      "title": "How much is your budget?",
-      "desc": "Helps us filter the cars that fit your budget and offer the best price advantage."
+      "title": "What is your budget?",
+      "desc": "Helps us find the cars that fit your budget."
     },
     "budget_max": {
-      "label": "Maximum Budget (TL)",
+      "label": "Maximum budget (TL)",
       "hint": "The highest amount you do not want to exceed.",
       "placeholder": "e.g. 1,500,000"
     },
     "budget_min": {
-      "label": "Minimum Budget (TL)",
+      "label": "Minimum budget (TL)",
       "hint": "Optional. Excludes cars priced below a certain amount.",
       "placeholder": "e.g. 800,000"
     },
@@ -263,7 +263,7 @@
       "desc": "Your usage profile and yearly distance are used to estimate your fuel/energy cost."
     },
     "usage_type": {
-      "label": "Primary Usage",
+      "label": "Primary usage",
       "group_label": "Usage"
     },
     "usage": {
@@ -273,24 +273,24 @@
       "family": "Family"
     },
     "annual_km": {
-      "label": "Estimated Annual Distance (km)",
+      "label": "Estimated annual distance (km)",
       "hint": "Optional (between 1,000 and 200,000 km). Used for the fuel cost estimate.",
       "placeholder": "e.g. 15,000"
     },
     "step3": {
-      "title": "What Are Your Vehicle Preferences?",
+      "title": "What are your vehicle preferences?",
       "desc": "Fields you leave unselected are treated as \"No preference\" and all options are listed."
     },
     "transmission": {
       "label": "Transmission"
     },
     "trans": {
-      "any": "No Preference",
+      "any": "No preference",
       "manual": "Manual",
       "auto": "Automatic"
     },
     "fuel_types": {
-      "label": "Accepted Fuel Types (Multiple Choice)",
+      "label": "Accepted fuel types (multiple choice)",
       "hint": "If you select none, all fuel types are accepted."
     },
     "fuel": {
@@ -300,77 +300,77 @@
       "electric": "Electric"
     },
     "body_types": {
-      "label": "Body Type (Multiple Choice)",
+      "label": "Body type (multiple choice)",
       "hint": "If you select none, all body types are accepted."
     },
     "body": {
       "hatchback": "Hatchback",
       "sedan": "Sedan",
       "suv": "SUV",
-      "wagon": "Station Wagon",
+      "wagon": "Station wagon",
       "mpv": "MPV"
     },
     "min_seats": {
-      "label": "Minimum Number of Seats",
+      "label": "Minimum number of seats",
       "hint": "Optional (between 2 and 9). Recommended for large families.",
       "placeholder": "e.g. 5"
     },
     "step4": {
-      "title": "What Are Your Priorities?",
+      "title": "What are your priorities?",
       "desc": "Set how important each criterion is. The default level is \"Medium\"."
     },
     "priority": {
       "fuel": {
-        "title": "Fuel Economy",
+        "title": "Fuel economy",
         "desc": "Low consumption and high energy efficiency.",
-        "group_label": "Fuel Economy Priority"
+        "group_label": "Fuel economy priority"
       },
       "space": {
-        "title": "Interior Space and Luggage",
-        "desc": "Roomy seating and large luggage capacity.",
-        "group_label": "Interior Space Priority"
+        "title": "Interior space",
+        "desc": "Roomy seating and a large boot.",
+        "group_label": "Interior space priority"
       },
       "perf": {
-        "title": "Engine Power and Performance",
+        "title": "Performance",
         "desc": "High horsepower and quick acceleration.",
-        "group_label": "Performance Priority"
+        "group_label": "Performance priority"
       },
       "budget": {
-        "title": "Price Advantage (Budget Fit)",
+        "title": "Budget fit",
         "desc": "Staying as far below the maximum budget as possible.",
-        "group_label": "Budget Fit Priority"
+        "group_label": "Budget fit priority"
       },
       "safety": {
         "title": "Safety",
         "desc": "Euro NCAP crash test safety rating.",
-        "group_label": "Safety Priority"
+        "group_label": "Safety priority"
       },
       "low": "Low",
       "medium": "Medium",
       "high": "High"
     },
     "step5": {
-      "title": "Confirm Your Preferences",
+      "title": "Confirm your preferences",
       "desc": "A summary of your selected criteria is below. Press the \"Edit\" button next to a section to go back to that step."
     },
     "summary": {
       "budget_title": "Budget",
-      "usage_title": "Usage Profile",
-      "vehicle_title": "Vehicle Preferences",
+      "usage_title": "Usage profile",
+      "vehicle_title": "Vehicle preferences",
       "priority_title": "Priorities",
       "edit": "Edit",
-      "budget_max": "Maximum Budget:",
-      "budget_min": "Minimum Budget:",
+      "budget_max": "Maximum budget:",
+      "budget_min": "Minimum budget:",
       "usage_type": "Usage:",
-      "annual_km": "Annual Distance:",
+      "annual_km": "Annual distance:",
       "transmission": "Transmission:",
-      "fuel_types": "Fuel Types:",
-      "body_types": "Body Types:",
-      "min_seats": "Min Seats:",
-      "prio_fuel": "Fuel Economy:",
-      "prio_space": "Interior Space:",
+      "fuel_types": "Fuel types:",
+      "body_types": "Body types:",
+      "min_seats": "Minimum seats:",
+      "prio_fuel": "Fuel economy:",
+      "prio_space": "Interior space:",
       "prio_perf": "Performance:",
-      "prio_budget": "Price Advantage:",
+      "prio_budget": "Budget fit:",
       "prio_safety": "Safety:",
       "not_specified": "Not specified",
       "any": "No preference",
@@ -382,7 +382,7 @@
     },
     "btn_prev": "Back",
     "btn_next": "Next",
-    "btn_submit": "See Recommendations",
+    "btn_submit": "See recommendations",
     "btn_saving": "Saving...",
     "error": {
       "budget_max_required": "Maximum budget is required.",
@@ -394,7 +394,7 @@
     },
     "alert": {
       "info_label": "Note:",
-      "api_unavailable": "The preferences API could not be reached (it may not be active yet). Your preferences were saved locally in your browser. You can continue to the results with the button below.",
+      "api_unavailable": "The preferences service could not be reached. Your preferences were saved in your browser; you can continue to the results with the button below.",
       "fix_errors": "Please fix the errors in the form:",
       "validation_error": "Validation error",
       "form_field": "Form"
@@ -432,28 +432,28 @@
     }
   },
   "catalog": {
-    "pageTitle": "Vehicle Catalogue",
-    "title": "Vehicle Catalogue",
+    "pageTitle": "Vehicle catalog",
+    "title": "Vehicle catalog",
     "subtitle": "Every vehicle with its data source and last check date.",
     "loading": "Loading vehicles...",
-    "error": "The catalogue could not be loaded. Please try again.",
+    "error": "The catalog could not be loaded. Please try again.",
     "retry": "Try again",
     "empty": "No vehicles match your filters.",
     "found": "vehicles found",
     "noData": "no data",
-    "samplePrice": "example price",
+    "samplePrice": "sample price",
     "checkedShort": "checked:",
-    "priceNote": "Prices are examples taken from the manufacturer's official Turkish price list and may be outdated.",
+    "priceNote": "Prices are samples taken from the manufacturer's official Turkish price list and may be outdated.",
     "filters": {
       "title": "Filters",
       "any": "All",
       "brand": "Brand",
-      "fuelType": "Fuel",
+      "fuelType": "Fuel type",
       "bodyType": "Body type",
       "transmission": "Transmission",
-      "price": "Price range (TRY)",
-      "minPrice": "Minimum price (TRY)",
-      "maxPrice": "Maximum price (TRY)",
+      "price": "Price range (TL)",
+      "minPrice": "Minimum price (TL)",
+      "maxPrice": "Maximum price (TL)",
       "minPlaceholder": "Min",
       "maxPlaceholder": "Max",
       "priceError": "Minimum price cannot be greater than maximum price.",
@@ -471,7 +471,7 @@
       "hatchback": "Hatchback",
       "sedan": "Sedan",
       "suv": "SUV",
-      "wagon": "Estate",
+      "wagon": "Station wagon",
       "mpv": "MPV"
     },
     "transmission": {
@@ -479,9 +479,9 @@
       "automatic": "Automatic"
     },
     "spec": {
-      "price": "Price (example)",
+      "price": "Price (sample)",
       "bodyType": "Body type",
-      "fuelType": "Fuel",
+      "fuelType": "Fuel type",
       "transmission": "Transmission",
       "consumption": "Consumption (WLTP)",
       "range": "Range (WLTP)",

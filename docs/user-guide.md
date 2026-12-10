@@ -44,24 +44,24 @@ Altındaki üç kutu uygulamanın temel fikrini özetler: gerekçeli öneriler, 
 
 ![Anket, adım 1](img/user-guide/02-survey-step1-budget.png)
 
-1. **Maksimum Bütçe (TL)** alanını doldurun. Bu alan zorunludur (\*); aşmak istemediğiniz en yüksek tutardır. Örnek: `2.500.000`.
-2. İsterseniz **Minimum Bütçe (TL)** girin. Belirli bir fiyatın altındaki araçları eler.
+1. **Maksimum bütçe (TL)** alanını doldurun. Bu alan zorunludur (\*); aşmak istemediğiniz en yüksek tutardır. Örnek: `2.500.000`.
+2. İsterseniz **Minimum bütçe (TL)** girin. Belirli bir fiyatın altındaki araçları eler.
 3. **İleri**'ye basın.
 
 Tutar yanlışsa (ör. minimum, maksimumdan büyükse) alanın altında kırmızı bir uyarı çıkar.
 
 ### Adım 2: Kullanım profili
 
-1. **Birincil Kullanım Amacı** için bir kutu seçin: Şehir İçi, Uzun Yol, Karma veya Aile.
-2. İsterseniz **Tahmini Yıllık Kilometre** girin (1.000 – 200.000 km). Yıllık enerji maliyeti bu değerle hesaplanır; boş bırakırsanız uygulama kendi varsayılan değerini kullanır.
+1. **Birincil kullanım amacı** için bir kutu seçin: Şehir içi, Uzun yol, Karma veya Aile.
+2. İsterseniz **Tahmini yıllık kilometre** girin (1.000 – 200.000 km). Yıllık enerji maliyeti bu değerle hesaplanır; boş bırakırsanız uygulama kendi varsayılan değerini kullanır.
 
 ### Adım 3: Araç tercihleri
 
 ![Anket, adım 3](img/user-guide/03-survey-step3-vehicle.png)
 
-- **Vites Tipi**: Fark Etmez, Manuel veya Otomatik.
+- **Vites tipi**: Fark etmez, Manuel veya Otomatik.
 - **Yakıt tipleri** ve **Kasa tipleri**: birden fazla seçebilirsiniz. Hiçbirini seçmezseniz hepsi geçerli sayılır.
-- **Minimum Koltuk Sayısı** (2 – 9): isteğe bağlı.
+- **Minimum koltuk sayısı** (2 – 9): isteğe bağlı.
 
 Bu adımdaki seçimler **kesin kısıttır**: uymayan araçlar listeden çıkarılır. Seçim yapmadığınız alanlar "Fark etmez" sayılır.
 
@@ -73,10 +73,10 @@ Beş kriter için önem derecesini seçin: **Düşük, Orta, Yüksek** (varsayı
 
 | Kriter | Anlamı |
 | --- | --- |
-| Yakıt Ekonomisi | Düşük tüketim ve enerji verimliliği |
-| İç Hacim ve Bagaj | Geniş oturma alanı ve bagaj |
-| Motor Gücü ve Performans | Yüksek beygir gücü |
-| Fiyat Avantajı | Maksimum bütçenin mümkün olduğunca altında kalmak |
+| Yakıt ekonomisi | Düşük tüketim ve enerji verimliliği |
+| İç hacim | Geniş oturma alanı ve bagaj |
+| Performans | Yüksek beygir gücü |
+| Bütçe uyumu | Maksimum bütçenin mümkün olduğunca altında kalmak |
 | Güvenlik | Euro NCAP güvenlik puanı |
 
 Kısıtlar araçları eler, öncelikler ise kalan araçların **sıralamasını** belirler.
@@ -85,7 +85,7 @@ Kısıtlar araçları eler, öncelikler ise kalan araçların **sıralamasını*
 
 ![Anket, adım 5](img/user-guide/05-survey-step5-summary.png)
 
-Seçimlerinizin özeti görünür. Bir şeyi değiştirmek için ilgili bölümün yanındaki **Düzenle**'ye basın; o adıma dönersiniz. Her şey doğruysa **Önerileri Gör**'e basın; sonuçlar sayfası açılır.
+Seçimlerinizin özeti görünür. Bir şeyi değiştirmek için ilgili bölümün yanındaki **Düzenle**'ye basın; o adıma dönersiniz. Her şey doğruysa **Önerileri gör**'e basın; sonuçlar sayfası açılır.
 
 > **Not:** Anket yarıda kalırsa seçimleriniz bu tarayıcı sekmesinde geçici olarak saklanır. Sekmeyi kapatınca silinir.
 
@@ -136,7 +136,7 @@ Kısıtlarınıza uyan araç yoksa boş liste yerine bir rapor görürsünüz:
 
 ![Katalog](img/user-guide/07-catalog.png)
 
-1. Soldaki filtreleri kullanın: **Marka, Yakıt, Kasa tipi, Vites** ve **Fiyat aralığı**. **Filtrele**'ye basın; **Temizle** hepsini sıfırlar.
+1. Soldaki filtreleri kullanın: **Marka, Yakıt tipi, Kasa tipi, Vites** ve **Fiyat aralığı**. **Filtrele**'ye basın; **Temizle** hepsini sıfırlar.
 2. Sonuç sayfa başına 12 araçtır; altta **Önceki / Sonraki** düğmeleri vardır.
 3. Karttaki **Detaylar ve kaynaklar**'a basın.
 
