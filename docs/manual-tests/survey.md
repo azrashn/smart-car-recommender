@@ -12,11 +12,12 @@ Bu doküman, anket sayfasının işlevsellik, doğrulama, tarayıcı durumu, API
 
 ## 1. Test Ortamını Başlatma
 
-Backend ve `app/main.py` henüz oluşturulmadığından, statik sayfayı yerel Python HTTP sunucusu ile test edin:
+Kurulum [README](../../README.md#kurulum)'deki gibidir. Proje kök dizininde, sanal ortam etkinken backend'i başlatın (statik sayfaları da aynı sunucu verir):
 
 ```bash
-# Proje kök dizininde veya app/static dizininde:
-python -m http.server 8000 --directory app/static
+pip install -r requirements.txt
+python -m app.db.seed       # data/vehicles.csv → automatch.db
+uvicorn app.main:app --reload
 ```
 
 Tarayıcıda açın:  
@@ -97,9 +98,9 @@ Tarayıcıda açın:
 
 ---
 
-### Senaryo B: 404 / Ağ Hatası Durumu (Dayanıklılık Testi)
+### Senaryo B: Ağ Hatası Durumu (Dayanıklılık Testi)
 
-1. Adım 5'te "Önerileri gör" butonuna tıklayın (T12 henüz yazılmadığı için backend 404 veya bağlantı hatası verecektir).
+1. Backend çalışırken anketi doldurup Adım 5'e gelin. Göndermeden önce sunucuyu `Ctrl+C` ile kapatın, sonra "Önerileri gör" butonuna tıklayın.
 2. **Beklenen Sonuç:**
    - Sayfa ÇÖKMEMELİDİR.
    - Konsolda `AutoMatch: /api/preferences/form unavailable...` uyarısı yazmalıdır.
@@ -108,7 +109,9 @@ Tarayıcıda açın:
      JSON.parse(sessionStorage.getItem("automatch.preference"))
      ```
    - Ekranda sarı/uyarı kutusu çıkmalı: `"Tercih servisine ulaşılamadı. Tercihleriniz tarayıcınıza kaydedildi; aşağıdaki düğmeyle sonuçlara devam edebilirsiniz."` mesajı ve **"Sonuçlara devam et"** butonu görünmelidir.
-   - Sayfa otomatik yönlenmemeli, kullanıcı "Sonuçlara devam et" butonuna tıklayınca `results.html`'e gitmelidir.
+   - Sayfa otomatik yönlenmemelidir.
+3. Sunucuyu yeniden başlatın (sayfayı yenilemeden), ardından "Sonuçlara devam et" butonuna tıklayın.
+4. **Beklenen Sonuç:** `results.html` açılmalıdır.
 
 ---
 
