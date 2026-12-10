@@ -107,7 +107,7 @@ Tarayıcıda açın:
      ```js
      JSON.parse(sessionStorage.getItem("automatch.preference"))
      ```
-   - Ekranda sarı/uyarı kutusu çıkmalı: `"API servisine ulaşılamadı. Tercihleriniz yerel olarak tarayıcınıza kaydedildi."` mesajı ve **"Sonuçlara devam et"** butonu görünmelidir.
+   - Ekranda sarı/uyarı kutusu çıkmalı: `"Tercih servisine ulaşılamadı. Tercihleriniz tarayıcınıza kaydedildi; aşağıdaki düğmeyle sonuçlara devam edebilirsiniz."` mesajı ve **"Sonuçlara devam et"** butonu görünmelidir.
    - Sayfa otomatik yönlenmemeli, kullanıcı "Sonuçlara devam et" butonuna tıklayınca `results.html`'e gitmelidir.
 
 ---
@@ -165,7 +165,7 @@ Tarayıcıda `http://127.0.0.1:8000/survey.html` açın; başlangıçta `session
 | **6.1** | Sekmeler | "Serbest metin" sekmesine tıklayın; `←` `→` `Home` `End` tuşlarını deneyin; sayfayı yenileyin. | Seçili sekme `aria-selected="true"`; oklar sekmeler arasında geçer; yenilemeden sonra son seçilen sekme açılır. Form sekmesi eskisi gibi çalışır. | [ ] |
 | **6.2** | Boş metin | Metin alanı boşken "Tercihleri çıkar"a basın. | İstek gitmez; alanın altında `"Lütfen aramak istediğiniz aracı yazın."` çıkar. | [ ] |
 | **6.3** | Sayaç | Birkaç karakter yazın. | Sayaç `n / 2.000` biçiminde güncellenir; 2000. karakterden sonra yazılamaz. | [ ] |
-| **6.4** | Bütçesiz cümle | `otomatik az yakan bir SUV istiyorum` yazıp "Tercihleri çıkar"a basın. | Buton yüklenirken devre dışı ve "Çıkarılıyor…" olur. "Anladığımız tercihler" kartında `Yöntem: Kural tabanlı`, Vites: Otomatik, Kasa: SUV, Yakıt ekonomisi: Yüksek (3) görünür. "Eksik bilgi" altında bütçe (sayı), kullanım ve yakıt soruları gelir. | [ ] |
+| **6.4** | Bütçesiz cümle | `otomatik az yakan bir SUV istiyorum` yazıp "Tercihleri çıkar"a basın. | Buton yüklenirken devre dışı ve "Çıkarılıyor…" olur. "Anladığımız tercihler" kartında `Yöntem: Kural tabanlı`, Vites: Otomatik, Kasa tipleri: SUV, Yakıt ekonomisi: Yüksek (3) görünür. "Eksik bilgi" altında bütçe (sayı), kullanım ve yakıt soruları gelir. | [ ] |
 | **6.5** | Bütçe zorunlu | Bütçe sorusunu boş bırakıp "Onayla ve önerileri göster"e basın. | Yönlendirme olmaz; bütçe sorusunun altında `"Maksimum bütçe zorunludur."` çıkar ve odak o alana gider. | [ ] |
 | **6.6** | Cevaplama | Bütçeye `1500000` yazın (`1.500.000` olmalı, altında `1,5 milyon TL`), kullanımda "Şehir içi", yakıtta "Dizel" seçin. | Kart cevaplarla anında güncellenir (Maksimum bütçe, Kullanım amacı, Yakıt tipleri). | [ ] |
 | **6.7** | "Fark etmez" | Yakıt sorusunda "Dizel"i seçip ardından "Fark etmez"i seçin; sonra tekrar "Benzin"i seçin. | "Fark etmez" seçilince diğerleri kalkar, kartta `Yakıt tipleri: Fark etmez` olur; başka seçim yapılınca "Fark etmez" kalkar. Tek seçimli soruda (kullanım) "Fark etmez" alanı `null` yapar (kartta `Belirtilmedi`). | [ ] |
