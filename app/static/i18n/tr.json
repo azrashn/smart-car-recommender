@@ -8,7 +8,8 @@
     "compare": "Karşılaştır",
     "scenario": "Scenario Lab",
     "language": "Dil",
-    "menu": "Menü"
+    "menu": "Menü",
+    "skipToContent": "Ana içeriğe geç"
   },
   "index": {
     "title": "AutoMatch",
@@ -184,7 +185,8 @@
     "error": {
       "needSurvey": "Önce anket yapın. Anket sayfasına yönlendiriliyorsunuz…",
       "invalidPreference": "Tercihleriniz doğrulanamadı. Lütfen anketi yeniden doldurun.",
-      "unreachable": "Senaryo servisine ulaşılamadı ({message}). Daha sonra tekrar deneyin.",
+      "unreachable": "Senaryo hesaplanamadı. Bağlantınızı kontrol edip tekrar deneyin.",
+      "retry": "Tekrar dene",
       "breakEvenUnreachable": "Başa baş hesabına ulaşılamadı ({message})."
     },
     "badge": {
@@ -235,6 +237,7 @@
   "survey": {
     "page_title": "AutoMatch — Araç Tercih Anketi",
     "progress_label": "Anket İlerlemesi",
+    "heading": "Araç tercih anketi",
     "btn_continue_to_results": "Sonuçlara Devam Et",
     "step1": {
       "title": "Ne kadarlık bir bütçe ayırdınız?",

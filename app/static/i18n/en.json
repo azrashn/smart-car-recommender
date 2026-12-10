@@ -8,7 +8,8 @@
     "compare": "Compare",
     "scenario": "Scenario Lab",
     "language": "Language",
-    "menu": "Menu"
+    "menu": "Menu",
+    "skipToContent": "Skip to main content"
   },
   "index": {
     "title": "AutoMatch",
@@ -184,7 +185,8 @@
     "error": {
       "needSurvey": "Please complete the survey first. Redirecting you to the survey page…",
       "invalidPreference": "Your preferences could not be validated. Please fill in the survey again.",
-      "unreachable": "The scenario service could not be reached ({message}). Please try again later.",
+      "unreachable": "The scenario could not be calculated. Check your connection and try again.",
+      "retry": "Try again",
       "breakEvenUnreachable": "The break-even calculation could not be reached ({message})."
     },
     "badge": {
@@ -235,6 +237,7 @@
   "survey": {
     "page_title": "AutoMatch — Car Preference Survey",
     "progress_label": "Survey progress",
+    "heading": "Vehicle preference survey",
     "step_indicator": "Step {step} / {total}",
     "step1_heading": "Set Your Budget",
     "step2_heading": "Usage Profile",

@@ -48,17 +48,32 @@
   let beController = null;
   let beSeq = 0;
 
-  function showAlert(message, kind) {
+  function showAlert(message, kind, retry) {
     const box = $("scenarioAlert");
     box.className = "alert-box alert-" + (kind || "warning");
     box.textContent = message;
+    if (retry) {
+      const actions = document.createElement("div");
+      actions.className = "alert-actions";
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "btn btn-secondary";
+      button.textContent = t("scenario.error.retry");
+      button.addEventListener("click", function () {
+        hideAlert();
+        retry();
+      });
+      actions.appendChild(button);
+      box.appendChild(actions);
+    }
     box.hidden = false;
   }
   // Alert from a translation key; remembered so it can be redrawn after a language change.
-  function showAlertKey(key, params, kind) {
-    alertSpec = { key: key, params: params, kind: kind };
+  // `retry` (optional) adds a "Try again" button that calls it.
+  function showAlertKey(key, params, kind, retry) {
+    alertSpec = { key: key, params: params, kind: kind, retry: retry };
     conflictShown = false;
-    showAlert(t(key, params), kind);
+    showAlert(t(key, params), kind, retry);
   }
   function hideAlert() {
     alertSpec = null;
@@ -473,7 +488,7 @@
       if (err.status === 422) {
         showAlertKey("scenario.error.invalidPreference", null, "danger");
       } else {
-        showAlertKey("scenario.error.unreachable", { message: err.message }, "danger");
+        showAlertKey("scenario.error.unreachable", null, "danger", runScenario);
       }
     } finally {
       if (seq === requestSeq) $("resultsRegion").setAttribute("aria-busy", "false");
@@ -504,7 +519,7 @@
       if (err.status === 422) {
         showAlertKey("scenario.error.invalidPreference", null, "danger");
       } else {
-        showAlertKey("scenario.error.unreachable", { message: err.message }, "danger");
+        showAlertKey("scenario.error.unreachable", null, "danger", init);
       }
       return;
     }
@@ -546,7 +561,7 @@
       if (lastBreakEven) renderBreakEven(lastBreakEven);
     }
     if (alertSpec) {
-      showAlert(t(alertSpec.key, alertSpec.params), alertSpec.kind);
+      showAlert(t(alertSpec.key, alertSpec.params), alertSpec.kind, alertSpec.retry);
     } else if (conflictShown && preference) {
       // The conflict text is written by the server in the requested language: ask again.
       try {
