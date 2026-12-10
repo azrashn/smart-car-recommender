@@ -48,7 +48,7 @@ ruff check .              # stil ve basit hatalar
 
 ## 2. Elle testler
 
-Ayrıntılı adımlar: [e2e.md](manual-tests/e2e.md), [scenario.md](manual-tests/scenario.md), [survey.md](manual-tests/survey.md).
+Ayrıntılı adımlar: [e2e.md](manual-tests/e2e.md), [scenario.md](manual-tests/scenario.md), [survey.md](manual-tests/survey.md), [ai.md](manual-tests/ai.md).
 Her satır için tarih, tarayıcı ve sonucu (Geçti / Kaldı / Yapılmadı) yazın. Kalanlar için issue açın.
 
 | Kod | Senaryo | Liste | Tarih | Tarayıcı | AI | Sonuç |
@@ -63,10 +63,34 @@ Her satır için tarih, tarayıcı ve sonucu (Geçti / Kaldı / Yapılmadı) yaz
 | E8 | Sıra değişimi işaretleri ve başa baş km | scenario #11–17 | | | | Yapılmadı |
 | E9 | Anketi değiştirip yeniden çalıştırma | e2e #10 | | | | Yapılmadı |
 | E10 | Sayfa yenileme (F5) | e2e #13 | | | | Yapılmadı |
-| E11 | AI açık: açıklamalar Türkçe ve doğru | e2e #11 | | | Açık | Yapılmadı |
-| E12 | AI anahtarı yok / hata: yedek yol | e2e #12 | | | Hata | Yapılmadı |
+| E11 | AI açık: açıklamalar Türkçe ve doğru | e2e #11, ai.md B1–B9 | | | Açık | Yapılmadı |
+| E12 | AI anahtarı yok / hata: yedek yol | e2e #12, ai.md C1–C4 | | | Hata | Yapılmadı |
 | E13 | 375 px genişlikte akış | e2e #14 | | | | Yapılmadı |
 | E14 | Anket sayfası ayrıntıları | survey.md | | | | Yapılmadı |
+
+### 2.1 AI elle testi: kişi bazlı sonuçlar (E11, E12)
+
+Her kişi kendi ücretsiz Gemini anahtarıyla [manual-tests/ai.md](manual-tests/ai.md) adımlarını yapar.
+Kutuya `Geçti`, `Kaldı (#issue)` ya da `Yapılmadı` yazılır; tarih ve tarayıcı alt satırdadır.
+
+| Adım | Ne denenir | Esma | Fatih | Orhan | Sude | Belis | Karya |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| A1 | AI kapalı: referans açıklama | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı |
+| A2 | AI kapalı: referans çelişki metni | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı |
+| B1 | AI açık: Türkçe açıklama | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı |
+| B2 | AI açık: İngilizce açıklama | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı |
+| B3 | AI açık: çelişki açıklaması, biçimli sayılar | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı |
+| B4 | Serbest metin: "bir buçuk milyon", Yöntem: Yapay zekâ | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı |
+| B5 | Serbest metin: "dizel istemiyorum" | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı |
+| B6 | Anlamsız metin | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı |
+| B7 | Prompt injection denemesi | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı |
+| B8 | 2000 karakter sınırı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı |
+| B9 | Önbellek ve süre (3 tekrar) | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı |
+| C1 | Anahtar yok: şablona düşüş | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı |
+| C2 | Bozuk anahtar | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı |
+| C3 | İnternet kesik | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı |
+| C4 | Console'da kırmızı hata yok | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı |
+| Tarih / tarayıcı | | | | | | | |
 
 ## 3. Bulunan hatalar
 
