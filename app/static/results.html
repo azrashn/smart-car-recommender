@@ -15,7 +15,11 @@
     <h1 id="resultsTitle" class="results-title" data-i18n="results.title">Sonuçlar</h1>
     <p class="card-subtitle" data-i18n="results.subtitle">Tercihlerinize en uygun ilk 5 araç</p>
 
-    <p id="resultsLoading" class="results-muted" role="status" aria-live="polite" data-i18n="results.loading">Öneriler yükleniyor...</p>
+    <div id="resultsLoading">
+      <p class="results-muted" role="status" aria-live="polite" data-i18n="results.loading">Öneriler yükleniyor...</p>
+      <div class="skeleton-card" aria-hidden="true"></div>
+      <div class="skeleton-card" aria-hidden="true"></div>
+    </div>
 
     <div id="resultsError" class="alert-box alert-danger" role="alert" hidden>
       <p class="results-alert-text" data-i18n="results.error">Öneriler alınamadı. Lütfen tekrar deneyin.</p>

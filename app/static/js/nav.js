@@ -160,6 +160,21 @@
     }
     header.classList.add("site-header");
     header.replaceChildren(buildNav());
+    mountSkipLink();
+  }
+
+  // "Skip to main content" link: first focusable element on every page.
+  function mountSkipLink() {
+    var main = document.querySelector("main");
+    if (!main || document.querySelector(".skip-link")) return;
+    if (!main.id) main.id = "mainContent";
+    main.setAttribute("tabindex", "-1");
+    var link = document.createElement("a");
+    link.className = "skip-link";
+    link.href = "#" + main.id;
+    link.setAttribute("data-i18n", "nav.skipToContent");
+    link.textContent = "Ana içeriğe geç";
+    document.body.insertBefore(link, document.body.firstChild);
   }
 
   if (document.readyState === "loading") {
