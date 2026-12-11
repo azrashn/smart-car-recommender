@@ -65,7 +65,14 @@
       "constraints": "Blocking constraints",
       "suggestions": "How to widen your search",
       "unlocks": "Additional cars unlocked:",
-      "editPreferences": "Edit preferences"
+      "editPreferences": "Edit preferences",
+      "constraintNames": {
+        "budgetMax": "Maximum budget",
+        "transmission": "Transmission type",
+        "fuelTypes": "Fuel type",
+        "bodyTypes": "Body type",
+        "seatsMin": "Minimum seats"
+      }
     }
 
   },

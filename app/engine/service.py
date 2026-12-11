@@ -196,7 +196,7 @@ def _build_conflict_report(
                 )
                 cheapest_price_tr = f"{cheapest_price:,}".replace(",", ".")
                 msg = (
-                    f"Increasing your budget to {cheapest_price:,} TRY unlocks {unlocked_count} new vehicle option(s)."
+                    f"Increasing your budget to {cheapest_price:,} TL unlocks {unlocked_count} new vehicle option(s)."
                     if is_en
                     else f"Bütçenizi {cheapest_price_tr} TL seviyesine çıkarırsanız {unlocked_count} yeni araç seçeneği açılacaktır."
                 )
