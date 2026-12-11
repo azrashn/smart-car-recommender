@@ -46,3 +46,16 @@ def test_scenario_error_offers_retry_without_raw_error_text() -> None:
         error = data["scenario"]["error"]
         assert "{message}" not in error["unreachable"]
         assert error["retry"]
+
+
+def test_survey_budget_hint_shows_catalogue_range_in_both_languages() -> None:
+    """Low budgets (e.g. 800.000 TL) cannot match any car; the survey says so up front."""
+    import json
+
+    html = (Path(STATIC_DIR) / "survey.html").read_text(encoding="utf-8")
+    assert 'id="budgetRangeHint"' in html
+    for lang in ("tr", "en"):
+        data = json.loads((Path(STATIC_DIR) / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))
+        budget = data["survey"]["budget_max"]
+        assert "{min}" in budget["range"] and "{max}" in budget["range"]
+        assert "{min}" in budget["tooLow"]

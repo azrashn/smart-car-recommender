@@ -245,7 +245,9 @@
     "budget_max": {
       "label": "Maksimum bütçe (TL)",
       "hint": "Aşmak istemediğiniz en yüksek tutar.",
-      "placeholder": "Örn: 1.500.000"
+      "placeholder": "Örn: 2.500.000",
+      "range": "Katalogdaki araçlar yaklaşık {min} – {max} TL aralığında.",
+      "tooLow": "Katalogdaki en ucuz araç {min} TL. Bu bütçeyle sonuç çıkmayabilir."
     },
     "budget_min": {
       "label": "Minimum bütçe (TL)",

@@ -130,6 +130,33 @@
     if (!previewEl || !i18nReady) return;
     const raw = parseRawInt(input.value);
     previewEl.textContent = raw !== null ? formatReadableAmount(raw) : "";
+    if (input === inputBudgetMax) updateBudgetRangeHint(raw);
+  }
+
+  // Catalogue price range, so people do not type a budget no car can meet.
+  // Loaded once from the catalogue API; if that fails the hint just stays empty.
+  let catalogRange = null;
+
+  function updateBudgetRangeHint(raw) {
+    const el = document.getElementById("budgetRangeHint");
+    if (!el) return;
+    if (!catalogRange || !i18nReady) { el.textContent = ""; return; }
+    const params = { min: fmtNum(catalogRange.min), max: fmtNum(catalogRange.max) };
+    el.textContent = raw !== null && raw < catalogRange.min
+      ? t("survey.budget_max.tooLow", params)
+      : t("survey.budget_max.range", params);
+  }
+
+  function loadCatalogRange() {
+    fetch("/api/vehicles?limit=100", { headers: { Accept: "application/json" } })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        const prices = ((data && data.items) || []).map((v) => v.price_try).filter((p) => Number.isFinite(p));
+        if (!prices.length) return;
+        catalogRange = { min: Math.min.apply(null, prices), max: Math.max.apply(null, prices) };
+        updateBudgetRangeHint(parseRawInt(inputBudgetMax.value));
+      })
+      .catch(() => {});
   }
 
   /**
@@ -202,6 +229,7 @@
     setupFreeText();
     restoreDraft();
     goToStep(state.currentStep);
+    loadCatalogRange();
 
     if (i18n) {
       // Texts that survey.js writes itself are drawn once the JSON is loaded

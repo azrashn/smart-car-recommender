@@ -33,6 +33,8 @@ gözüyle bakar; böylece aynı hatayı birden fazla kişi bulursa ciddiye alır
    ```
    Tarayıcıda `http://127.0.0.1:8000/` açın. Tarayıcı geliştirici araçlarını (F12 → Console) açık tutun.
 
+**Bütçe değerleri:** Katalogdaki araçlar yaklaşık 1,46 – 7,36 milyon TL aralığında. `800.000` bütçe bu yüzden **bilerek çelişki** verir (A2, B3). Normal sonuç beklediğiniz adımlarda 3.000.000 civarı bir bütçe kullanın; 1.500.000 ve otomatik vites gibi düşük bütçeler araç çıkarmayabilir ve bu hata değildir.
+
 **Kurallar**
 - Anahtarı gruba, issue'ya, PR'a, ekran görüntüsüne **yazmayın**. `.env` zaten `.gitignore`'dadır; `git status`'ta `.env` görünüyorsa durun.
 - Ücretsiz katmanda gönderilen metinler Google tarafından kullanılabilir: yalnızca **uydurma örnek cümleler** yazın, kişisel bilgi girmeyin.
@@ -47,7 +49,7 @@ metnin nasıl göründüğüne bakın; sonra AI açıkken farkı görürsünüz.
 
 | No | Yapılacak işlem | Beklenen sonuç | Durum |
 |---|---|---|---|
-| **A1** | `.env`'de `AI_PROVIDER=none` yapın, sunucuyu yeniden başlatın. Anket: Maksimum bütçe `1.500.000`, kullanım **Şehir içi**, vites **Otomatik**, diğerlerini varsayılan bırakıp **Önerileri gör**. | İlk 5 araç listelenir. Her kartta "Açıklama" bölümü **kalıp cümlelerle** yazılmıştır (hep aynı yapı). Hata yok. **İlk aracın açıklamasını kopyalayıp not edin.** | [ ] |
+| **A1** | `.env`'de `AI_PROVIDER=none` yapın, sunucuyu yeniden başlatın. Anket: Maksimum bütçe `3.000.000`, kullanım **Şehir içi**, vites **Otomatik**, diğerlerini varsayılan bırakıp **Önerileri gör**. | İlk 5 araç listelenir. Her kartta "Açıklama" bölümü **kalıp cümlelerle** yazılmıştır (hep aynı yapı). Hata yok. **İlk aracın açıklamasını kopyalayıp not edin.** | [ ] |
 | **A2** | Aynı anketi bu kez Maksimum bütçe `800.000` ve yakıt **Elektrik** ile doldurun. | "Kriterlerinize uyan araç bulunamadı" ekranı; Neden, Engelleyen kısıtlar, Esnetme önerileri görünür. **Çelişki açıklamasını not edin.** | [ ] |
 
 ## 3. Bölüm B — AI açık (E11) (10–12 dk)
@@ -75,7 +77,7 @@ Burada amaç **hata vermemesi, şablon metne düşmesi**tir. Her adımdan sonra 
 |---|---|---|---|
 | **C1** | `.env`'de anahtarı **silin** (`GEMINI_API_KEY=`) ama `AI_PROVIDER=gemini` kalsın. A1 anketini ve B4 serbest metnini deneyin. | Uygulama çalışır. Sonuç sayfasında A1'dekine benzer **şablon** açıklama görünür. Serbest metinde **"Yöntem: Kural tabanlı"** yazar. Kural tabanlı ayrıştırıcı "bir buçuk milyon" gibi yazıyla yazılmış tutarı **okuyamaz**: B4 cümlesinde bütçe boş kalır ve "Eksik bilgi" sorusu çıkar. Bu beklenen farktır (AI'ın değeri tam burası), hata sayılmaz. Terminalde bir **uyarı** satırı olur ama hata sayfası (500) yok. | [ ] |
 | **C2** | Anahtarı **bozun** (`GEMINI_API_KEY=abc123`). Aynı akışı deneyin. | C1 ile aynı: şablon metin, çökme yok. İlk istek zaman aşımı/hata yüzünden **en fazla ~10 sn** gecikebilir. | [ ] |
-| **C3** | Doğru anahtarı geri koyun, sunucuyu başlatın, sonra bilgisayarın **internetini kesin** (Wi-Fi kapat). A1 anketini yeni bir değerle çalıştırın (bütçe `1.234.000`, önbelleğe takılmasın). | En fazla ~10 sn sonra şablon açıklama gelir. Sayfa donmaz, hata sayfası yok. İnterneti açınca tekrar çalışır. | [ ] |
+| **C3** | Doğru anahtarı geri koyun, sunucuyu başlatın, sonra bilgisayarın **internetini kesin** (Wi-Fi kapat). A1 anketini yeni bir değerle çalıştırın (bütçe `3.234.000`, önbelleğe takılmasın). | En fazla ~10 sn sonra şablon açıklama gelir. Sayfa donmaz, hata sayfası yok. İnterneti açınca tekrar çalışır. | [ ] |
 | **C4** | F12 → Console: tüm bölümlerde kırmızı (error) satır var mı? | Kırmızı hata **olmamalı** (Chart.js CDN uyarısı hariç, internet kesikken beklenir). | [ ] |
 
 ## 5. Test sonuçlarında ne bekleniyor? Bulursanız hata sayılanlar
