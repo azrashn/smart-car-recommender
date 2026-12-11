@@ -251,7 +251,9 @@
     "budget_max": {
       "label": "Maximum budget (TL)",
       "hint": "The highest amount you do not want to exceed.",
-      "placeholder": "e.g. 1,500,000"
+      "placeholder": "e.g. 2,500,000",
+      "range": "Cars in the catalogue cost about {min} – {max} TL.",
+      "tooLow": "The cheapest car in the catalogue is {min} TL. This budget may return no results."
     },
     "budget_min": {
       "label": "Minimum budget (TL)",
