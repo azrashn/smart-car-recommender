@@ -298,3 +298,26 @@ Teknik ve fiyat kaynak linkleri `data/vehicles.csv` satırlarındadır. Fiyatlar
 | 48 | Kia Stonic | 1.960.000 | boş (2017 derecesi sona erdi) | Broşür Eylül 2026; bagaj 352 l (arka koltuklar dik) |
 | 49 | Citroën ë-C3 | 1.740.000 | boş | Yeni nesil için sonuç bulunamadı; koltuk 5 varsayıldı |
 | 50 | Nissan Juke | 2.351.600 | boş (2019 derecesi sona erdi) | Broşür MY26, Haziran 2026; koltuk 5 varsayıldı |
+## T49 · Katalog genişletme (id 51–57, kontrol 2026-12-12)
+
+> **Kaynak istisnası (onaylı):** Resmî TR marka sayfaları WLTP/PS/koltuk/bagaj verisini yayımlamadığı veya erişilemediği için bu gruptaki satırlarda **fiyat** Aralık 2026 marka fiyat listesinin (tavsiye edilen anahtar teslim, kampanyasız) webtekno özetinden, **teknik veri** ise üreticinin kendi dokümanından alındı. Fiyatlar 15–16 Aralık fiyat kontrolünde marka sitesinden tekrar doğrulanmalıdır.
+
+| id | Araç | Gövde / Yakıt / Vites | Fiyat (TL) | Euro NCAP |
+| --- | --- | --- | --- | --- |
+| 51 | Volkswagen Passat Variant 1.5 eTSI 150 PS DSG Business | wagon / hybrid / automatic | 4.553.100 | boş |
+| 52 | Volkswagen Passat Variant 2.0 TDI SCR 193 PS 4MOTION DSG Elegance | wagon / diesel / automatic | 7.623.100 | boş |
+| 53 | Volkswagen Passat Variant 2.0 TSI 265 PS 4MOTION DSG R-Line | wagon / petrol / automatic | 7.666.100 | boş |
+| 54 | Skoda Superb Sedan Premium 1.5 TSI mHEV 150 PS DSG | sedan / hybrid / automatic | 3.775.900 | 5 (2024) |
+| 55 | Skoda Superb Sedan Laurin & Klement Crystal 2.0 TDI 193 PS DSG 4x4 | sedan / diesel / automatic | 7.240.900 | 5 (2024) |
+| 56 | Skoda Superb Sedan Laurin & Klement Crystal 2.0 TSI 265 PS DSG 4x4 | sedan / petrol / automatic | 7.340.900 | 5 (2024) |
+| 57 | Skoda Superb Combi Prestige 1.5 TSI mHEV 150 PS DSG | wagon / hybrid / automatic | 4.864.900 | 5 (2024) |
+
+### Volkswagen Passat Variant (id 51–53)
+- **Fiyat:** <https://www.webtekno.com/volkswagen-aralik-2026-fiyat-listesi-h230086.html> → Aralık 2026 "tavsiye edilen anahtar teslim fiyat" (Business 4.553.100; Elegance 4x4 TDI 7.623.100; R-Line 4x4 TSI 7.666.100).
+- **Teknik:** VW teknik veri föyü (PDF): <https://www.vw.sk/dam/files/download/3f16d4757627bc3b5f44fa1610a77b5dd4f1600e/9fd785f4e2e2b65ee47d27a7e1c21362/66181d90-ae9b-4f3d-b8af-5c6886d50ec3/PassatVariant_202501> → WLTP birleşik 1.5 eTSI **5,4–5,6** (üst değer 5,6), 2.0 TDI 4MOTION **5,7–5,8** (5,8), 2.0 TSI 4MOTION **8,1**; güç 150 / 193 / 265 PS; bagaj **690 l**. Koltuk sayısı föyde yok, **5** olarak yazıldı (station wagon, 5 kapı/5 koltuk).
+- **Not:** Slovakya VW föyüdür (TR föyü bulunamadı); motor/WLTP değerleri aynı platform için geçerli kabul edildi. 1.5 eTSI 48V hafif hibrit → `hybrid`. Euro NCAP boş bırakıldı.
+
+### Skoda Superb (id 54–57)
+- **Fiyat:** <https://webtekno.com/skoda-aralik-2026-fiyat-listesi-h229973.html> → Aralık 2026 tavsiye edilen anahtar teslim (Premium 3.775.900; Combi Prestige 4.864.900; L&K 4x4 TDI 7.240.900; L&K 4x4 TSI 7.340.900). Prestige/Sportline sedan kampanyalı fiyatları kullanılmadı.
+- **Teknik:** Škoda Auto doküman: <https://www.skoda-auto.com/_doc/1791927d-65fa-4e9f-9b99-aefe3ec709ac> → 1.5 TSI mHEV tüketim **5,2–5,9** (5,9), 2.0 TDI 4x4 **5,6–6,2** (6,2), 2.0 TSI 4x4 **7,4–8,2** (8,2); güç 110/142/195 kW = 150/193/265 PS; Combi bagaj **690 l**. Değerler dokümanda "WLTP" etiketsiz tek satır olarak veriliyor; üst değer alındı. Sedan bagajı listelenmediği için boş. Koltuk **5**.
+- **Euro NCAP:** 5 yıldız (2024), id 37 ile aynı model.
