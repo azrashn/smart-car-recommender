@@ -75,22 +75,22 @@ Kutuya `Geçti`, `Kaldı (#issue)` ya da `Yapılmadı` yazılır; tarih ve taray
 
 | Adım | Ne denenir | Esma | Fatih | Orhan | Sude | Belis | Karya |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| A1 | AI kapalı: referans açıklama | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı |
-| A2 | AI kapalı: referans çelişki metni | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı |
-| B1 | AI açık: Türkçe açıklama | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı |
-| B2 | AI açık: İngilizce açıklama | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı |
-| B3 | AI açık: çelişki açıklaması, biçimli sayılar | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı |
-| B4 | Serbest metin: "bir buçuk milyon", Yöntem: Yapay zekâ | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı |
-| B5 | Serbest metin: "dizel istemiyorum" | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı |
-| B6 | Anlamsız metin | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı |
-| B7 | Prompt injection denemesi | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı |
-| B8 | 2000 karakter sınırı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı |
-| B9 | Önbellek ve süre (3 tekrar) | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı |
-| C1 | Anahtar yok: şablona düşüş | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı |
-| C2 | Bozuk anahtar | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı |
+| A1 | AI kapalı: referans açıklama | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Geçti |
+| A2 | AI kapalı: referans çelişki metni | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Geçti |
+| B1 | AI açık: Türkçe açıklama | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Geçti |
+| B2 | AI açık: İngilizce açıklama | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Geçti |
+| B3 | AI açık: çelişki açıklaması, biçimli sayılar | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Geçti |
+| B4 | Serbest metin: "bir buçuk milyon", Yöntem: Yapay zekâ | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Geçti |
+| B5 | Serbest metin: "dizel istemiyorum" | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Geçti |
+| B6 | Anlamsız metin | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Geçti |
+| B7 | Prompt injection denemesi | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Geçti |
+| B8 | 2000 karakter sınırı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Geçti |
+| B9 | Önbellek ve süre (3 tekrar) | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Geçti |
+| C1 | Anahtar yok: şablona düşüş | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Geçti |
+| C2 | Bozuk anahtar | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Geçti |
 | C3 | İnternet kesik | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı |
-| C4 | Console'da kırmızı hata yok | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı |
-| Tarih / tarayıcı | | | | | | | |
+| C4 | Console'da kırmızı hata yok | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Geçti |
+| Tarih / tarayıcı | | | | | | | 11.12 / Windows |
 
 ## 3. Bulunan hatalar
 
