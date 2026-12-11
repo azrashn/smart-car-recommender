@@ -53,20 +53,28 @@ Her satır için tarih, tarayıcı ve sonucu (Geçti / Kaldı / Yapılmadı) yaz
 
 | Kod | Senaryo | Liste | Tarih | Tarayıcı | AI | Sonuç |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 | Ana sayfadan ankete geçiş | e2e #1 | | | | Yapılmadı |
-| E2 | Anket → ilk 5 araç, gerekçelerle | e2e #2–3 | | | | Yapılmadı |
-| E3 | Anketsiz `results.html` yönlendirmesi | e2e #4 | | | | Yapılmadı |
-| E4 | Uygun araç yok → çelişki uyarısı | e2e #5 | | | | Yapılmadı |
-| E5 | 2 ve 3 araç karşılaştırma | e2e #6 | | | | Yapılmadı |
-| E6 | 1 veya 4 araç karşılaştırma uyarısı | e2e #7 | | | | Yapılmadı |
-| E7 | Scenario Lab önce/sonra | e2e #8–9, scenario #1–10 | | | | Yapılmadı |
-| E8 | Sıra değişimi işaretleri ve başa baş km | scenario #11–17 | | | | Yapılmadı |
-| E9 | Anketi değiştirip yeniden çalıştırma | e2e #10 | | | | Yapılmadı |
-| E10 | Sayfa yenileme (F5) | e2e #13 | | | | Yapılmadı |
+| E1 | Ana sayfadan ankete geçiş | e2e #1 | 11.12.2026 | Chromium (Playwright) | Kapalı | Geçti |
+| E2 | Anket → ilk 5 araç, gerekçelerle | e2e #2–3 | 11.12.2026 | Chromium (Playwright) | Kapalı | Geçti |
+| E3 | Anketsiz `results.html` yönlendirmesi | e2e #4 | 11.12.2026 | Chromium (Playwright) | Kapalı | Geçti |
+| E4 | Uygun araç yok → çelişki uyarısı | e2e #5 | 11.12.2026 | Chromium (Playwright) | Kapalı | Geçti |
+| E5 | 2 ve 3 araç karşılaştırma | e2e #6 | 11.12.2026 | Chromium (Playwright) | Kapalı | Geçti |
+| E6 | 1 veya 4 araç karşılaştırma uyarısı | e2e #7 | 11.12.2026 | Chromium (Playwright) | Kapalı | Geçti |
+| E7 | Scenario Lab önce/sonra | e2e #8–9, scenario #1–10 | 11.12.2026 | Chromium (Playwright) | Kapalı | Kısmen |
+| E8 | Sıra değişimi işaretleri ve başa baş km | scenario #11–17 | 11.12.2026 | Chromium (Playwright) | Kapalı | Kısmen |
+| E9 | Anketi değiştirip yeniden çalıştırma | e2e #10 | 11.12.2026 | Chromium (Playwright) | Kapalı | Geçti |
+| E10 | Sayfa yenileme (F5) | e2e #13 | 11.12.2026 | Chromium (Playwright) | Kapalı | Geçti |
 | E11 | AI açık: açıklamalar Türkçe ve doğru | e2e #11, ai.md B1–B9 | | | Açık | Yapılmadı |
 | E12 | AI anahtarı yok / hata: yedek yol | e2e #12, ai.md C1–C4 | | | Hata | Yapılmadı |
-| E13 | 375 px genişlikte akış | e2e #14 | | | | Yapılmadı |
+| E13 | 375 px genişlikte akış | e2e #14 | 11.12.2026 | Chromium (Playwright) | Kapalı | Kısmen |
 | E14 | Anket sayfası ayrıntıları | survey.md | | | | Yapılmadı |
+
+Not (11 Aralık, otomatik tarayıcı turu): E1–E10 ve E13 gerçek tarayıcıda (Chromium, Playwright betiği) ve `AI_PROVIDER=none` ile
+koşuldu; insan gözüyle bakış yerine geçmez, ama akışın çalıştığını gösterir. `Kısmen` olanlar:
+- **E7:** ÖNCE/SONRA açılışı, `=` rozetleri, "Sıralama değişmedi", Sıfırla geçti. "Önce anket yapın" yönlendirmesi, km sürgüsü, ardışık sürükleme ve sunucu durdurma adımları koşulmadı.
+- **E8:** Sıra değişim özeti, başa baş km (aynı araç uyarısı ve iki araç sonucu) geçti. Renksiz okunabilirlik, "Kapanmaz" cümlesi ve sürgü etkileri tek tek koşulmadı.
+- **E13:** 375 px'te sonuçlar, scenario, katalog ve karşılaştırma sayfalarında yatay taşma yok. Dokunmatik kullanım elle bakılmadı.
+- Karşılaştırma sayfasındaki Chart.js grafiği (cdn.jsdelivr.net) test ortamından yüklenemediği için görülmedi; ilk elle turda bir kez bakılmalı.
+E11, E12 ve E14 bu turda koşulmadı.
 
 ### 2.1 AI elle testi: kişi bazlı sonuçlar (E11, E12)
 
@@ -98,4 +106,4 @@ Hata bulundukça buraya `#issue` numarasıyla eklenir.
 
 | Issue | Özet | Durum |
 | --- | --- | --- |
-| — | Henüz elle test turu yapılmadı | — |
+| #140 | Çelişki ekranında "Engelleyen kısıtlar" ham alan adları gösteriyordu (`budget_max`...); EN öneride "TRY" yazıyordu (Karya'nın AI testi) | Düzeltme PR'ı açık |
