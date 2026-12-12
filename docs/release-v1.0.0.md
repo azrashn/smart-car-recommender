@@ -35,7 +35,7 @@ Kontrol: `http://127.0.0.1:8000/health` → `{"status":"ok",…,"ai_provider":"n
 | Sude | | | | | | |
 | Belis | | | | | | |
 | Fatih | | | | | | |
-| Orhan | | | | | | |
+| Orhan | macOS 26.7 | 3.14.7 | Geçti | Geçti | Geçti | 12.12, temiz klon, Safari; AI açık testi `gemini-3.5-flash-lite` ile (ayrıntı: test-report §2.1) |
 | karya-karya | | | | | | |
 
 Sonuç değerleri: **Geçti**, **Kaldı** (issue numarasıyla) ya da boş (yapılmadı).

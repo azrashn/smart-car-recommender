@@ -75,22 +75,28 @@ Kutuya `Geçti`, `Kaldı (#issue)` ya da `Yapılmadı` yazılır; tarih ve taray
 
 | Adım | Ne denenir | Esma | Fatih | Orhan | Sude | Belis | Karya |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| A1 | AI kapalı: referans açıklama | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Geçti |
-| A2 | AI kapalı: referans çelişki metni | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Geçti |
-| B1 | AI açık: Türkçe açıklama | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Geçti |
-| B2 | AI açık: İngilizce açıklama | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Geçti |
-| B3 | AI açık: çelişki açıklaması, biçimli sayılar | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Geçti |
-| B4 | Serbest metin: "bir buçuk milyon", Yöntem: Yapay zekâ | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Geçti |
-| B5 | Serbest metin: "dizel istemiyorum" | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Geçti |
-| B6 | Anlamsız metin | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Geçti |
-| B7 | Prompt injection denemesi | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Geçti |
-| B8 | 2000 karakter sınırı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Geçti |
-| B9 | Önbellek ve süre (3 tekrar) | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Geçti |
-| C1 | Anahtar yok: şablona düşüş | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Geçti |
-| C2 | Bozuk anahtar | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Geçti |
-| C3 | İnternet kesik | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı |
-| C4 | Console'da kırmızı hata yok | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Yapılmadı | Geçti |
-| Tarih / tarayıcı | | | | | | | 11.12 / Windows |
+| A1 | AI kapalı: referans açıklama | Yapılmadı | Yapılmadı | Geçti | Yapılmadı | Yapılmadı | Geçti |
+| A2 | AI kapalı: referans çelişki metni | Yapılmadı | Yapılmadı | Geçti | Yapılmadı | Yapılmadı | Geçti |
+| B1 | AI açık: Türkçe açıklama | Yapılmadı | Yapılmadı | Geçti | Yapılmadı | Yapılmadı | Geçti |
+| B2 | AI açık: İngilizce açıklama | Yapılmadı | Yapılmadı | Geçti | Yapılmadı | Yapılmadı | Geçti |
+| B3 | AI açık: çelişki açıklaması, biçimli sayılar | Yapılmadı | Yapılmadı | Geçti | Yapılmadı | Yapılmadı | Geçti |
+| B4 | Serbest metin: "bir buçuk milyon", Yöntem: Yapay zekâ | Yapılmadı | Yapılmadı | Geçti | Yapılmadı | Yapılmadı | Geçti |
+| B5 | Serbest metin: "dizel istemiyorum" | Yapılmadı | Yapılmadı | Geçti | Yapılmadı | Yapılmadı | Geçti |
+| B6 | Anlamsız metin | Yapılmadı | Yapılmadı | Geçti | Yapılmadı | Yapılmadı | Geçti |
+| B7 | Prompt injection denemesi | Yapılmadı | Yapılmadı | Geçti | Yapılmadı | Yapılmadı | Geçti |
+| B8 | 2000 karakter sınırı | Yapılmadı | Yapılmadı | Geçti | Yapılmadı | Yapılmadı | Geçti |
+| B9 | Önbellek ve süre (3 tekrar) | Yapılmadı | Yapılmadı | Geçti | Yapılmadı | Yapılmadı | Geçti |
+| C1 | Anahtar yok: şablona düşüş | Yapılmadı | Yapılmadı | Geçti | Yapılmadı | Yapılmadı | Geçti |
+| C2 | Bozuk anahtar | Yapılmadı | Yapılmadı | Geçti | Yapılmadı | Yapılmadı | Geçti |
+| C3 | İnternet kesik | Yapılmadı | Yapılmadı | Geçti | Yapılmadı | Yapılmadı | Yapılmadı |
+| C4 | Console'da kırmızı hata yok | Yapılmadı | Yapılmadı | Geçti | Yapılmadı | Yapılmadı | Geçti |
+| Tarih / tarayıcı | | | | 12.12 / macOS, Safari | | | 11.12 / Windows |
+
+Not (Orhan, 12 Aralık, temiz klon, macOS 26.7, Python 3.14.7, `gemini-3.5-flash-lite`):
+- **A1/B1:** 1.500.000 TL bütçeyle otomatik araç yok (en ucuzu ë-C3, 1.740.000 TL), çelişki ekranı geliyor. Adımlar **2.000.000 TL** ile yapıldı; `manual-tests/ai.md`'deki tutar güncellenmeli.
+- **B1:** AI Türkçe metinde puanı "56,7" yerine "56.7" yazdı (sayı doğru, ondalık ayracı İngilizce). Küçük biçim notu.
+- **B5:** Dizel seçilmedi ama yakıt "Fark etmez" kaldı. "Fark etmez" dizeli de kapsadığı için sonuçlarda dizel araç çıkabiliyor (örnek: 2,5 milyon, uzun yol → 5. sırada Peugeot Rifter dizel). Doğrusu diğer yakıtları listelemek (benzin, hibrit, elektrik); AI tarafı ayrı PR'da düzeltildi (`extraction-v2`). Kural tabanlı ayrıştırıcı da aynı şekilde `[]` döndürüyor (M2).
+- **C1:** Kural tabanlı ayrıştırıcı "bir buçuk milyon"u okuyamadı, bütçe sorusu çıktı (beklenen fark; aynı cümlede AI 1.500.000 TL buldu, B4).
 
 ## 3. Bulunan hatalar
 
