@@ -1,6 +1,6 @@
 # AutoMatch — AI Integration (M4)
 
-> **Task:** T37 · **Status:** v1.0 — 2026-12-10 · **Author:** @orhancardak
+> **Task:** T37 · **Status:** v1.0.1 — 2026-12-12 · **Author:** @orhancardak
 > Describes the M4 AI layer (`app/ai/`) and the ablation experiment (`scripts/ablation.py`).
 > Related: [architecture](architecture.md), [api-contract](api-contract.md),
 > [algorithm](algorithm.md), [ablation results](ablation-results.md).
@@ -79,7 +79,7 @@ the common base `LLMError` and use their fallback. `GeminiProvider` sends
 
 The route is registered in `app/preferences/router.py` (agreed with M2); the logic is
 `extract_text_preferences` in `app/ai/extraction.py`. The survey's free-text tab
-(`survey.html`, PR #132, in review) calls it.
+(`survey.html`, PR #132) calls it.
 
 - **Request:** `{"text": "...", "language": "tr" | "en"}`. `text` is 1–2000
   characters; unknown fields, an empty text or another language return `422`.
@@ -111,6 +111,11 @@ The route is registered in `app/preferences/router.py` (agreed with M2); the log
    "2 metre") are not read as amounts.
 4. `language` always comes from the request, never from the model.
 
+A rejected value must be excluded, not ignored: `[]` means "any", so the prompt
+(`extraction-v2`) asks the model to list the other values ("dizel istemiyorum" →
+`["petrol", "hybrid", "electric"]`, "SUV olmasın" → all body types except `suv`).
+Real Gemini check on 10 TR/EN sentences (2026-12-12): 8/10 before, 10/10 after.
+
 The prompt (`app/ai/prompts/extraction.py`) reads the allowed enum values from
 `app/schemas/preference.py`, so it follows the shared schema automatically.
 
@@ -128,7 +133,7 @@ the engine has finished:
 - The model receives only values already computed by M3. For conflicts these values
   are localized and formatted the same way as in the template ("1.740.000 TL",
   "vites tipi"), so the model never sees raw keys such as `budget_max` or `"any"`
-  (`conflict-v2`, PR #135, in review). Templates use only the item's or report's own fields;
+  (`conflict-v2`, PR #135). Templates use only the item's or report's own fields;
   missing sub-scores (`None`) are skipped (NFR-04).
 
 Example (real engine data, real Gemini, 2026-12-10):
@@ -166,7 +171,8 @@ python -m pytest --cov=app/ai --cov-report=term-missing
 ```
 
 The real Gemini path (`app/ai/gemini.py`) is checked by hand: the ablation run below
-and the manual tests E11–E12 in [test-report.md](test-report.md).
+and the manual AI checklist [manual-tests/ai.md](manual-tests/ai.md) (E11–E12), whose
+results are recorded per person in [test-report.md](test-report.md).
 
 ## 9. Ablation experiment (T36)
 
@@ -199,9 +205,12 @@ What the numbers show:
 - **The fallback is needed in practice.** 2 of 30 requests failed with a Gemini
   server error; both were answered by the rule parser, so the user saw no error.
   They cause 7 of the 8 EN field errors of "AI only" (77.8%).
-- **AI errors are about meaning, not invention.** For "SUV olmasın" / "no diesel" the
-  AI listed all other types instead of leaving the field empty (same result for the
-  engine, different form), and it once read a priority as `medium` instead of `low`.
+- **AI errors are about meaning, not invention.** It once read a priority as `medium`
+  instead of `low`. For "SUV olmasın" (tr-10) and "no diesel" (en-08) the AI listed
+  all other types while the samples expect `[]`; these two are counted as errors here,
+  but the AI's answer is the right one: `[]` means "any" and lets the rejected type
+  back into the results. Since `extraction-v2` the prompt asks for this explicitly
+  (see §5.2).
 - **Cost:** AI adds about 1 s per request (p95 about 6 s); the rule parser is instant.
 
 **Limits of the experiment:** 30 sentences is a small set written by the team, one
@@ -211,6 +220,8 @@ run per sentence; another run can differ by a few fields because of server error
 
 - The free Gemini tier has rate limits; under heavy use more requests fall back to
   the rule parser.
-- The schema cannot say "anything except SUV"; both methods express it as an empty or
-  a positive list.
+- The rule parser turns "dizel istemiyorum" / "SUV olmasın" into `[]` ("any"), so with
+  AI off a rejected fuel or body type can still appear in the results.
 - The cache is per process and is lost on restart.
+- In Turkish text the model may write a decimal score with a dot ("56.7" instead of
+  "56,7"); the number itself is checked and correct (manual test B1, 2026-12-12).
