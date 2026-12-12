@@ -95,7 +95,7 @@ Kutuya `Geçti`, `Kaldı (#issue)` ya da `Yapılmadı` yazılır; tarih ve taray
 Not (Orhan, 12 Aralık, temiz klon, macOS 26.7, Python 3.14.7, `gemini-3.5-flash-lite`):
 - **A1/B1:** 1.500.000 TL bütçeyle otomatik araç yok (en ucuzu ë-C3, 1.740.000 TL), çelişki ekranı geliyor. Adımlar **2.000.000 TL** ile yapıldı; `manual-tests/ai.md`'deki tutar güncellenmeli.
 - **B1:** AI Türkçe metinde puanı "56,7" yerine "56.7" yazdı (sayı doğru, ondalık ayracı İngilizce). Küçük biçim notu.
-- **B5:** Yakıt "Fark etmez" kaldı, dizel seçilmedi. Şema "dizel hariç" ifade edemediği için sonuçlarda dizel araç çıkabilir (bilinen sınır, [ai-integration.md](ai-integration.md) §10).
+- **B5:** Dizel seçilmedi ama yakıt "Fark etmez" kaldı. "Fark etmez" dizeli de kapsadığı için sonuçlarda dizel araç çıkabiliyor (örnek: 2,5 milyon, uzun yol → 5. sırada Peugeot Rifter dizel). Doğrusu diğer yakıtları listelemek (benzin, hibrit, elektrik); AI tarafı ayrı PR'da düzeltildi (`extraction-v2`). Kural tabanlı ayrıştırıcı da aynı şekilde `[]` döndürüyor (M2).
 - **C1:** Kural tabanlı ayrıştırıcı "bir buçuk milyon"u okuyamadı, bütçe sorusu çıktı (beklenen fark; aynı cümlede AI 1.500.000 TL buldu, B4).
 
 ## 3. Bulunan hatalar
