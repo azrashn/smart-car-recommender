@@ -324,10 +324,42 @@ def test_prompt_contains_only_engine_facts(first_item):
     facts = recommendation_facts(first_item)
     assert "explanation" not in facts
     assert "estimated_annual_cost_try" not in facts
-    assert facts["score"] == first_item.score
+    assert facts["score"] == "86,4/100"
     provider = FakeProvider()
     explain_recommendation(first_item, "tr", provider)
-    assert '"score": 86.4' in provider.prompts[0]["prompt"]
+    assert '"score": "86,4/100"' in provider.prompts[0]["prompt"]
+
+
+def test_facts_use_the_same_number_format_as_the_result_card(first_item):
+    # Manual test: the card showed "76,4/100" while the AI text said "76.4".
+    tr = recommendation_facts(first_item, "tr")
+    en = recommendation_facts(first_item, "en")
+    assert tr["score"] == "86,4/100" and en["score"] == "86.4/100"
+    assert tr["price"] == "1.820.000 TL" and en["price"] == "1,820,000 TL"
+    assert all(value.endswith("/100") for value in tr["score_breakdown"].values())
+
+
+@pytest.mark.parametrize(
+    ("value", "tr", "en"),
+    [
+        (76.4, "76,4", "76.4"),
+        (59.0, "59", "59"),
+        (100, "100", "100"),
+        (2219668, "2.219.668", "2,219,668"),
+    ],
+)
+def test_format_number(value, tr, en):
+    from app.ai.explanation import format_number
+
+    decimals = 0 if value > 1000 else 1
+    assert format_number(value, "tr", decimals) == tr
+    assert format_number(value, "en", decimals) == en
+
+
+def test_ai_text_with_tr_decimal_comma_is_accepted(first_item):
+    provider = FakeProvider(reply="Toyota Corolla 86,4 puanla birinci sırada.")
+    result = explain_recommendation(first_item, "tr", provider)
+    assert result.method == "ai"
 
 
 @pytest.mark.parametrize("error", [LLMProviderError("timeout"), LLMUnavailableError("off")])
@@ -761,3 +793,25 @@ def test_response_cache_ttl_expiry():
     now[0] = 10.1
     assert cache.get("k") is None
     assert len(cache) == 0
+
+
+@pytest.mark.parametrize(
+    ("language", "raw", "expected"),
+    [
+        ("en", "Ranks 3 with a score of 57,1/100.", "Ranks 3 with a score of 57.1/100."),
+        ("tr", "76.4 puanla 1. sırada; 4.5 L/100 km.", "76,4 puanla 1. sırada; 4,5 L/100 km."),
+        ("tr", "Fiyatı 1.820.000 TL, 2. sırada.", "Fiyatı 1.820.000 TL, 2. sırada."),
+        ("en", "Costs 1,820,000 TL, 86.4/100.", "Costs 1,820,000 TL, 86.4/100."),
+    ],
+)
+def test_decimal_separator_follows_the_language(language, raw, expected):
+    from app.ai.explanation import _clean_ai_text
+
+    assert _clean_ai_text(raw, language=language) == expected
+
+
+def test_ai_text_with_escape_sequence_uses_template(first_item):
+    # Seen with real Gemini: "Citroën" reached the text as a raw escape.
+    provider = FakeProvider(reply="The Citro\\u00ebn ranks first with 86.4/100.")
+    result = explain_recommendation(first_item, "en", provider)
+    assert result.method == "template"
