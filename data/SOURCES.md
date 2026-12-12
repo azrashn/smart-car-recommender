@@ -347,3 +347,23 @@ Aynı istisna geçerli (fiyat webtekno Aralık 2026 özeti, teknik veri `auto-da
 | 69 | Mercedes-Benz E 220 d 4MATIC Exclusive Sedan | sedan / diesel | 11.484.000 | 4,9–5,7 l/100 km, 197 hp, bagaj 540 l |
 
 **Eklenmeyen sedanlar:** BMW 3 Serisi ve 5 Serisi (TR listesindeki 1.597 cc motor, katalogdaki hiçbir güç/versiyonla eşleşmediği için güç doğrulanamadı); Honda Civic (Ocak 2026'da Türkiye satışından kalktı).
+
+### Katalog genişletme 4 · id 70–148 (kontrol 2026-12-12)
+Hedef: her gövde tipinde ≥ 30 araç. **İstisna notu (tüm bölüm):** fiyatlar markaların Aralık 2026 fiyat listesinin üçüncü taraf özetlerinden (webtekno; MPV'de araclo.com ve marka sayfaları; Dacia/Volvo için webtekno) alındı — tavsiye edilen anahtar teslim liste fiyatı, kampanyasız. **15–16 Aralık'ta marka sitelerinden yeniden doğrulanacak.** Teknik veri `auto-data.net` model sayfalarından; tüketimde WLTP aralığının **üst değeri**, menzilde **alt değer**, güç PS. Euro NCAP yalnızca mevcut satırlarla aynı modelde ve doğrulanabilir olduğunda dolduruldu, aksi halde boş. Bilinmeyen hücreler boş (NFR-04).
+
+| Gövde | id aralığı | Eklenen | Güncel toplam |
+| --- | --- | --- | --- |
+| wagon | 70–87 | 18 (Octavia Combi RS, Superb Combi, Passat Variant, C-Serisi All-Terrain, BMW M3 Touring, Audi A5/S5/RS 5 Avant, A6 Avant/allroad/e-tron Avant, V60 2027) | 25 |
+| mpv | 88–108 | 21 (Jogger Eco-G, Kangoo Multix, Rifter, Tourneo Courier, Berlingo, SpaceTourer, Traveller, E-Doblo) | 23 |
+| sedan | 109–127 | 19 (Egea Sedan, Corolla 1.5/1.8, Superb Sedan, Audi A3/A5/A6 Sedan, E 220 d AMG, Logan Eco-G) | 30 |
+| hatchback | 128–142 | 15 (Golf, Yaris, Corolla HB, Clio Alpine, Mégane E-Tech, Corsa hybrid/elektrik, Astra GS) | 30 |
+| suv | 143–148 | 6 (Taigo, T-Roc, Tiguan, Kamiq, Kodiaq, Elroq) | 30 |
+
+**Hedefe ulaşılamayanlar:** wagon 25/30 ve mpv 23/30. Nedeni: Aralık 2026 listelerinde olmayan modeller (308 SW, Astra ST, Focus SW, Corolla TS, Egea SW, i30 Wagon, Leon ST, V90, BMW 3/5/Caddy/Multivan/V-Class/Staria/Combo Life/Tourneo Connect-Custom) ya da `auto-data.net`'te eşleşen sayfası olmayan varyantlar (Fiat Doblo ICE, Proace Verso 2.2 180); tahminle satır eklenmedi.
+
+**Bilinen notlar / belirsizlikler**
+- Eklenmeyenler: plug-in hibritler (M5 Touring, RS 5 Avant, A6 allroad e-hybrid — tüketim değeri şarj korumalı/belirsiz); Mercedes A 200 AMG Sedan ve CLA 200+ (TR listesinde gövde/batarya belirtilmemiş, eşleşme varsayıma dayanıyordu); Volvo ES90 (auto-data liftback; sedan sayılmadı); BMW 3/5/i4/i5 (motor eşleşmedi); Zafira Life ve Sorento/EV9 (koltuk sayısı belirsiz / SUV); Nissan Townstar Combi (auto-data yalnız Van).
+- Dacia Jogger/Logan Eco-G satırlarında tüketim **LPG** WLTP üst değeridir (mevcut Jogger satırı benzin değeri kullanıyor); `fuel_type=petrol`.
+- Golf/Corolla/Clio Euro NCAP 5, mevcut aynı model satırlarıyla uyumlu; Yaris ve Mégane E-Tech için doğrulanamadığından boş.
+- Bazı Superb/Passat/Corolla satırlarında auto-data tüketimi, aynı modelin önceki satırındaki üretici föyü değerinden farklıdır (ör. Superb mHEV 5,3 vs 5,9). Kaynaklar karışık; marka siteleriyle doğrulama sırasında hizalanmalı.
+- Tourneo Courier 2025 model yılı satırları aynı Aralık listesinde ayrıca fiyatlı olduğu için `year=2025` ile eklendi; Volvo V60 "-2027" satırı 2027 model yılı fiyatıdır.
