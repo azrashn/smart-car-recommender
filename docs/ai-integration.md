@@ -111,6 +111,11 @@ The route is registered in `app/preferences/router.py` (agreed with M2); the log
    "2 metre") are not read as amounts.
 4. `language` always comes from the request, never from the model.
 
+A rejected value must be excluded, not ignored: `[]` means "any", so the prompt
+(`extraction-v2`) asks the model to list the other values ("dizel istemiyorum" →
+`["petrol", "hybrid", "electric"]`, "SUV olmasın" → all body types except `suv`).
+Real Gemini check on 10 TR/EN sentences (2026-12-12): 8/10 before, 10/10 after.
+
 The prompt (`app/ai/prompts/extraction.py`) reads the allowed enum values from
 `app/schemas/preference.py`, so it follows the shared schema automatically.
 
@@ -200,9 +205,12 @@ What the numbers show:
 - **The fallback is needed in practice.** 2 of 30 requests failed with a Gemini
   server error; both were answered by the rule parser, so the user saw no error.
   They cause 7 of the 8 EN field errors of "AI only" (77.8%).
-- **AI errors are about meaning, not invention.** For "SUV olmasın" / "no diesel" the
-  AI listed all other types instead of leaving the field empty (same result for the
-  engine, different form), and it once read a priority as `medium` instead of `low`.
+- **AI errors are about meaning, not invention.** It once read a priority as `medium`
+  instead of `low`. For "SUV olmasın" (tr-10) and "no diesel" (en-08) the AI listed
+  all other types while the samples expect `[]`; these two are counted as errors here,
+  but the AI's answer is the right one: `[]` means "any" and lets the rejected type
+  back into the results. Since `extraction-v2` the prompt asks for this explicitly
+  (see §5.2).
 - **Cost:** AI adds about 1 s per request (p95 about 6 s); the rule parser is instant.
 
 **Limits of the experiment:** 30 sentences is a small set written by the team, one
@@ -212,8 +220,8 @@ run per sentence; another run can differ by a few fields because of server error
 
 - The free Gemini tier has rate limits; under heavy use more requests fall back to
   the rule parser.
-- The schema cannot say "anything except SUV"; both methods express it as an empty or
-  a positive list.
+- The rule parser turns "dizel istemiyorum" / "SUV olmasın" into `[]` ("any"), so with
+  AI off a rejected fuel or body type can still appear in the results.
 - The cache is per process and is lost on restart.
 - In Turkish text the model may write a decimal score with a dot ("56.7" instead of
   "56,7"); the number itself is checked and correct (manual test B1, 2026-12-12).
