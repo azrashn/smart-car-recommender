@@ -190,6 +190,8 @@ def numbers_mentioned(text: str) -> set[int]:
     for match in _NUMBER_WORD_RE.finditer(text):
         amounts.add(_NUMBER_WORDS[match.group(1)])
     text = _spelled_amounts_to_digits(text)
+    # Typing "milyon" without the dot ("mılyon", "bın") is common on phones.
+    text = text.replace("ı", "i")
     for match in _AMOUNT_RE.finditer(text):
         _add_amounts(amounts, match.group(1), match.group(2) or match.group(3))
     for match in _RANGE_RE.finditer(text):
@@ -204,6 +206,19 @@ def _add_amounts(amounts: set[int], token: str, unit: str | None) -> None:
         amount = value * multiplier
         if amount.is_integer():
             amounts.add(int(amount))
+
+
+_PERIOD_FACTORS = (
+    (re.compile(r"\bay(da|l[ıi]k|l[ıi]k)?\b|\bmonth(ly)?\b|\ba month\b"), 12),
+    (re.compile(r"\bhafta(da|l[ıi]k)?\b|\bweek(ly)?\b"), 52),
+    (re.compile(r"\bg[üu]n(de|l[üu]k)?\b|\bday\b|\bdaily\b|\ba day\b"), 365),
+)
+
+
+def _km_periods(text: str) -> set[int]:
+    """Factors that turn a per-month/week/day distance in ``text`` into a yearly one."""
+    lowered = text.replace("İ", "i").lower()
+    return {factor for pattern, factor in _PERIOD_FACTORS if pattern.search(lowered)}
 
 
 # --- Parsing and validation --------------------------------------------------
@@ -229,10 +244,13 @@ def _validate_draft(raw: str, user_text: str, language: str) -> PreferenceDraft 
 
     # Drop numbers the user never wrote (the model must not invent them).
     mentioned = numbers_mentioned(user_text)
+    # "ayda 2000 km" -> 24000: a yearly distance derived from the user's own number.
+    yearly = {n * factor for n in mentioned for factor in _km_periods(user_text)}
     for field in GROUNDED_NUMERIC_FIELDS:
         value = data.get(field)
         is_number = isinstance(value, (int, float)) and not isinstance(value, bool)
-        if is_number and int(value) not in mentioned:
+        allowed = mentioned | yearly if field == "annual_km" else mentioned
+        if is_number and int(value) not in allowed:
             logger.info("AI extraction: dropped ungrounded %s.", field)
             data[field] = None
 

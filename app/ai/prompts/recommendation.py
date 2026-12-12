@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-PROMPT_VERSION = "recommendation-v1"
+PROMPT_VERSION = "recommendation-v2"
 
 LANGUAGE_NAMES = {"tr": "Turkish", "en": "English"}
 
@@ -31,5 +31,7 @@ def build_recommendation_prompt(facts: dict[str, Any], language: str) -> str:
         f"Write the explanation in {language_name}.\n"
         "Explain to the user why this car was recommended, based on its score, "
         "its strongest sub-scores, strengths and weaknesses.\n"
+        "Numbers are already formatted for the user: copy them exactly as written "
+        '(for example "76,4" stays "76,4").\n'
         f"FACTS (JSON):\n{facts_json}"
     )
