@@ -321,3 +321,18 @@ Teknik ve fiyat kaynak linkleri `data/vehicles.csv` satırlarındadır. Fiyatlar
 - **Fiyat:** <https://webtekno.com/skoda-aralik-2026-fiyat-listesi-h229973.html> → Aralık 2026 tavsiye edilen anahtar teslim (Premium 3.775.900; Combi Prestige 4.864.900; L&K 4x4 TDI 7.240.900; L&K 4x4 TSI 7.340.900). Prestige/Sportline sedan kampanyalı fiyatları kullanılmadı.
 - **Teknik:** Škoda Auto doküman: <https://www.skoda-auto.com/_doc/1791927d-65fa-4e9f-9b99-aefe3ec709ac> → 1.5 TSI mHEV tüketim **5,2–5,9** (5,9), 2.0 TDI 4x4 **5,6–6,2** (6,2), 2.0 TSI 4x4 **7,4–8,2** (8,2); güç 110/142/195 kW = 150/193/265 PS; Combi bagaj **690 l**. Değerler dokümanda "WLTP" etiketsiz tek satır olarak veriliyor; üst değer alındı. Sedan bagajı listelenmediği için boş. Koltuk **5**.
 - **Euro NCAP:** 5 yıldız (2024), id 37 ile aynı model.
+
+### Katalog genişletme 2 (id 58–66, kontrol 2026-12-12)
+Aynı istisna geçerli: fiyat Aralık 2026 marka listesinin webtekno özetinden (tavsiye edilen anahtar teslim, kampanyasız), teknik veri `auto-data.net` model sayfalarından (üretici verisi); tüketimde aralık varsa **üst değer**, menzilde **alt değer** alındı. Euro NCAP hepsinde boş. Fiyatlar 15–16 Aralık kontrolünde marka sitesinden doğrulanmalıdır.
+
+| id | Araç | Gövde / Yakıt | Fiyat (TL) | Not |
+| --- | --- | --- | --- | --- |
+| 58 | Volvo V60 B4 197 hp Mild Hybrid Plus Dark | wagon / hybrid | 5.937.559 | 6,2–6,9 l/100 km (2022+ DCT/Geartronic sayfası), bagaj 519 l |
+| 59 | BMW X1 sDrive20i X-Line | suv / hybrid | 4.903.700 | 5,9–6,6 l/100 km, 170 hp, bagaj 500 l |
+| 60 | BMW iX1 eDrive20 X-Line | suv / electric | 4.531.200 | 15,4–17,2 kWh/100 km, menzil 430–475 km, 204 hp, bagaj 490 l |
+| 61 | Audi Q4 e-tron SUV (63 kWh, 204 hp) | suv / electric | 4.832.764 | 15,3–18 kWh/100 km, 375–440 km; TR listesinde batarya yazmıyor, 2026 facelift tabanı varsayıldı; bagaj boş |
+| 62 | Ford Puma 1.0 EcoBoost Hibrit 125 PS Titanium | suv / hybrid | 2.171.100 | 5,6–6,3 l/100 km (Powershift), bagaj 456 l |
+| 63 | Ford Puma 1.0 EcoBoost Hibrit 155 PS ST-Line X | suv / hybrid | 2.536.400 | 5,5–6,3 l/100 km, bagaj 456 l |
+| 64 | Ford Kuga 1.5 EcoBoost 186 PS Titanium | suv / petrol | 2.727.200 | 6,8–7,8 l/100 km; bagaj boş |
+| 65 | Mercedes-Benz A 200 AMG | hatchback / hybrid | 3.420.500 | 5,8–6,4 l/100 km (facelift 2022+ mild hybrid), bagaj 350 l |
+| 66 | Tesla Model Y Performance | suv / electric | 4.966.500 | 16,2 kWh/100 km ve 580 km Tesla EU/TR sayfalarından, 460 hp basın haberinden (CNN Türk); bagaj boş |
