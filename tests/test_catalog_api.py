@@ -58,11 +58,13 @@ def client(isolated_settings: Path, tmp_path: Path) -> Generator[TestClient, Non
     app.dependency_overrides.clear()
 
 
-def _fetch_all_items(client: TestClient) -> list[dict]:
+def _fetch_all_items(client: TestClient, **filters: object) -> list[dict]:
     items: list[dict] = []
     offset = 0
     while True:
-        page = client.get("/api/vehicles", params={"limit": MAX_LIMIT, "offset": offset}).json()
+        page = client.get(
+            "/api/vehicles", params={**filters, "limit": MAX_LIMIT, "offset": offset}
+        ).json()
         items.extend(page["items"])
         offset += MAX_LIMIT
         if offset >= page["total"]:
@@ -242,7 +244,7 @@ def test_filters_return_exactly_the_matching_vehicles(
     assert response.status_code == 200
     body = response.json()
     assert body["total"] == len(expected_ids)
-    assert [item["id"] for item in body["items"]] == expected_ids
+    assert [item["id"] for item in _fetch_all_items(client, **params)] == expected_ids
 
 
 @pytest.mark.parametrize(
