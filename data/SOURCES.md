@@ -367,3 +367,15 @@ Hedef: her gövde tipinde ≥ 30 araç. **İstisna notu (tüm bölüm):** fiyatl
 - Golf/Corolla/Clio Euro NCAP 5, mevcut aynı model satırlarıyla uyumlu; Yaris ve Mégane E-Tech için doğrulanamadığından boş.
 - Bazı Superb/Passat/Corolla satırlarında auto-data tüketimi, aynı modelin önceki satırındaki üretici föyü değerinden farklıdır (ör. Superb mHEV 5,3 vs 5,9). Kaynaklar karışık; marka siteleriyle doğrulama sırasında hizalanmalı.
 - Tourneo Courier 2025 model yılı satırları aynı Aralık listesinde ayrıca fiyatlı olduğu için `year=2025` ile eklendi; Volvo V60 "-2027" satırı 2027 model yılı fiyatıdır.
+
+### Katalog genişletme 5 · id 149–218 (kontrol 2026-12-12)
+Kullanıcı 30 sınırının aşılabileceğini söyledi; doğrulanabilen varyantlarla devam edildi. Aynı istisna ve konvansiyonlar geçerli (fiyat webtekno/araclo Aralık 2026 özetleri — **15–16 Aralık'ta marka sitelerinden yeniden doğrulanacak**; teknik veri auto-data.net; tüketim üst, menzil alt değer; bilinmeyen hücre boş).
+
+| Gövde | id aralığı | Eklenen |
+| --- | --- | --- |
+| suv | 149–185 | 37 |
+| hatchback | 186–205 | 20 |
+| sedan | 206–216 | 11 (C 400 EV, BMW 5 Serisi/i5, Mégane Sedan, Ioniq 6, A6 TDI, S3, RS 3) |
+| mpv | 217–218 | 2 (BMW 2 Serisi Active Tourer) |
+
+Güncel toplam: 208 satır — suv 67, hatchback 50, sedan 41, wagon 25, mpv 25. Satır bazlı belirsizlikler commit geçmişinde ve ilgili spec sayfalarında izlenebilir; eşleşmesi doğrulanamayan varyantlar eklenmedi.
