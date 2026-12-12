@@ -1,6 +1,6 @@
 # AutoMatch — AI Integration (M4)
 
-> **Task:** T37 · **Status:** v1.0 — 2026-12-10 · **Author:** @orhancardak
+> **Task:** T37 · **Status:** v1.0.1 — 2026-12-12 · **Author:** @orhancardak
 > Describes the M4 AI layer (`app/ai/`) and the ablation experiment (`scripts/ablation.py`).
 > Related: [architecture](architecture.md), [api-contract](api-contract.md),
 > [algorithm](algorithm.md), [ablation results](ablation-results.md).
@@ -79,7 +79,7 @@ the common base `LLMError` and use their fallback. `GeminiProvider` sends
 
 The route is registered in `app/preferences/router.py` (agreed with M2); the logic is
 `extract_text_preferences` in `app/ai/extraction.py`. The survey's free-text tab
-(`survey.html`, PR #132, in review) calls it.
+(`survey.html`, PR #132) calls it.
 
 - **Request:** `{"text": "...", "language": "tr" | "en"}`. `text` is 1–2000
   characters; unknown fields, an empty text or another language return `422`.
@@ -128,7 +128,7 @@ the engine has finished:
 - The model receives only values already computed by M3. For conflicts these values
   are localized and formatted the same way as in the template ("1.740.000 TL",
   "vites tipi"), so the model never sees raw keys such as `budget_max` or `"any"`
-  (`conflict-v2`, PR #135, in review). Templates use only the item's or report's own fields;
+  (`conflict-v2`, PR #135). Templates use only the item's or report's own fields;
   missing sub-scores (`None`) are skipped (NFR-04).
 
 Example (real engine data, real Gemini, 2026-12-10):
@@ -166,7 +166,8 @@ python -m pytest --cov=app/ai --cov-report=term-missing
 ```
 
 The real Gemini path (`app/ai/gemini.py`) is checked by hand: the ablation run below
-and the manual tests E11–E12 in [test-report.md](test-report.md).
+and the manual AI checklist [manual-tests/ai.md](manual-tests/ai.md) (E11–E12), whose
+results are recorded per person in [test-report.md](test-report.md).
 
 ## 9. Ablation experiment (T36)
 
@@ -214,3 +215,5 @@ run per sentence; another run can differ by a few fields because of server error
 - The schema cannot say "anything except SUV"; both methods express it as an empty or
   a positive list.
 - The cache is per process and is lost on restart.
+- In Turkish text the model may write a decimal score with a dot ("56.7" instead of
+  "56,7"); the number itself is checked and correct (manual test B1, 2026-12-12).
