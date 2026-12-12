@@ -336,3 +336,14 @@ Aynı istisna geçerli: fiyat Aralık 2026 marka listesinin webtekno özetinden 
 | 64 | Ford Kuga 1.5 EcoBoost 186 PS Titanium | suv / petrol | 2.727.200 | 6,8–7,8 l/100 km; bagaj boş |
 | 65 | Mercedes-Benz A 200 AMG | hatchback / hybrid | 3.420.500 | 5,8–6,4 l/100 km (facelift 2022+ mild hybrid), bagaj 350 l |
 | 66 | Tesla Model Y Performance | suv / electric | 4.966.500 | 16,2 kWh/100 km ve 580 km Tesla EU/TR sayfalarından, 460 hp basın haberinden (CNN Türk); bagaj boş |
+
+### Katalog genişletme 3 · sedan (id 67–69, kontrol 2026-12-12)
+Aynı istisna geçerli (fiyat webtekno Aralık 2026 özeti, teknik veri `auto-data.net`; tüketimde üst değer).
+
+| id | Araç | Gövde / Yakıt | Fiyat (TL) | Not |
+| --- | --- | --- | --- | --- |
+| 67 | Mercedes-Benz C 200 4MATIC AMG Sedan | sedan / hybrid | 6.550.000 | 6,6–7,6 l/100 km, 204 hp, bagaj 455 l |
+| 68 | Audi A3 Sedan TFSI 110 kW Advanced | sedan / petrol | 4.297.896 | 5,5–6,0 l/100 km (facelift 35 TFSI), 150 hp, bagaj 425 l; hafif hibrit varyantı olabilir, kötümser değer alındı |
+| 69 | Mercedes-Benz E 220 d 4MATIC Exclusive Sedan | sedan / diesel | 11.484.000 | 4,9–5,7 l/100 km, 197 hp, bagaj 540 l |
+
+**Eklenmeyen sedanlar:** BMW 3 Serisi ve 5 Serisi (TR listesindeki 1.597 cc motor, katalogdaki hiçbir güç/versiyonla eşleşmediği için güç doğrulanamadı); Honda Civic (Ocak 2026'da Türkiye satışından kalktı).
