@@ -298,3 +298,84 @@ Teknik ve fiyat kaynak linkleri `data/vehicles.csv` satırlarındadır. Fiyatlar
 | 48 | Kia Stonic | 1.960.000 | boş (2017 derecesi sona erdi) | Broşür Eylül 2026; bagaj 352 l (arka koltuklar dik) |
 | 49 | Citroën ë-C3 | 1.740.000 | boş | Yeni nesil için sonuç bulunamadı; koltuk 5 varsayıldı |
 | 50 | Nissan Juke | 2.351.600 | boş (2019 derecesi sona erdi) | Broşür MY26, Haziran 2026; koltuk 5 varsayıldı |
+## T49 · Katalog genişletme (id 51–57, kontrol 2026-12-12)
+
+> **Kaynak istisnası (onaylı):** Resmî TR marka sayfaları WLTP/PS/koltuk/bagaj verisini yayımlamadığı veya erişilemediği için bu gruptaki satırlarda **fiyat** Aralık 2026 marka fiyat listesinin (tavsiye edilen anahtar teslim, kampanyasız) webtekno özetinden, **teknik veri** ise üreticinin kendi dokümanından alındı. Fiyatlar 15–16 Aralık fiyat kontrolünde marka sitesinden tekrar doğrulanmalıdır.
+
+| id | Araç | Gövde / Yakıt / Vites | Fiyat (TL) | Euro NCAP |
+| --- | --- | --- | --- | --- |
+| 51 | Volkswagen Passat Variant 1.5 eTSI 150 PS DSG Business | wagon / hybrid / automatic | 4.553.100 | boş |
+| 52 | Volkswagen Passat Variant 2.0 TDI SCR 193 PS 4MOTION DSG Elegance | wagon / diesel / automatic | 7.623.100 | boş |
+| 53 | Volkswagen Passat Variant 2.0 TSI 265 PS 4MOTION DSG R-Line | wagon / petrol / automatic | 7.666.100 | boş |
+| 54 | Skoda Superb Sedan Premium 1.5 TSI mHEV 150 PS DSG | sedan / hybrid / automatic | 3.775.900 | 5 (2024) |
+| 55 | Skoda Superb Sedan Laurin & Klement Crystal 2.0 TDI 193 PS DSG 4x4 | sedan / diesel / automatic | 7.240.900 | 5 (2024) |
+| 56 | Skoda Superb Sedan Laurin & Klement Crystal 2.0 TSI 265 PS DSG 4x4 | sedan / petrol / automatic | 7.340.900 | 5 (2024) |
+| 57 | Skoda Superb Combi Prestige 1.5 TSI mHEV 150 PS DSG | wagon / hybrid / automatic | 4.864.900 | 5 (2024) |
+
+### Volkswagen Passat Variant (id 51–53)
+- **Fiyat:** <https://www.webtekno.com/volkswagen-aralik-2026-fiyat-listesi-h230086.html> → Aralık 2026 "tavsiye edilen anahtar teslim fiyat" (Business 4.553.100; Elegance 4x4 TDI 7.623.100; R-Line 4x4 TSI 7.666.100).
+- **Teknik:** VW teknik veri föyü (PDF): <https://www.vw.sk/dam/files/download/3f16d4757627bc3b5f44fa1610a77b5dd4f1600e/9fd785f4e2e2b65ee47d27a7e1c21362/66181d90-ae9b-4f3d-b8af-5c6886d50ec3/PassatVariant_202501> → WLTP birleşik 1.5 eTSI **5,4–5,6** (üst değer 5,6), 2.0 TDI 4MOTION **5,7–5,8** (5,8), 2.0 TSI 4MOTION **8,1**; güç 150 / 193 / 265 PS; bagaj **690 l**. Koltuk sayısı föyde yok, **5** olarak yazıldı (station wagon, 5 kapı/5 koltuk).
+- **Not:** Slovakya VW föyüdür (TR föyü bulunamadı); motor/WLTP değerleri aynı platform için geçerli kabul edildi. 1.5 eTSI 48V hafif hibrit → `hybrid`. Euro NCAP boş bırakıldı.
+
+### Skoda Superb (id 54–57)
+- **Fiyat:** <https://webtekno.com/skoda-aralik-2026-fiyat-listesi-h229973.html> → Aralık 2026 tavsiye edilen anahtar teslim (Premium 3.775.900; Combi Prestige 4.864.900; L&K 4x4 TDI 7.240.900; L&K 4x4 TSI 7.340.900). Prestige/Sportline sedan kampanyalı fiyatları kullanılmadı.
+- **Teknik:** Škoda Auto doküman: <https://www.skoda-auto.com/_doc/1791927d-65fa-4e9f-9b99-aefe3ec709ac> → 1.5 TSI mHEV tüketim **5,2–5,9** (5,9), 2.0 TDI 4x4 **5,6–6,2** (6,2), 2.0 TSI 4x4 **7,4–8,2** (8,2); güç 110/142/195 kW = 150/193/265 PS; Combi bagaj **690 l**. Değerler dokümanda "WLTP" etiketsiz tek satır olarak veriliyor; üst değer alındı. Sedan bagajı listelenmediği için boş. Koltuk **5**.
+- **Euro NCAP:** 5 yıldız (2024), id 37 ile aynı model.
+
+### Katalog genişletme 2 (id 58–66, kontrol 2026-12-12)
+Aynı istisna geçerli: fiyat Aralık 2026 marka listesinin webtekno özetinden (tavsiye edilen anahtar teslim, kampanyasız), teknik veri `auto-data.net` model sayfalarından (üretici verisi); tüketimde aralık varsa **üst değer**, menzilde **alt değer** alındı. Euro NCAP hepsinde boş. Fiyatlar 15–16 Aralık kontrolünde marka sitesinden doğrulanmalıdır.
+
+| id | Araç | Gövde / Yakıt | Fiyat (TL) | Not |
+| --- | --- | --- | --- | --- |
+| 58 | Volvo V60 B4 197 hp Mild Hybrid Plus Dark | wagon / hybrid | 5.937.559 | 6,2–6,9 l/100 km (2022+ DCT/Geartronic sayfası), bagaj 519 l |
+| 59 | BMW X1 sDrive20i X-Line | suv / hybrid | 4.903.700 | 5,9–6,6 l/100 km, 170 hp, bagaj 500 l |
+| 60 | BMW iX1 eDrive20 X-Line | suv / electric | 4.531.200 | 15,4–17,2 kWh/100 km, menzil 430–475 km, 204 hp, bagaj 490 l |
+| 61 | Audi Q4 e-tron SUV (63 kWh, 204 hp) | suv / electric | 4.832.764 | 15,3–18 kWh/100 km, 375–440 km; TR listesinde batarya yazmıyor, 2026 facelift tabanı varsayıldı; bagaj boş |
+| 62 | Ford Puma 1.0 EcoBoost Hibrit 125 PS Titanium | suv / hybrid | 2.171.100 | 5,6–6,3 l/100 km (Powershift), bagaj 456 l |
+| 63 | Ford Puma 1.0 EcoBoost Hibrit 155 PS ST-Line X | suv / hybrid | 2.536.400 | 5,5–6,3 l/100 km, bagaj 456 l |
+| 64 | Ford Kuga 1.5 EcoBoost 186 PS Titanium | suv / petrol | 2.727.200 | 6,8–7,8 l/100 km; bagaj boş |
+| 65 | Mercedes-Benz A 200 AMG | hatchback / hybrid | 3.420.500 | 5,8–6,4 l/100 km (facelift 2022+ mild hybrid), bagaj 350 l |
+| 66 | Tesla Model Y Performance | suv / electric | 4.966.500 | 16,2 kWh/100 km ve 580 km Tesla EU/TR sayfalarından, 460 hp basın haberinden (CNN Türk); bagaj boş |
+
+### Katalog genişletme 3 · sedan (id 67–69, kontrol 2026-12-12)
+Aynı istisna geçerli (fiyat webtekno Aralık 2026 özeti, teknik veri `auto-data.net`; tüketimde üst değer).
+
+| id | Araç | Gövde / Yakıt | Fiyat (TL) | Not |
+| --- | --- | --- | --- | --- |
+| 67 | Mercedes-Benz C 200 4MATIC AMG Sedan | sedan / hybrid | 6.550.000 | 6,6–7,6 l/100 km, 204 hp, bagaj 455 l |
+| 68 | Audi A3 Sedan TFSI 110 kW Advanced | sedan / petrol | 4.297.896 | 5,5–6,0 l/100 km (facelift 35 TFSI), 150 hp, bagaj 425 l; hafif hibrit varyantı olabilir, kötümser değer alındı |
+| 69 | Mercedes-Benz E 220 d 4MATIC Exclusive Sedan | sedan / diesel | 11.484.000 | 4,9–5,7 l/100 km, 197 hp, bagaj 540 l |
+
+**Eklenmeyen sedanlar:** BMW 3 Serisi ve 5 Serisi (TR listesindeki 1.597 cc motor, katalogdaki hiçbir güç/versiyonla eşleşmediği için güç doğrulanamadı); Honda Civic (Ocak 2026'da Türkiye satışından kalktı).
+
+### Katalog genişletme 4 · id 70–148 (kontrol 2026-12-12)
+Hedef: her gövde tipinde ≥ 30 araç. **İstisna notu (tüm bölüm):** fiyatlar markaların Aralık 2026 fiyat listesinin üçüncü taraf özetlerinden (webtekno; MPV'de araclo.com ve marka sayfaları; Dacia/Volvo için webtekno) alındı — tavsiye edilen anahtar teslim liste fiyatı, kampanyasız. **15–16 Aralık'ta marka sitelerinden yeniden doğrulanacak.** Teknik veri `auto-data.net` model sayfalarından; tüketimde WLTP aralığının **üst değeri**, menzilde **alt değer**, güç PS. Euro NCAP yalnızca mevcut satırlarla aynı modelde ve doğrulanabilir olduğunda dolduruldu, aksi halde boş. Bilinmeyen hücreler boş (NFR-04).
+
+| Gövde | id aralığı | Eklenen | Güncel toplam |
+| --- | --- | --- | --- |
+| wagon | 70–87 | 18 (Octavia Combi RS, Superb Combi, Passat Variant, C-Serisi All-Terrain, BMW M3 Touring, Audi A5/S5/RS 5 Avant, A6 Avant/allroad/e-tron Avant, V60 2027) | 25 |
+| mpv | 88–108 | 21 (Jogger Eco-G, Kangoo Multix, Rifter, Tourneo Courier, Berlingo, SpaceTourer, Traveller, E-Doblo) | 23 |
+| sedan | 109–127 | 19 (Egea Sedan, Corolla 1.5/1.8, Superb Sedan, Audi A3/A5/A6 Sedan, E 220 d AMG, Logan Eco-G) | 30 |
+| hatchback | 128–142 | 15 (Golf, Yaris, Corolla HB, Clio Alpine, Mégane E-Tech, Corsa hybrid/elektrik, Astra GS) | 30 |
+| suv | 143–148 | 6 (Taigo, T-Roc, Tiguan, Kamiq, Kodiaq, Elroq) | 30 |
+
+**Hedefe ulaşılamayanlar:** wagon 25/30 ve mpv 23/30. Nedeni: Aralık 2026 listelerinde olmayan modeller (308 SW, Astra ST, Focus SW, Corolla TS, Egea SW, i30 Wagon, Leon ST, V90, BMW 3/5/Caddy/Multivan/V-Class/Staria/Combo Life/Tourneo Connect-Custom) ya da `auto-data.net`'te eşleşen sayfası olmayan varyantlar (Fiat Doblo ICE, Proace Verso 2.2 180); tahminle satır eklenmedi.
+
+**Bilinen notlar / belirsizlikler**
+- Eklenmeyenler: plug-in hibritler (M5 Touring, RS 5 Avant, A6 allroad e-hybrid — tüketim değeri şarj korumalı/belirsiz); Mercedes A 200 AMG Sedan ve CLA 200+ (TR listesinde gövde/batarya belirtilmemiş, eşleşme varsayıma dayanıyordu); Volvo ES90 (auto-data liftback; sedan sayılmadı); BMW 3/5/i4/i5 (motor eşleşmedi); Zafira Life ve Sorento/EV9 (koltuk sayısı belirsiz / SUV); Nissan Townstar Combi (auto-data yalnız Van).
+- Dacia Jogger/Logan Eco-G satırlarında tüketim **LPG** WLTP üst değeridir (mevcut Jogger satırı benzin değeri kullanıyor); `fuel_type=petrol`.
+- Golf/Corolla/Clio Euro NCAP 5, mevcut aynı model satırlarıyla uyumlu; Yaris ve Mégane E-Tech için doğrulanamadığından boş.
+- Bazı Superb/Passat/Corolla satırlarında auto-data tüketimi, aynı modelin önceki satırındaki üretici föyü değerinden farklıdır (ör. Superb mHEV 5,3 vs 5,9). Kaynaklar karışık; marka siteleriyle doğrulama sırasında hizalanmalı.
+- Tourneo Courier 2025 model yılı satırları aynı Aralık listesinde ayrıca fiyatlı olduğu için `year=2025` ile eklendi; Volvo V60 "-2027" satırı 2027 model yılı fiyatıdır.
+
+### Katalog genişletme 5 · id 149–218 (kontrol 2026-12-12)
+Kullanıcı 30 sınırının aşılabileceğini söyledi; doğrulanabilen varyantlarla devam edildi. Aynı istisna ve konvansiyonlar geçerli (fiyat webtekno/araclo Aralık 2026 özetleri — **15–16 Aralık'ta marka sitelerinden yeniden doğrulanacak**; teknik veri auto-data.net; tüketim üst, menzil alt değer; bilinmeyen hücre boş).
+
+| Gövde | id aralığı | Eklenen |
+| --- | --- | --- |
+| suv | 149–185 | 37 |
+| hatchback | 186–205 | 20 |
+| sedan | 206–216 | 11 (C 400 EV, BMW 5 Serisi/i5, Mégane Sedan, Ioniq 6, A6 TDI, S3, RS 3) |
+| mpv | 217–218 | 2 (BMW 2 Serisi Active Tourer) |
+
+Güncel toplam: 208 satır — suv 67, hatchback 50, sedan 41, wagon 25, mpv 25. Satır bazlı belirsizlikler commit geçmişinde ve ilgili spec sayfalarında izlenebilir; eşleşmesi doğrulanamayan varyantlar eklenmedi.

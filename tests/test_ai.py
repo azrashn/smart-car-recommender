@@ -522,7 +522,7 @@ def _engine_conflict(**preference):
 @pytest.mark.parametrize("lang", ["tr", "en"])
 def test_conflict_text_has_no_raw_engine_keys(lang):
     reports = [
-        _engine_conflict(budget_max_try=5_000_000, fuel_types=["electric"], body_types=["mpv"]),
+        _engine_conflict(budget_max_try=2_000_000, fuel_types=["electric"], body_types=["mpv"]),
         _engine_conflict(budget_max_try=5_000_000, transmission="manual", fuel_types=["electric"]),
     ]
     for report in reports:
@@ -532,7 +532,7 @@ def test_conflict_text_has_no_raw_engine_keys(lang):
 
 
 def test_conflict_removal_wording_for_body_type():
-    report = _engine_conflict(budget_max_try=5_000_000, fuel_types=["electric"], body_types=["mpv"])
+    report = _engine_conflict(budget_max_try=2_000_000, fuel_types=["electric"], body_types=["mpv"])
     suggestion = next(s for s in report.suggestions if s.constraint == "body_types")
     count = suggestion.additional_matches_unlocked
     assert (
@@ -564,8 +564,9 @@ def test_suggested_value_meaning_no_constraint_uses_removal_wording(conflict_rep
 
 
 def test_numeric_suggestions_keep_change_wording():
-    # The largest vehicles in data/vehicles.csv have 7 seats, so 9 is relaxed to 7.
-    report = _engine_conflict(budget_max_try=5_000_000, min_seats=9)
+    # The 9-seaters in data/vehicles.csv cost more than 2.5 M TL, so with a 2 M budget the
+    # seat minimum is relaxed to the largest affordable seat count (7).
+    report = _engine_conflict(budget_max_try=2_000_000, min_seats=9)
     assert "Minimum koltuk sayısı 9 yerine 7 olursa" in build_conflict_template(report, "tr")
 
 
