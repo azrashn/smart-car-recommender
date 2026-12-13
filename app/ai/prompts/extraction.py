@@ -9,7 +9,7 @@ from __future__ import annotations
 from app.ai.prompts.recommendation import LANGUAGE_NAMES
 from app.schemas.preference import BodyType, FuelType, Priority, UsageType
 
-PROMPT_VERSION = "extraction-v2"
+PROMPT_VERSION = "extraction-v3"
 
 
 def _values(enum_cls) -> str:
@@ -38,6 +38,12 @@ Return ONLY one JSON object with exactly these keys and no others:
 Rules:
 - Extract only what the user states explicitly. If something is not stated, use null
   (or [] for lists). Never guess a value.
+- An approximate amount ("civarı", "yaklaşık", "around", "about") is budget_max_try
+  only. Set budget_min_try only for an explicit lower bound ("en az", "arası",
+  "between", "at least", "from").
+- annual_km is per year: convert a monthly distance x12, weekly x52, daily x365.
+- Brand or model names ("Togg", "Corolla") are not preferences: do not infer fuel,
+  body type or anything else from them.
 - Money is Turkish Lira as an integer: "1,5 milyon" -> 1500000, "800 bin" -> 800000,
   "2M TL" -> 2000000. Vague words such as "ucuz", "uygun fiyatlı", "cheap" are NOT
   a budget: keep budget_max_try null and set priorities.budget_fit to "high".
@@ -47,8 +53,9 @@ Rules:
 - An empty list means "any". When the user rejects a fuel or body type ("dizel
   istemiyorum", "SUV olmasın", "no diesel", "no SUVs"), list every OTHER allowed value
   so the rejected one is excluded: "dizel istemiyorum" -> fuel_types
-  ["petrol", "hybrid", "electric"]. If the user also names wanted values, list only
-  those ("dizel olmasın, benzinli olsun" -> ["petrol"]).
+  ["petrol", "hybrid", "electric"]. If the user also names wanted values, list ONLY
+  those, nothing else: "dizel olmasın, benzinli olsun" -> ["petrol"];
+  "benzinli ya da dizel ama elektrik olmasın" -> ["petrol", "diesel"].
 - Rejecting one transmission means the other: "manuel istemiyorum" -> "automatic".
 - "aile" / "family" may set usage_type "family"; set min_seats only when a number of
   seats or people is given.
