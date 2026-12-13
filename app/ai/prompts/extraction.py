@@ -9,7 +9,7 @@ from __future__ import annotations
 from app.ai.prompts.recommendation import LANGUAGE_NAMES
 from app.schemas.preference import BodyType, FuelType, Priority, UsageType
 
-PROMPT_VERSION = "extraction-v1"
+PROMPT_VERSION = "extraction-v2"
 
 
 def _values(enum_cls) -> str:
@@ -44,6 +44,12 @@ Rules:
 - "az yakan", "ekonomik", "fuel efficient" -> priorities.fuel_economy = "high";
   they do NOT restrict fuel_types.
 - Only list fuel_types / body_types / transmission when the user requires them.
+- An empty list means "any". When the user rejects a fuel or body type ("dizel
+  istemiyorum", "SUV olmasın", "no diesel", "no SUVs"), list every OTHER allowed value
+  so the rejected one is excluded: "dizel istemiyorum" -> fuel_types
+  ["petrol", "hybrid", "electric"]. If the user also names wanted values, list only
+  those ("dizel olmasın, benzinli olsun" -> ["petrol"]).
+- Rejecting one transmission means the other: "manuel istemiyorum" -> "automatic".
 - "aile" / "family" may set usage_type "family"; set min_seats only when a number of
   seats or people is given.
 - In "priorities" include only criteria the user mentions; omit the others.

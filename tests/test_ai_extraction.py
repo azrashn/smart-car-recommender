@@ -278,3 +278,31 @@ def test_all_nl_sample_numbers_are_grounded():
             value = sample["expected"].get(name)
             if value is not None:
                 assert value in mentioned, (sample["id"], name, value)
+
+
+# --- Rejected values ("dizel istemiyorum") -----------------------------------
+
+
+def test_prompt_tells_model_to_exclude_rejected_values():
+    # An empty list means "any", so "dizel istemiyorum" -> [] would let diesel
+    # cars back into the results. The model must list the other values instead.
+    from app.ai.prompts.extraction import PROMPT_VERSION, SYSTEM_INSTRUCTION
+
+    assert PROMPT_VERSION == "extraction-v2"
+    assert '"dizel istemiyorum" -> fuel_types' in SYSTEM_INSTRUCTION
+    assert '["petrol", "hybrid", "electric"]' in SYSTEM_INSTRUCTION
+    assert '"manuel istemiyorum" -> "automatic"' in SYSTEM_INSTRUCTION
+
+
+def test_rejected_fuel_listed_as_other_values_excludes_diesel():
+    text = "Dizel istemiyorum, 2 milyona kadar bir SUV, uzun yol yapacağım"
+    reply = {
+        "budget_max_try": 2000000,
+        "usage_type": "highway",
+        "fuel_types": ["petrol", "hybrid", "electric"],
+        "body_types": ["suv"],
+    }
+    result, _ = extract(text, reply)
+    fuels = {fuel.value for fuel in result.preference.fuel_types}
+    assert fuels == {"petrol", "hybrid", "electric"}
+    assert "diesel" not in fuels
