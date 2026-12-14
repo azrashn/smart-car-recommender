@@ -17,7 +17,7 @@ from app.engine.service import load_catalog_vehicles
 from app.main import create_app
 from app.schemas.vehicle import Vehicle
 
-MAX_LIMIT = 100  # API maximum page size; the whole catalogue fits in one page.
+MAX_LIMIT = 100  # API maximum page size; larger catalogues are read page by page.
 
 
 @pytest.fixture
@@ -58,6 +58,19 @@ def client(isolated_settings: Path, tmp_path: Path) -> Generator[TestClient, Non
     app.dependency_overrides.clear()
 
 
+def _fetch_all_items(client: TestClient, **filters: object) -> list[dict]:
+    items: list[dict] = []
+    offset = 0
+    while True:
+        page = client.get(
+            "/api/vehicles", params={**filters, "limit": MAX_LIMIT, "offset": offset}
+        ).json()
+        items.extend(page["items"])
+        offset += MAX_LIMIT
+        if offset >= page["total"]:
+            return items
+
+
 def test_list_vehicles_returns_all_seeded_items(
     client: TestClient, isolated_settings: Path
 ) -> None:
@@ -69,7 +82,7 @@ def test_list_vehicles_returns_all_seeded_items(
     assert response.status_code == 200
     body = response.json()
     assert body["total"] == len(expected_ids)
-    assert [item["id"] for item in body["items"]] == expected_ids
+    assert [item["id"] for item in _fetch_all_items(client)] == expected_ids
 
 
 def test_filter_by_brand_fuel_body_transmission_and_price(client: TestClient) -> None:
@@ -96,7 +109,7 @@ def test_filter_by_brand_fuel_body_transmission_and_price(client: TestClient) ->
 
 
 def test_pagination_limit_and_offset(client: TestClient) -> None:
-    all_items = client.get("/api/vehicles", params={"limit": MAX_LIMIT}).json()["items"]
+    all_items = _fetch_all_items(client)
     page = client.get("/api/vehicles", params={"limit": 2, "offset": 1}).json()
     assert page["total"] == len(all_items)
     assert [item["id"] for item in page["items"]] == [
@@ -231,7 +244,7 @@ def test_filters_return_exactly_the_matching_vehicles(
     assert response.status_code == 200
     body = response.json()
     assert body["total"] == len(expected_ids)
-    assert [item["id"] for item in body["items"]] == expected_ids
+    assert [item["id"] for item in _fetch_all_items(client, **params)] == expected_ids
 
 
 @pytest.mark.parametrize(

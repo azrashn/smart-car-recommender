@@ -59,3 +59,17 @@ def test_survey_budget_hint_shows_catalogue_range_in_both_languages() -> None:
         budget = data["survey"]["budget_max"]
         assert "{min}" in budget["range"] and "{max}" in budget["range"]
         assert "{min}" in budget["tooLow"]
+
+
+def test_conflict_constraint_names_are_translated_not_raw() -> None:
+    """Karya's manual test (AI B3): the blocking-constraints list showed raw names."""
+    import json
+
+    js = (Path(STATIC_DIR) / "js" / "results.js").read_text(encoding="utf-8")
+    keys = set(re.findall(r'\["(\w+)", "[^"]+"\]', js.split("CONSTRAINT_LABELS")[1].split("};")[0]))
+    assert {"budgetMax", "transmission", "fuelTypes", "bodyTypes", "seatsMin"} <= keys
+    for lang in ("tr", "en"):
+        names = json.loads((Path(STATIC_DIR) / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))
+        names = names["results"]["conflict"]["constraintNames"]
+        assert keys <= set(names)
+        assert all("_" not in value for value in names.values())

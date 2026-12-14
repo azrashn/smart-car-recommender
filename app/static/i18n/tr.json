@@ -65,7 +65,14 @@
       "constraints": "Engelleyen kısıtlar",
       "suggestions": "Esnetme önerileri",
       "unlocks": "Açılacak ek araç sayısı:",
-      "editPreferences": "Tercihleri düzenle"
+      "editPreferences": "Tercihleri düzenle",
+      "constraintNames": {
+        "budgetMax": "Maksimum bütçe",
+        "transmission": "Vites tipi",
+        "fuelTypes": "Yakıt tipi",
+        "bodyTypes": "Kasa tipi",
+        "seatsMin": "Minimum koltuk sayısı"
+      }
     }
 
   },

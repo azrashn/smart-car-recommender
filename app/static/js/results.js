@@ -36,6 +36,16 @@
     return node;
   }
 
+  // Backend constraint name -> [i18n key, Turkish fallback]. Never show raw names such as "budget_max".
+  var CONSTRAINT_LABELS = {
+    budget_max: ["budgetMax", "Maksimum bütçe"],
+    transmission: ["transmission", "Vites tipi"],
+    fuel_types: ["fuelTypes", "Yakıt tipi"],
+    fuel_type: ["fuelTypes", "Yakıt tipi"],
+    body_types: ["bodyTypes", "Kasa tipi"],
+    seats_min: ["seatsMin", "Minimum koltuk sayısı"]
+  };
+
   function noData() { return el("span", "result-no-data", "veri yok", "results.noData"); }
 
   function readPreference() {
@@ -180,7 +190,11 @@
   function renderConflict(data) {
     byId("conflictReason").textContent = data.reason || "";
     fillList("conflictConstraints", "conflictConstraintsBlock", data.conflicting_constraints,
-      function (name) { return el("li", null, name); });
+      function (name) {
+        var known = CONSTRAINT_LABELS[name];
+        // Unknown names are shown as they are rather than hidden.
+        return known ? el("li", null, known[1], "results.conflict.constraintNames." + known[0]) : el("li", null, name);
+      });
     fillList("conflictSuggestions", "conflictSuggestionsBlock", data.suggestions, function (suggestion) {
       var li = el("li", "conflict-suggestion");
       var unlocks = el("p", "result-text results-muted");

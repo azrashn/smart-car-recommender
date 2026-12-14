@@ -278,3 +278,74 @@ def test_all_nl_sample_numbers_are_grounded():
             value = sample["expected"].get(name)
             if value is not None:
                 assert value in mentioned, (sample["id"], name, value)
+
+
+# --- Rejected values ("dizel istemiyorum") -----------------------------------
+
+
+def test_prompt_tells_model_to_exclude_rejected_values():
+    # An empty list means "any", so "dizel istemiyorum" -> [] would let diesel
+    # cars back into the results. The model must list the other values instead.
+    from app.ai.prompts.extraction import PROMPT_VERSION, SYSTEM_INSTRUCTION
+
+    assert PROMPT_VERSION == "extraction-v3"
+    assert '"dizel istemiyorum" -> fuel_types' in SYSTEM_INSTRUCTION
+    assert '["petrol", "hybrid", "electric"]' in SYSTEM_INSTRUCTION
+    assert '"manuel istemiyorum" -> "automatic"' in SYSTEM_INSTRUCTION
+
+
+def test_rejected_fuel_listed_as_other_values_excludes_diesel():
+    text = "Dizel istemiyorum, 2 milyona kadar bir SUV, uzun yol yapacağım"
+    reply = {
+        "budget_max_try": 2000000,
+        "usage_type": "highway",
+        "fuel_types": ["petrol", "hybrid", "electric"],
+        "body_types": ["suv"],
+    }
+    result, _ = extract(text, reply)
+    fuels = {fuel.value for fuel in result.preference.fuel_types}
+    assert fuels == {"petrol", "hybrid", "electric"}
+    assert "diesel" not in fuels
+
+
+# --- Findings of the full site test (2026-12-12) ------------------------------
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [("1 mılyon", 1_000_000), ("1,5 MILYON", 1_500_000), ("800 bın", 800_000)],
+)
+def test_dotless_i_typos_are_grounded(text, expected):
+    assert expected in numbers_mentioned(text)
+
+
+@pytest.mark.parametrize(
+    ("text", "km"),
+    [
+        ("ayda 2000 km yol yapıyorum", 24_000),
+        ("i drive 1500 km a month", 18_000),
+        ("haftada 300 km", 15_600),
+        ("günde 50 km", 18_250),
+    ],
+)
+def test_yearly_km_derived_from_period_is_kept(text, km):
+    result, _ = extract(text, {"annual_km": km})
+    assert result.preference.annual_km == km
+
+
+def test_period_factor_does_not_ground_other_fields():
+    # "ayda 2000" must not make 24.000 TL a "mentioned" budget.
+    result, _ = extract("ayda 2000 km", {"budget_max_try": 24000, "annual_km": 24000})
+    assert result.preference.budget_max_try is None
+    assert result.preference.annual_km == 24_000
+
+
+def test_prompt_has_rules_for_approximate_budget_brands_and_periods():
+    from app.ai.prompts.extraction import SYSTEM_INSTRUCTION
+
+    assert '"civarı"' in SYSTEM_INSTRUCTION and "budget_max_try\n  only" in SYSTEM_INSTRUCTION
+    assert "monthly distance x12" in SYSTEM_INSTRUCTION
+    assert "Brand or model names" in SYSTEM_INSTRUCTION
+    assert '"benzinli ya da dizel ama elektrik olmasın" -> ["petrol", "diesel"]' in (
+        SYSTEM_INSTRUCTION
+    )

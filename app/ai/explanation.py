@@ -8,6 +8,7 @@ When AI is disabled or fails, a deterministic TR/EN template is used.
 from __future__ import annotations
 
 import logging
+import re
 from typing import Any, Literal
 
 from pydantic import BaseModel
@@ -102,8 +103,24 @@ def build_template_explanation(item: RecommendationItem, language: str = "tr") -
     return " ".join(parts)
 
 
-def recommendation_facts(item: RecommendationItem) -> dict:
-    """The only data sent to the model: values already computed by M3/M1."""
+def format_number(value: float | int, language: str, decimals: int = 1) -> str:
+    """Number as the UI shows it: "76,4" / "2.219.668" (tr), "76.4" / "2,219,668" (en)."""
+    text = f"{value:,.{decimals}f}"
+    if "." in text:
+        text = text.rstrip("0").rstrip(".")
+    if language == "tr":
+        text = text.translate(str.maketrans({",": ".", ".": ","}))
+    return text
+
+
+def recommendation_facts(item: RecommendationItem, language: str = "tr") -> dict:
+    """The only data sent to the model: values already computed by M3/M1.
+
+    Numbers are formatted for ``language`` exactly as the result card shows
+    them ("76,4", "2.219.668 TL"), so the text and the card never disagree.
+    """
+    lang = normalize_language(language)
+    breakdown = item.score_breakdown.model_dump(exclude_none=True)
     return {
         "rank": item.rank,
         "brand": item.brand,
@@ -113,21 +130,41 @@ def recommendation_facts(item: RecommendationItem) -> dict:
         "body_type": item.body_type,
         "fuel_type": item.fuel_type,
         "transmission": item.transmission,
-        "price_try": item.price_try,
-        "score": item.score,
-        "score_breakdown": item.score_breakdown.model_dump(exclude_none=True),
+        "price": f"{format_number(item.price_try, lang, 0)} TL",
+        "score": f"{format_number(item.score, lang)}/100",
+        "score_breakdown": {
+            name: f"{format_number(value, lang)}/100" for name, value in breakdown.items()
+        },
         "strengths": item.strengths,
         "weaknesses": item.weaknesses,
     }
 
 
+# A decimal written with the other language's separator: "57,1" in English or
+# "76.4" in Turkish (thousand groups such as "1.500" or "1,500" have 3 digits).
+_FOREIGN_DECIMAL = {
+    "tr": (re.compile(r"(?<![\d.,])(\d+)\.(\d{1,2})(?![\d.,])"), r"\1,\2"),
+    "en": (re.compile(r"(?<![\d.,])(\d+),(\d{1,2})(?![\d.,])"), r"\1.\2"),
+}
+
+
+def _localize_decimals(text: str, language: str) -> str:
+    pattern, replacement = _FOREIGN_DECIMAL[normalize_language(language)]
+    return pattern.sub(replacement, text)
+
+
 def _clean_ai_text(
-    raw: str, max_chars: int = MAX_EXPLANATION_CHARS, facts: Any = None
+    raw: str, max_chars: int = MAX_EXPLANATION_CHARS, facts: Any = None, language: str = "tr"
 ) -> str | None:
-    """Validate AI output: non-empty, length limit, no invented numbers (T35)."""
+    """Validate AI output: non-empty, length limit, no invented numbers (T35).
+
+    Decimal separators are normalized to ``language``; text with escape
+    sequences such as "\\u00eb" is rejected, so the template is used instead.
+    """
     text = " ".join(raw.split())
-    if not text or len(text) > max_chars:
+    if not text or len(text) > max_chars or "\\" in text:
         return None
+    text = _localize_decimals(text, language)
     if facts is not None:
         unsupported = find_unsupported_numbers(text, facts)
         if unsupported:
@@ -145,7 +182,7 @@ def explain_recommendation(
 ) -> Explanation:
     """Explain one recommendation; falls back to the template on any AI issue."""
     lang = normalize_language(language)
-    facts = recommendation_facts(item)
+    facts = recommendation_facts(item, lang)
     return generate_or_fallback(
         provider or get_provider(),
         operation="recommendation_explanation",
@@ -202,7 +239,7 @@ def generate_or_fallback(
         logger.info("AI explanation unavailable, using template: %s", exc)
         return Explanation(text=fallback_text, method="template")
 
-    text = _clean_ai_text(raw, max_chars, facts)
+    text = _clean_ai_text(raw, max_chars, facts, language)
     if text is None:
         logger.info("AI explanation rejected by validation, using template.")
         return Explanation(text=fallback_text, method="template")

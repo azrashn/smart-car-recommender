@@ -844,12 +844,19 @@
   // API Submission (POST /api/preferences/form)
   // =========================================================================
 
+  const SUBMIT_TIMEOUT_MS = 15000;
+
   async function submitPreferences() {
     clearAlert();
     btnSubmit.disabled = true;
     setSubmitLabel("survey.btn_saving");
 
     const payload = buildPayload();
+
+    // Without a timeout a stalled connection would leave the button disabled on "Saving..." forever;
+    // aborting lands in the catch block below, which re-enables the button and offers the local fallback.
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), SUBMIT_TIMEOUT_MS);
 
     try {
       const response = await fetch("/api/preferences/form", {
@@ -858,7 +865,9 @@
           "Content-Type": "application/json",
         },
         body: JSON.stringify(payload),
+        signal: controller.signal,
       });
+      clearTimeout(timeoutId);
 
       if (response.ok) {
         // HTTP 200 OK
@@ -882,6 +891,7 @@
       // Other HTTP error (e.g. 404 Not Found before T12 is implemented)
       throw new Error(`HTTP ${response.status}`);
     } catch (err) {
+      clearTimeout(timeoutId);
       console.warn("AutoMatch: /api/preferences/form unavailable or network error. Falling back to local storage.", err);
 
       // Graceful fallback: save validated local payload to sessionStorage
