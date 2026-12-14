@@ -19,6 +19,12 @@
 /* Recommendation card */
 .result-card { padding: var(--space-4) var(--space-5); }
 .result-card.is-top { border-color: var(--color-primary); box-shadow: 0 0 0 2px var(--color-primary), var(--shadow-md); }
+.result-art {
+  display: flex; align-items: center; justify-content: center; height: 8.5rem;
+  margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-5)) var(--space-3);
+  background-color: #e4e1d9; border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+.result-art .car-art svg { width: 15rem; height: auto; }
 .result-header {
   display: flex; flex-wrap: wrap; align-items: center;
   gap: var(--space-2) var(--space-3); margin-bottom: var(--space-3);
@@ -127,6 +133,7 @@
 
 @media (max-width: 600px) {
   .result-card { padding: var(--space-3); }
+  .result-art { margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) var(--space-3); }
   .compare-toggle, .results-bar-actions { width: 100%; }
   .result-breakdown { grid-template-columns: 1fr; gap: 0; }
   .result-breakdown dd { margin-bottom: var(--space-2); }

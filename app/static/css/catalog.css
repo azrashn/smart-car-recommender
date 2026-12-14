@@ -27,13 +27,14 @@
 .catalog-card > .btn { margin-bottom: var(--space-4); }
 .catalog-card-title { margin: 0; font-size: var(--font-size-lg); font-weight: 800; }
 
-/* Local SVG body-type silhouette: a quiet product tile, no photos. */
+/* Local car illustration tile (original SVG art, no photos): a quiet warm-grey product stage. */
 .catalog-silhouette {
-  display: flex; align-items: center; justify-content: center; height: 5.5rem;
-  color: var(--ink-600); background-color: var(--color-hover-bg); border-bottom: 1px solid var(--color-border-subtle);
+  display: flex; align-items: center; justify-content: center; height: 9.5rem;
+  background-color: #e4e1d9; border-bottom: 1px solid var(--color-border-subtle);
 }
+.catalog-silhouette .car-art svg { width: 15rem; height: auto; }
 .catalog-silhouette.has-photo { height: 11rem; background-color: var(--ink-900); }
-.catalog-silhouette.has-photo svg { display: none; }
+.catalog-silhouette.has-photo .car-art { display: none; }
 .catalog-photo { width: 100%; height: 100%; object-fit: cover; }
 .catalog-silhouette svg { width: 8.5rem; height: 3.5rem; fill: currentColor; }
 .catalog-silhouette .sil-window { fill: var(--color-hover-bg); }

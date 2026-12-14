@@ -173,7 +173,9 @@
         el("span", "result-tag", "örnek fiyat", "results.samplePrice")),
       factBlock("results.annualCost", "Yıllık tahmini enerji maliyeti:", cost));
 
-    card.append(header, score, facts, breakdownList(item.score_breakdown));
+    var art = el("div", "result-art");
+    art.appendChild(window.AutoMatchCarArt.create(item));
+    card.append(art, header, score, facts, breakdownList(item.score_breakdown));
 
     var hasPros = Array.isArray(item.strengths) && item.strengths.length;
     var hasCons = Array.isArray(item.weaknesses) && item.weaknesses.length;
