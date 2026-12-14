@@ -7,6 +7,8 @@ Name each source file after the model slug (brand-model, lower case, no spaces),
 with the credit text. Run with --list to print the slugs the catalogue knows about.
 
     python scripts/import_car_photos.py ~/Downloads/cars --credit "Foto: Wikimedia Commons, CC BY-SA 4.0"
+
+A `credits.csv` (columns: slug,credit) inside the folder gives each photo its own credit; --credit is the fallback.
 """
 
 from __future__ import annotations
@@ -62,8 +64,14 @@ def main() -> int:
         return 0
     if not args.folder or not args.folder.is_dir():
         parser.error("give the folder that contains the photos")
-    if not args.credit.strip():
-        parser.error("--credit is required (author and licence, or the source of the photo)")
+    # Optional <folder>/credits.csv with columns slug,credit gives every photo its own author/licence.
+    credits: dict[str, str] = {}
+    credits_file = args.folder / "credits.csv"
+    if credits_file.exists():
+        with credits_file.open(encoding="utf-8", newline="") as handle:
+            credits = {
+                row["slug"].strip().lower(): row["credit"].strip() for row in csv.DictReader(handle)
+            }
 
     from PIL import Image  # imported late so --list works without Pillow
 
@@ -77,7 +85,8 @@ def main() -> int:
         if path.suffix.lower() not in EXTENSIONS:
             continue
         slug = path.stem.lower()
-        if slug not in slugs:
+        credit = credits.get(slug) or args.credit.strip()
+        if slug not in slugs or not credit:
             skipped.append(path.name)
             continue
         with Image.open(path) as image:
@@ -85,14 +94,14 @@ def main() -> int:
             if image.width > 800:
                 image = image.resize((800, round(image.height * 800 / image.width)), Image.LANCZOS)
             image.save(OUT_DIR / f"{slug}.jpg", "JPEG", quality=80, optimize=True, progressive=True)
-        manifest["images"][slug] = {"file": f"{slug}.jpg", "credit": args.credit.strip()}
+        manifest["images"][slug] = {"file": f"{slug}.jpg", "credit": credit}
         imported += 1
     MANIFEST.write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
     print(f"imported {imported} photo(s)")
     if skipped:
-        print("skipped (name is not a catalogue slug; see --list):", ", ".join(skipped))
+        print("skipped (not a catalogue slug, see --list, or no credit given):", ", ".join(skipped))
     return 0
 
 
