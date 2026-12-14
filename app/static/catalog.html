@@ -10,9 +10,12 @@
 <body>
   <header class="site-header" data-site-nav></header>
 
-  <main class="container catalog-page">
-    <h1 id="catalogTitle" class="catalog-title" data-i18n="catalog.title">Araç Kataloğu</h1>
-    <p class="card-subtitle" data-i18n="catalog.subtitle">Tüm araçlar, verinin kaynağı ve son kontrol tarihiyle birlikte.</p>
+  <main id="main" class="container catalog-page">
+    <header class="page-header">
+      <p class="eyebrow" data-i18n="catalog.eyebrow">Tüm veri tek yerde</p>
+      <h1 id="catalogTitle" class="catalog-title" data-i18n="catalog.title">Araç Kataloğu</h1>
+      <p class="page-lead" data-i18n="catalog.subtitle">Tüm araçlar, verinin kaynağı ve son kontrol tarihiyle birlikte.</p>
+    </header>
 
     <div class="catalog-layout">
       <form id="filterForm" class="card catalog-filters" aria-labelledby="filterTitle" novalidate>

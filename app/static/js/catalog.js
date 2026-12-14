@@ -293,10 +293,42 @@
     button.setAttribute("aria-describedby", titleId);
     button.addEventListener("click", function () { openDetail(vehicle.id, button); });
 
-    card.append(title, el("p", "catalog-card-variant", vehicle.variant + " · " + vehicle.year),
+    card.append(silhouette(vehicle.body_type), title,
+      el("p", "catalog-card-variant", vehicle.variant + " · " + vehicle.year),
       tags, priceValue, priceLabel, specs, button);
     item.appendChild(card);
     return item;
+  }
+
+  // Simple local silhouettes per body type (no photos, no external requests). Decorative only.
+  var SIL_ROOFS = {
+    hatchback: "M14 60 L18 48 L42 44 L58 24 L100 24 L118 42 L142 46 L150 60 Z",
+    sedan: "M10 60 L16 48 L46 44 L66 26 L108 26 L126 44 L150 48 L152 60 Z",
+    suv: "M10 60 L12 40 L36 38 L50 18 L112 18 L132 38 L152 42 L154 60 Z",
+    wagon: "M10 60 L14 48 L40 44 L58 24 L124 24 L144 44 L154 48 L154 60 Z",
+    mpv: "M10 60 L12 44 L36 40 L48 16 L120 16 L136 40 L154 46 L154 60 Z"
+  };
+
+  function silhouette(bodyType) {
+    var ns = "http://www.w3.org/2000/svg";
+    var wrap = el("div", "catalog-silhouette");
+    wrap.setAttribute("aria-hidden", "true");
+    var svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 164 74");
+    svg.setAttribute("focusable", "false");
+    var body = document.createElementNS(ns, "path");
+    body.setAttribute("d", SIL_ROOFS[bodyType] || SIL_ROOFS.hatchback);
+    svg.appendChild(body);
+    [[42, 60], [124, 60]].forEach(function (pos) {
+      var wheel = document.createElementNS(ns, "circle");
+      wheel.setAttribute("class", "sil-wheel");
+      wheel.setAttribute("cx", pos[0]);
+      wheel.setAttribute("cy", pos[1]);
+      wheel.setAttribute("r", "11");
+      svg.appendChild(wheel);
+    });
+    wrap.appendChild(svg);
+    return wrap;
   }
 
   function renderPager() {

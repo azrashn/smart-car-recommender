@@ -5,35 +5,38 @@
    ========================================================================== */
 
 :root {
-  --max-width: 720px;
+  --max-width: 860px;
 }
 
 /* Survey Container */
 .survey-main {
   max-width: var(--max-width);
-  margin: 2rem auto;
+  margin: var(--space-5) auto var(--space-6);
   padding: 0 1rem;
 }
 
 .survey-card {
   background-color: var(--color-surface);
   border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-subtle);
   box-shadow: var(--shadow-md);
-  padding: 2rem;
+  padding: var(--space-6);
 }
 
 .survey-title {
   font-size: var(--font-size-xl);
-  margin: 0 0 1rem;
+  font-weight: 800;
+  margin: 0 0 var(--space-4);
 }
 
 /* Tabs (Form | Serbest metin) */
 .survey-tabs {
   display: flex;
   gap: 0.25rem;
-  margin-bottom: 1.5rem;
-  border-bottom: 1px solid var(--color-border);
+  margin-bottom: var(--space-5);
+  padding: 0.25rem;
+  background-color: var(--color-hover-bg);
+  border-radius: 999px;
 }
 
 .survey-tab {
@@ -45,19 +48,17 @@
   color: var(--color-text-muted);
   background: none;
   border: none;
-  border-bottom: 3px solid transparent;
-  margin-bottom: -1px;
+  border-radius: 999px;
   cursor: pointer;
 }
 
 .survey-tab:hover {
-  color: var(--color-primary);
-  background-color: var(--color-hover-bg);
+  color: var(--color-text);
 }
 
 .survey-tab[aria-selected="true"] {
-  color: var(--color-primary);
-  border-bottom-color: var(--color-primary);
+  color: var(--color-dark-text);
+  background-color: var(--color-dark);
 }
 
 .survey-tab:focus-visible {
@@ -81,30 +82,52 @@
   margin-bottom: 0.5rem;
 }
 
+.progress-header {
+  align-items: baseline;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
 .step-count {
+  padding: 0.125rem 0.7rem;
   font-size: var(--font-size-sm);
-  font-weight: 600;
-  color: var(--color-primary);
+  font-weight: 800;
+  color: var(--ink-900);
+  background-color: var(--color-accent);
+  border-radius: 999px;
+  white-space: nowrap;
 }
 
 .step-title {
+  font-family: var(--font-display);
   font-size: var(--font-size-lg);
   font-weight: 700;
   margin: 0;
 }
 
+/* Five visible segments so the position in the flow reads at a glance. */
 .progress-bar-bg {
+  position: relative;
   width: 100%;
-  height: 8px;
+  height: 10px;
   background-color: var(--color-border-subtle);
   border-radius: 9999px;
   overflow: hidden;
+}
+
+.progress-bar-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(20% - 3px), var(--color-surface) calc(20% - 3px) 20%);
+  pointer-events: none;
 }
 
 .progress-bar-fill {
   height: 100%;
   background-color: var(--color-primary);
   width: 20%;
+  border-radius: 9999px;
   transition: width 0.3s ease;
 }
 
@@ -118,21 +141,27 @@
 }
 
 .step-pane h2 {
-  font-size: 1.25rem;
+  font-size: 1.5rem;
+  font-weight: 800;
   margin-top: 0;
   margin-bottom: 0.5rem;
 }
 
 .step-description {
   color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-  margin-bottom: 1.5rem;
+  font-size: var(--font-size-base);
+  margin-bottom: 1.75rem;
+  max-width: 40rem;
 }
+
+.step-pane .form-label { font-size: var(--font-size-base); }
+.step-pane .form-hint { font-size: var(--font-size-sm); }
+.step-pane .form-input, .step-pane .form-select { max-width: 28rem; }
 
 /* Live amount preview under budget inputs */
 .form-preview {
-  font-size: 0.8125rem;
-  font-weight: 600;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
   color: var(--color-primary);
   margin-top: 0.375rem;
   min-height: 1.125rem;
@@ -145,7 +174,7 @@
 /* Cards & Grid Options */
 .option-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 0.75rem;
   margin-top: 0.5rem;
 }
@@ -155,9 +184,11 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  position: relative;
+  min-height: 4.5rem;
   padding: 1rem 0.75rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-lg);
   cursor: pointer;
   background-color: var(--color-surface);
   text-align: center;
@@ -167,7 +198,7 @@
 
 .option-card:hover {
   border-color: var(--color-primary);
-  background-color: var(--color-primary-light);
+  background-color: var(--color-hover-bg);
 }
 
 .option-card input {
@@ -179,9 +210,20 @@
 .option-card.selected {
   border-color: var(--color-primary);
   background-color: var(--color-primary-light);
-  font-weight: 600;
-  color: var(--color-primary);
+  font-weight: 700;
+  color: var(--color-info-text);
   box-shadow: 0 0 0 1px var(--color-primary);
+}
+
+/* A check mark, so the selected state is not carried by colour alone. */
+.option-card.selected::after {
+  content: "\2713";
+  position: absolute;
+  top: 0.4rem;
+  right: 0.55rem;
+  font-size: var(--font-size-sm);
+  font-weight: 800;
+  color: var(--color-primary);
 }
 
 .option-card:focus-within {
@@ -199,10 +241,10 @@
 .priority-item {
   display: flex;
   flex-direction: column;
-  padding: 1rem;
-  background-color: var(--color-background);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  padding: 1rem 1.25rem;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
 }
 
 @media (min-width: 600px) {
@@ -225,20 +267,20 @@
 }
 
 .priority-title {
-  font-weight: 600;
-  font-size: var(--font-size-sm);
+  font-weight: 700;
+  font-size: var(--font-size-base);
   display: block;
 }
 
 .priority-desc {
-  font-size: 0.8125rem;
+  font-size: var(--font-size-sm);
   color: var(--color-text-muted);
 }
 
 .priority-btn-group {
   display: inline-flex;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  border: 1px solid var(--ink-600);
   overflow: hidden;
 }
 
@@ -265,7 +307,7 @@
 }
 
 .priority-btn.active {
-  background-color: var(--color-primary);
+  background-color: var(--color-dark);
   color: var(--color-primary-contrast);
   font-weight: 600;
 }
@@ -278,8 +320,8 @@
 }
 
 .summary-section {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
   padding: 1rem 1.25rem;
   background-color: var(--color-background);
 }
@@ -295,19 +337,22 @@
 
 .summary-header h3 {
   margin: 0;
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: 1.0625rem;
+  font-weight: 700;
 }
 
 .btn-edit {
+  min-height: 44px;
+  min-width: 44px;
   background: none;
   border: none;
   color: var(--color-primary);
+  font-family: inherit;
   font-size: var(--font-size-sm);
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
   text-decoration: underline;
-  padding: 0;
+  padding: 0 var(--space-2);
 }
 
 .btn-edit:hover {
@@ -342,7 +387,7 @@
   align-items: center;
   margin-top: 2rem;
   padding-top: 1.25rem;
-  border-top: 1px solid var(--color-border);
+  border-top: 1px solid var(--color-border-subtle);
 }
 
 /* Free-text tab */
@@ -416,6 +461,8 @@
   .survey-card {
     padding: 1.25rem;
   }
+
+  .step-pane h2 { font-size: 1.3125rem; }
 
   .wizard-actions {
     flex-direction: column-reverse;

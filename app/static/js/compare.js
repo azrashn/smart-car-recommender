@@ -168,6 +168,14 @@
     ["sources", "compare.rows.sources", "Kaynaklar", renderSources]
   ];
 
+  // Rows are grouped under section headings; a heading is inserted before the first row of each group.
+  var GROUP_STARTS = {
+    year: ["compare.groups.general", "Genel"],
+    price_try: ["compare.groups.price", "Fiyat ve maliyet"],
+    consumption: ["compare.groups.tech", "Teknik özellikler"],
+    sources: ["compare.groups.sources", "Kaynaklar"]
+  };
+
   function markBest(cell, data, field, vehicleId) {
     var winners = BEST_FIELDS[field] && data.differences ? data.differences[field] : null;
     if (!Array.isArray(winners) || winners.indexOf(vehicleId) === -1) return;
@@ -194,6 +202,15 @@
 
     var frag = document.createDocumentFragment();
     ROWS.forEach(function (rowSpec) {
+      var group = GROUP_STARTS[rowSpec[0]];
+      if (group) {
+        var groupRow = el("tr", "compare-group");
+        var groupTh = el("th", null, t(group[0], group[1]), group[0]);
+        groupTh.scope = "colgroup";
+        groupTh.colSpan = data.vehicles.length + 1;
+        groupRow.appendChild(groupTh);
+        frag.appendChild(groupRow);
+      }
       var tr = el("tr");
       var th = el("th", null, t(rowSpec[1], rowSpec[2]), rowSpec[1]);
       th.scope = "row";
@@ -243,7 +260,7 @@
 
     charts[chartKey] = new window.Chart(canvas, {
       type: "bar",
-      data: { labels: labels, datasets: [{ data: values, backgroundColor: "#1d4ed8", borderRadius: 6 }] },
+      data: { labels: labels, datasets: [{ data: values, backgroundColor: "#0b6670", borderRadius: 6 }] },
       options: {
         responsive: true,
         maintainAspectRatio: false,

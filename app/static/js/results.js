@@ -91,8 +91,16 @@
     var list = el("dl", "result-breakdown");
     BREAKDOWN.forEach(function (entry) {
       var value = breakdown ? breakdown[entry[0]] : null;
-      var dd = el("dd");
-      dd.append(isNumber(value) ? formatNumber(value, 1) + "/100" : noData());
+      var dd = el("dd", "breakdown-value");
+      if (isNumber(value)) {
+        var track = el("span", "breakdown-track");
+        var fill = el("span", "breakdown-fill");
+        fill.style.width = Math.max(0, Math.min(100, value)) + "%";
+        track.appendChild(fill);
+        dd.append(track, el("span", "breakdown-num", formatNumber(value, 1) + "/100"));
+      } else {
+        dd.append(noData());
+      }
       list.append(el("dt", null, entry[2], entry[1]), dd);
     });
     return list;
@@ -122,29 +130,58 @@
     return label;
   }
 
+  function factBlock(i18nKey, fallback, valueNode, extra) {
+    var block = el("div", "result-fact");
+    block.append(el("dt", "result-fact-label", fallback, i18nKey));
+    var dd = el("dd", "result-fact-value");
+    dd.append(valueNode);
+    if (extra) dd.append(" ", extra);
+    block.appendChild(dd);
+    return block;
+  }
+
+  function proCon(kind, i18nKey, fallback, items) {
+    var box = el("section", "result-procon result-" + kind);
+    box.append(el("h3", "result-section-title", fallback, i18nKey), textList(items));
+    return box;
+  }
+
   function renderCard(item) {
-    var card = el("article", "card result-card");
+    var card = el("article", "card result-card" + (item.rank === 1 ? " is-top" : ""));
     var header = el("div", "result-header");
     var rank = el("span", "result-rank");
     var scoreLabelId = "score-label-" + item.vehicle_id;
-    var price = el("span", null, formatNumber(item.price_try) + " TL ");
+    var heading = el("h2", "card-title result-title");
     var cost = isNumber(item.estimated_annual_cost_try)
       ? el("span", null, formatNumber(item.estimated_annual_cost_try) + " TL") : noData();
-    var title = item.brand + " " + item.model + " " + item.variant + " (" + item.year + ")";
 
+    heading.append(el("span", "result-name", item.brand + " " + item.model),
+      el("span", "result-variant", item.variant + " \u00b7 " + item.year));
     rank.append(el("span", "visually-hidden", "Sıra", "results.rank"), "#" + item.rank);
-    header.append(rank, el("h2", "card-title result-title", title), compareToggle(item.vehicle_id));
-    price.append(el("span", "result-tag", "örnek fiyat", "results.samplePrice"));
-    card.append(header, labelRow("results.price", "Fiyat:", price),
-      labelRow("results.score", "Skor:", el("span", null, formatNumber(item.score, 1) + "/100"), scoreLabelId),
-      scoreBar(item.score, scoreLabelId), breakdownList(item.score_breakdown),
-      labelRow("results.annualCost", "Yıllık tahmini enerji maliyeti:", cost));
+    header.append(rank, heading, compareToggle(item.vehicle_id));
 
-    if (Array.isArray(item.strengths) && item.strengths.length) {
-      card.appendChild(section("results.strengths", "Güçlü yönler", textList(item.strengths)));
-    }
-    if (Array.isArray(item.weaknesses) && item.weaknesses.length) {
-      card.appendChild(section("results.weaknesses", "Zayıf yönler", textList(item.weaknesses)));
+    var score = el("div", "result-score");
+    var scoreText = el("p", "result-score-text");
+    scoreText.append(el("span", "result-label", "Skor:", "results.score"), " ",
+      el("strong", "result-score-num", formatNumber(item.score, 1)), el("span", "result-score-max", "/100"));
+    scoreText.firstChild.id = scoreLabelId;
+    score.append(scoreText, scoreBar(item.score, scoreLabelId));
+
+    var facts = el("dl", "result-facts");
+    facts.append(
+      factBlock("results.price", "Fiyat:", el("span", "result-price", formatNumber(item.price_try) + " TL"),
+        el("span", "result-tag", "örnek fiyat", "results.samplePrice")),
+      factBlock("results.annualCost", "Yıllık tahmini enerji maliyeti:", cost));
+
+    card.append(header, score, facts, breakdownList(item.score_breakdown));
+
+    var hasPros = Array.isArray(item.strengths) && item.strengths.length;
+    var hasCons = Array.isArray(item.weaknesses) && item.weaknesses.length;
+    if (hasPros || hasCons) {
+      var split = el("div", "result-procons");
+      if (hasPros) split.appendChild(proCon("pro", "results.strengths", "Güçlü yönler", item.strengths));
+      if (hasCons) split.appendChild(proCon("con", "results.weaknesses", "Zayıf yönler", item.weaknesses));
+      card.appendChild(split);
     }
     if (hasText(item.explanation)) {
       card.appendChild(section("results.explanation", "Açıklama", el("p", "result-text", item.explanation)));
@@ -187,20 +224,48 @@
     byId(blockId).hidden = list.children.length === 0;
   }
 
+  // Constraint name (API) -> field of the stored preference that a suggestion may change.
+  var BUDGET_FIELD = "budget_max_try";
+
+  function applyBudget(value) {
+    var preference = readPreference();
+    if (!preference || !isNumber(value)) return;
+    preference[BUDGET_FIELD] = Math.round(value);
+    try { sessionStorage.setItem(STORAGE_KEY_PREFERENCE, JSON.stringify(preference)); } catch (e) { return; }
+    load();
+  }
+
+  function suggestionActions(suggestion) {
+    var actions = el("div", "conflict-actions");
+    if (suggestion.constraint === "budget_max" && isNumber(suggestion.suggested_value)) {
+      var apply = el("button", "btn btn-primary", "Bütçeyi {value} TL yap ve yeniden dene", "results.conflict.applyBudget");
+      apply.type = "button";
+      apply.setAttribute("data-i18n-params", JSON.stringify({ value: formatNumber(suggestion.suggested_value) }));
+      apply.addEventListener("click", function () { applyBudget(suggestion.suggested_value); });
+      actions.appendChild(apply);
+      return actions;
+    }
+    // Suggestions the page cannot apply itself send people back to the survey.
+    var edit = el("a", "btn btn-secondary", "Tercihleri düzenle", "results.conflict.editPreferences");
+    edit.href = "survey.html";
+    actions.appendChild(edit);
+    return actions;
+  }
+
   function renderConflict(data) {
     byId("conflictReason").textContent = data.reason || "";
     fillList("conflictConstraints", "conflictConstraintsBlock", data.conflicting_constraints,
       function (name) {
         var known = CONSTRAINT_LABELS[name];
         // Unknown names are shown as they are rather than hidden.
-        return known ? el("li", null, known[1], "results.conflict.constraintNames." + known[0]) : el("li", null, name);
+        return known ? el("li", "chip", known[1], "results.conflict.constraintNames." + known[0]) : el("li", "chip", name);
       });
     fillList("conflictSuggestions", "conflictSuggestionsBlock", data.suggestions, function (suggestion) {
       var li = el("li", "conflict-suggestion");
       var unlocks = el("p", "result-text results-muted");
       unlocks.append(el("span", null, "Açılacak ek araç sayısı:", "results.conflict.unlocks"),
-        " " + suggestion.additional_matches_unlocked);
-      li.append(el("p", "result-text", suggestion.message), unlocks);
+        " ", el("strong", null, String(suggestion.additional_matches_unlocked)));
+      li.append(el("p", "result-text conflict-message", suggestion.message), unlocks, suggestionActions(suggestion));
       return li;
     });
     byId("conflictExplanation").textContent = hasText(data.explanation) ? data.explanation : "";
