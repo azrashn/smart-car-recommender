@@ -293,7 +293,7 @@
     button.setAttribute("aria-describedby", titleId);
     button.addEventListener("click", function () { openDetail(vehicle.id, button); });
 
-    card.append(silhouette(vehicle.body_type), title,
+    card.append(silhouette(vehicle), title,
       el("p", "catalog-card-variant", vehicle.variant + " · " + vehicle.year),
       tags, priceValue, priceLabel, specs, button);
     item.appendChild(card);
@@ -309,10 +309,42 @@
     mpv: "M10 60 L12 44 L36 40 L48 16 L120 16 L136 40 L154 46 L154 60 Z"
   };
 
-  function silhouette(bodyType) {
+  // Optional licensed photos: img/cars/manifest.json maps "brand-model" -> {file, credit}.
+  // Without a manifest entry the SVG silhouette is shown, and no image request is made.
+  var imageManifest = {};
+  var manifestReady = fetch("img/cars/manifest.json", { headers: { Accept: "application/json" } })
+    .then(function (response) { return response.ok ? response.json() : null; })
+    .then(function (data) { if (data && data.images && typeof data.images === "object") imageManifest = data.images; })
+    .catch(function () {});
+
+  function modelSlug(vehicle) {
+    return (vehicle.brand + " " + vehicle.model).toLowerCase().replace(/\u0131/g, "i")
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  }
+
+  function vehiclePhoto(vehicle) {
+    var entry = imageManifest[modelSlug(vehicle)];
+    return entry && typeof entry.file === "string" && /^[\w.-]+$/.test(entry.file) ? entry : null;
+  }
+
+  function silhouette(vehicle) {
+    var bodyType = vehicle.body_type;
     var ns = "http://www.w3.org/2000/svg";
     var wrap = el("div", "catalog-silhouette");
-    wrap.setAttribute("aria-hidden", "true");
+    var photo = vehiclePhoto(vehicle);
+    if (photo) {
+      var img = document.createElement("img");
+      img.className = "catalog-photo";
+      img.src = "img/cars/" + photo.file;
+      img.alt = ""; // decorative: the card heading already names the car
+      img.loading = "lazy";
+      img.addEventListener("error", function () { img.remove(); wrap.classList.remove("has-photo"); wrap.setAttribute("aria-hidden", "true"); });
+      wrap.classList.add("has-photo");
+      wrap.appendChild(img);
+      if (hasText(photo.credit)) wrap.title = photo.credit;
+    } else {
+      wrap.setAttribute("aria-hidden", "true");
+    }
     var svg = document.createElementNS(ns, "svg");
     svg.setAttribute("viewBox", "0 0 164 74");
     svg.setAttribute("focusable", "false");
@@ -345,6 +377,7 @@
     byId("catalogEmpty").hidden = true;
     setStatus("Araçlar yükleniyor...", "catalog.loading");
 
+    await manifestReady;
     try {
       var data = await getJson(listUrl(state.filters, state.page));
       state.total = isNumber(data.total) ? data.total : 0;
