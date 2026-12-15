@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import logging
 import re
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Literal
 
 from pydantic import BaseModel
@@ -101,6 +102,10 @@ def build_template_explanation(item: RecommendationItem, language: str = "tr") -
         if item.weaknesses:
             parts.append(f"Watch out: {item.weaknesses[0]}.")
     return " ".join(parts)
+
+
+# Upper bound on simultaneous model calls for one recommendation list.
+MAX_PARALLEL_EXPLANATIONS = 5
 
 
 def format_number(value: float | int, language: str, decimals: int = 1) -> str:
@@ -260,10 +265,18 @@ def explain_recommendations(
     fields are kept exactly as produced by the engine.
     """
     provider = provider or get_provider()
-    items = [
-        item.model_copy(
-            update={"explanation": explain_recommendation(item, language, provider, cache).text}
-        )
-        for item in result.recommendations
-    ]
+    recommendations = result.recommendations
+
+    def explain(item: RecommendationItem) -> RecommendationItem:
+        text = explain_recommendation(item, language, provider, cache).text
+        return item.model_copy(update={"explanation": text})
+
+    if provider.is_available and len(recommendations) > 1:
+        # One model call per item: run them at the same time instead of one after
+        # another (5 sequential Gemini calls took about 20 s). map() keeps the order.
+        workers = min(MAX_PARALLEL_EXPLANATIONS, len(recommendations))
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            items = list(pool.map(explain, recommendations))
+    else:
+        items = [explain(item) for item in recommendations]
     return result.model_copy(update={"recommendations": items})
