@@ -21,6 +21,7 @@ Temel Prensipler:
 
 from __future__ import annotations
 
+import math
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 CRITERIA: Tuple[str, ...] = (
@@ -115,6 +116,33 @@ def _normalize_lower_is_better(val: float, min_val: float, max_val: float) -> fl
 # 3. Kriter Sınırlarını Hesaplama (Min ve Max Tespiti)
 # ==============================================================================
 
+def _percentile(values: Sequence[float], p: float) -> float:
+    """Linearly interpolated percentile (0.0 <= p <= 1.0) on a non-empty sequence."""
+    ordered = sorted(values)
+    k = (len(ordered) - 1) * p
+    low = math.floor(k)
+    high = math.ceil(k)
+    if low == high:
+        return ordered[low]
+    return ordered[low] + (ordered[high] - ordered[low]) * (k - low)
+
+
+def _capped_upper_bound(values: Sequence[float]) -> float:
+    """Tukey extreme-outlier upper fence (Q3 + 3 * IQR) to resist single extreme values.
+
+    Falls back to ``max(values)`` when ``n < 4`` or ``IQR <= 0``.
+    """
+    raw_max = max(values)
+    if len(values) < 4:
+        return raw_max
+    q1 = _percentile(values, 0.25)
+    q3 = _percentile(values, 0.75)
+    iqr = q3 - q1
+    if iqr <= 0:
+        return raw_max
+    return min(raw_max, q3 + 3.0 * iqr)
+
+
 def compute_catalogue_bounds(vehicles: Sequence[Any]) -> Dict[str, Tuple[float, float]]:
     """Araç havuzundaki kriterlerin min ve max sınırlarını belirler.
     
@@ -123,6 +151,8 @@ def compute_catalogue_bounds(vehicles: Sequence[Any]) -> Dict[str, Tuple[float, 
 
     Bilinmeyen değerler (örn. ``trunk_l`` boş) ilgili kriterin sınır hesabına
     hiç dahil edilmez (NFR-04); 0 ya da varsayılan değer olarak sayılmaz.
+    ``power`` üst sınırı, tek bir aşırı yüksek güçlü spor aracın diğer tüm araçları
+    ezmemesi için Tukey aşırı uç değer eşiği (``Q3 + 3 * IQR``) ile sınırlandırılır.
     """
     consumptions: List[float] = []
     prices: List[float] = []
@@ -158,7 +188,7 @@ def compute_catalogue_bounds(vehicles: Sequence[Any]) -> Dict[str, Tuple[float, 
     return {
         "consumption": (min(consumptions), max(consumptions)) if consumptions else (4.0, 10.0),
         "price": (min(prices), max(prices)) if prices else (500000.0, 3000000.0),
-        "power": (min(powers), max(powers)) if powers else (70.0, 300.0),
+        "power": (min(powers), _capped_upper_bound(powers)) if powers else (70.0, 300.0),
         "space": (min(spaces), max(spaces)) if spaces else (500.0, 1100.0),
     }
 
