@@ -175,6 +175,7 @@
 
     var art = el("div", "result-art");
     art.appendChild(window.AutoMatchCarArt.create(item));
+    window.AutoMatchCarArt.attachPhoto(art, item);
     card.append(art, header, score, facts, breakdownList(item.score_breakdown));
 
     var hasPros = Array.isArray(item.strengths) && item.strengths.length;

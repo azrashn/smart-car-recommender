@@ -25,6 +25,15 @@
   background-color: #e4e1d9; border-radius: var(--radius-lg) var(--radius-lg) 0 0;
 }
 .result-art .car-art svg { width: 15rem; height: auto; }
+.result-art.has-photo { position: relative; height: 15rem; overflow: hidden; background-color: var(--ink-900); }
+.result-art.has-photo .car-art { display: none; }
+.result-art .car-photo-bg {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  filter: blur(26px) brightness(0.85); transform: scale(1.2);
+}
+.result-art .car-photo { position: relative; display: block; width: auto; max-width: 100%; height: 100%; object-fit: contain;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent); }
 .result-header {
   display: flex; flex-wrap: wrap; align-items: center;
   gap: var(--space-2) var(--space-3); margin-bottom: var(--space-3);
