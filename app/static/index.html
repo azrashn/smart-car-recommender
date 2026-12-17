@@ -24,16 +24,9 @@
           <p class="hero-note" data-i18n="index.heroNote">Kayıt yok, hesap yok. Beş kısa adımda bütçenizi, kullanımınızı ve önceliklerinizi belirlersiniz.</p>
         </div>
 
-        <!-- Decorative sample card + local SVG silhouette (no photos, no external requests). -->
+        <!-- Decorative: real manufacturer photo + sample match card (illustrative values). -->
         <div class="hero-visual" aria-hidden="true">
-          <svg class="hero-car" viewBox="0 0 320 120" focusable="false">
-            <path class="car-body" d="M12 88c0-9 5-14 14-16l30-6 34-26c6-5 13-7 21-7h86c10 0 18 3 26 10l30 22 40 6c11 2 17 8 17 17v10c0 5-4 8-9 8h-14a30 30 0 0 0-60 0H110a30 30 0 0 0-60 0H21c-5 0-9-3-9-8z"/>
-            <path class="car-window" d="M96 62l24-19c4-3 9-5 14-5h52c6 0 11 2 15 6l20 18z"/>
-            <circle class="car-wheel" cx="80" cy="97" r="22"/>
-            <circle class="car-hub" cx="80" cy="97" r="8"/>
-            <circle class="car-wheel" cx="250" cy="97" r="22"/>
-            <circle class="car-hub" cx="250" cy="97" r="8"/>
-          </svg>
+          <div class="hero-photo"><img src="img/cars/toyota-yaris-cross.jpg" alt="" width="800" height="533" fetchpriority="high"></div>
           <div class="hero-match">
             <p class="hero-match-label" data-i18n="index.heroCard.label">Örnek eşleşme</p>
             <p class="hero-match-name" data-i18n="index.heroCard.name">Kompakt hibrit SUV</p>
@@ -43,6 +36,25 @@
           </div>
         </div>
       </div>
+    </section>
+
+    <section class="container stats" aria-label="AutoMatch" data-stats hidden>
+      <dl class="stats-list">
+        <div class="stat"><dt data-i18n="index.stats.models">Model</dt><dd data-stat="models"></dd></div>
+        <div class="stat"><dt data-i18n="index.stats.variants">Versiyon</dt><dd data-stat="variants"></dd></div>
+        <div class="stat"><dt data-i18n="index.stats.brands">Marka</dt><dd data-stat="brands"></dd></div>
+      </dl>
+    </section>
+
+    <section class="container showcase" aria-labelledby="showcaseTitle" data-showcase hidden>
+      <div class="showcase-head">
+        <div>
+          <h2 id="showcaseTitle" class="section-title" data-i18n="index.showcase.title">Katalogdan örnekler</h2>
+          <p class="showcase-sub" data-i18n="index.showcase.subtitle">Her model için üretici basın görseli ve kaynaklı veri.</p>
+        </div>
+        <a href="catalog.html" class="btn btn-secondary" data-i18n="index.showcase.all">Tüm kataloğu gör</a>
+      </div>
+      <ul class="showcase-grid" data-showcase-grid></ul>
     </section>
 
     <section class="container how" aria-labelledby="howTitle">
@@ -102,5 +114,6 @@
 
   <script src="js/i18n.js"></script>
   <script src="js/nav.js"></script>
+  <script src="js/index.js"></script>
 </body>
 </html>

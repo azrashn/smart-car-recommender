@@ -83,5 +83,47 @@
     return wrap;
   }
 
-  window.AutoMatchCarArt = { create: create };
+  // Optional manufacturer photos: img/cars/manifest.json maps "brand-model" -> {file, credit}.
+  // attachPhoto() puts the photo into the given tile once the manifest is loaded; the SVG stays
+  // as the fallback (missing entry, failed request) and is hidden by CSS only while a photo shows.
+  var manifest = null;
+  function loadManifest() {
+    if (!manifest) {
+      manifest = fetch("img/cars/manifest.json", { headers: { Accept: "application/json" } })
+        .then(function (response) { return response.ok ? response.json() : null; })
+        .then(function (data) { return data && data.images && typeof data.images === "object" ? data.images : {}; })
+        .catch(function () { return {}; });
+    }
+    return manifest;
+  }
+
+  function modelSlug(vehicle) {
+    return ((vehicle.brand || "") + " " + (vehicle.model || "")).toLowerCase().replace(/\u0131/g, "i")
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  }
+
+  function attachPhoto(tile, vehicle) {
+    return loadManifest().then(function (images) {
+      var entry = images[modelSlug(vehicle)];
+      if (!entry || typeof entry.file !== "string" || !/^[\w.-]+$/.test(entry.file)) return;
+      var img = document.createElement("img");
+      img.className = "car-photo";
+      img.src = "img/cars/" + entry.file;
+      img.alt = ""; // decorative: the card heading already names the car
+      img.loading = "lazy";
+      img.addEventListener("error", function () { img.remove(); tile.classList.remove("has-photo"); });
+      // Blurred copy fills the wide tile so the sharp photo can keep its own proportions.
+      var backdrop = document.createElement("img");
+      backdrop.className = "car-photo-bg";
+      backdrop.src = img.src;
+      backdrop.alt = "";
+      backdrop.setAttribute("aria-hidden", "true");
+      backdrop.addEventListener("error", function () { backdrop.remove(); });
+      tile.classList.add("has-photo");
+      tile.append(backdrop, img);
+      if (typeof entry.credit === "string" && entry.credit.trim()) tile.title = entry.credit;
+    });
+  }
+
+  window.AutoMatchCarArt = { create: create, attachPhoto: attachPhoto };
 })();

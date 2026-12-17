@@ -58,6 +58,16 @@
     "cta": {
       "title": "Hazırsanız, birkaç dakikanızı ayırın.",
       "desc": "Tercihlerinizi her adımda düzenleyebilir, sonunda özetle onaylayabilirsiniz."
+    },
+    "stats": {
+      "models": "Model",
+      "variants": "Versiyon",
+      "brands": "Marka"
+    },
+    "showcase": {
+      "title": "Katalogdan örnekler",
+      "subtitle": "Her model için üretici basın görseli ve kaynaklı veri.",
+      "all": "Tüm kataloğu gör"
     }
   },
   "results": {

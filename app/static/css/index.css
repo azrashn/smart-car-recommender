@@ -42,16 +42,21 @@
 .hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 .hero-note { margin: var(--space-4) 0 0; font-size: var(--font-size-sm); color: var(--color-dark-muted); }
 
-.hero-visual { display: flex; flex-direction: column; gap: var(--space-4); }
-.hero-car { display: block; width: 100%; max-width: 30rem; margin-left: auto; }
-.car-body { fill: #1d4650; stroke: #3b6a74; stroke-width: 1.5; }
-.car-window { fill: #0e2229; }
-.car-wheel { fill: #0b171c; stroke: #3b6a74; stroke-width: 2; }
-.car-hub { fill: var(--color-accent); }
+.hero-visual { position: relative; padding-bottom: 6.5rem; }
+.hero-photo {
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  background-color: #14313a;
+  border-radius: var(--radius-xl);
+  box-shadow: 0 28px 60px -24px rgb(0 0 0 / 0.7);
+}
+.hero-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 .hero-match {
-  width: min(20rem, 100%);
-  margin-left: auto;
+  position: absolute;
+  left: calc(var(--space-4) * -1);
+  bottom: 0;
+  width: min(19rem, 88%);
   padding: var(--space-3) var(--space-4);
   color: var(--color-text);
   background-color: var(--color-surface);
@@ -65,6 +70,51 @@
 .hero-match-bar { height: 0.5rem; margin: 0.35rem 0 var(--space-2); background: var(--color-border-subtle); border-radius: 999px; overflow: hidden; }
 .hero-match-bar span { display: block; height: 100%; background: var(--color-primary); border-radius: inherit; }
 .hero-match-reason { font-size: var(--font-size-sm); color: var(--color-text-muted); }
+
+/* Live numbers + photo showcase */
+[hidden] { display: none !important; }
+.stats { padding-top: var(--space-6); }
+.stats-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: var(--space-4) var(--space-5);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+}
+.stat { text-align: center; }
+.stat dt { order: 2; font-size: var(--font-size-sm); font-weight: 600; color: var(--color-text-muted); }
+.stat dd { margin: 0; font-family: var(--font-display); font-size: var(--font-size-xl); font-weight: 800; color: var(--color-primary); }
+.stat { display: flex; flex-direction: column; }
+
+.showcase { padding-top: var(--space-7); }
+.showcase-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-4); }
+.showcase-head .section-title { margin-bottom: var(--space-1); }
+.showcase-sub { margin: 0; color: var(--color-text-muted); }
+.showcase-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.showcase-card {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  color: #fff;
+  text-decoration: none;
+  background-color: var(--color-dark);
+  border-radius: var(--radius-lg);
+}
+.showcase-card img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.35s ease; }
+.showcase-card:hover img, .showcase-card:focus-visible img { transform: scale(1.05); }
+.showcase-card:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 3px; }
+.showcase-name {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: var(--space-5) var(--space-3) var(--space-2);
+  font-weight: 700;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.72), transparent);
+}
+@media (prefers-reduced-motion: reduce) { .showcase-card img { transition: none; } }
 
 /* Sections */
 .section-title { margin: 0 0 var(--space-4); font-size: var(--font-size-xl); font-weight: 800; }
@@ -127,7 +177,10 @@
 
 @media (max-width: 800px) {
   .hero-inner { grid-template-columns: minmax(0, 1fr); padding-top: var(--space-6); padding-bottom: var(--space-6); gap: var(--space-5); }
-  .hero-car, .hero-match { margin-left: 0; }
+  .hero-visual { padding-bottom: 0; }
+  .hero-match { position: static; width: 100%; margin-top: calc(var(--space-2) * -1); }
+  .showcase-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats-list { padding: var(--space-3); }
   .how-steps, .feature-list { grid-template-columns: minmax(0, 1fr); }
   .cta-panel { padding: var(--space-4); }
 }
