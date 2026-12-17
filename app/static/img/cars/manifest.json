@@ -64,6 +64,10 @@
       "credit": "Foto: MoCars, CC0 1.0, Wikimedia Commons (https://commons.wikimedia.org/wiki/File:2023_Dacia_Jogger_1.0_TCe_Extreme_in_Shadow_Grey_at_Dacia_Manchester_01.jpg)",
       "file": "dacia-jogger.jpg"
     },
+    "dacia-logan": {
+      "credit": "Dacia Türkiye resmi model sayfası, konfigüratör/tanıtım görseli (kullanım şartları ayrıca doğrulanmadı)",
+      "file": "dacia-logan.jpg"
+    },
     "dacia-sandero": {
       "credit": "© Dacia / Renault Group – Dacia Global Media Site, https://media.dacia.com/nouvelles-sandero-et-sandero-stepway-tarifs-et-gamme/ . Lisans: basın görseli, editoryal kullanım. Plaka bulanıklaştırıldı, kırpıldı. Yalnızca sınıf sunumu.",
       "file": "dacia-sandero.jpg"
@@ -188,6 +192,10 @@
       "credit": "© Renault Group – Renault global media website (media.renault.com). Kullanım: basın görseli, editoryal kullanım (site şartları ayrıca doğrulanmadı). Plaka bulanıklaştırıldı, kırpıldı. Yalnızca sınıf sunumu. Kaynak: https://media.renault.com/new-renault-megane-e-tech-electric-more-range-more-technology-and-the-same-driving-pleasure/",
       "file": "renault-megane-e-tech.jpg"
     },
+    "renault-megane-sedan": {
+      "credit": "Renault Türkiye resmi model sayfası, konfigüratör/tanıtım görseli (kullanım şartları ayrıca doğrulanmadı)",
+      "file": "renault-megane-sedan.jpg"
+    },
     "seat-leon": {
       "credit": "SEAT Media Center (seat-cupra-mediacenter.com/SEAT-Brand/SEAT-Models/SEAT-Leon), basın görseli, editoryal kullanım (site şartları ayrıca doğrulanmadı)",
       "file": "seat-leon.jpg"
@@ -235,6 +243,10 @@
     "toyota-corolla": {
       "credit": "Foto: Toyota (GB), Toyota Media Site, Corolla Excel Exterior Static 2024 (https://media.toyota.co.uk/images/corolla-excel-exterior-static-2024-current/); görseller editoryal amaçla telifsiz; plaka bulanıklaştırıldı; yalnızca sınıf sunumu",
       "file": "toyota-corolla.jpg"
+    },
+    "toyota-corolla-cross": {
+      "credit": "Toyota Türkiye resmi model sayfası, konfigüratör/tanıtım görseli; kaynak düşük çözünürlüklü (kullanım şartları ayrıca doğrulanmadı)",
+      "file": "toyota-corolla-cross.jpg"
     },
     "toyota-yaris": {
       "credit": "Foto: Toyota (GB), Toyota Media Site, Yaris Premiere Edition Exterior Static (https://media.toyota.co.uk/images/yaris-premiere-exterior-static-2024-current/); görseller editoryal amaçla telifsiz; plaka bulanıklaştırıldı; yalnızca sınıf sunumu",
