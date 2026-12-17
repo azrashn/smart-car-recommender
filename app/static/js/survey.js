@@ -399,8 +399,28 @@
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();
+      // Enter inside an input fires "submit" on every step. Only the last step may submit;
+      // earlier steps treat Enter like the "Next" button (otherwise step 2 jumped to the results).
+      if (state.currentStep < state.totalSteps) {
+        if (validateCurrentStep()) goToStep(state.currentStep + 1);
+        return;
+      }
       if (validateAllSteps()) {
         submitPreferences();
+      }
+    });
+
+    // Back button from the results page: the browser may restore this page from its back/forward
+    // cache with the buttons still disabled on "Saving...". Reset them so the wizard stays usable.
+    window.addEventListener("pageshow", function (event) {
+      if (!event.persisted) return;
+      btnSubmit.disabled = false;
+      setSubmitLabel("survey.btn_submit");
+      if (typeof ft === "object" && ft) {
+        ft.confirming = false;
+        btnFtConfirm.disabled = false;
+        btnFtEdit.disabled = false;
+        setLabel(btnFtConfirm, "survey.freeText.btnConfirm");
       }
     });
   }
