@@ -1,3 +1,52 @@
 {
-  "images": {}
+  "images": {
+    "dacia-jogger": {
+      "credit": "Foto: MoCars, CC0 1.0, Wikimedia Commons (https://commons.wikimedia.org/wiki/File:2023_Dacia_Jogger_1.0_TCe_Extreme_in_Shadow_Grey_at_Dacia_Manchester_01.jpg)",
+      "file": "dacia-jogger.jpg"
+    },
+    "skoda-fabia": {
+      "credit": "Foto: © Škoda Auto a.s., Škoda Storyboard medya odası (https://www.skoda-storyboard.com/en/36_skoda_fabia_ml_phoenix_orange/); basın/internet kullanımı koşuluyla, yalnızca sınıf sunumu",
+      "file": "skoda-fabia.jpg"
+    },
+    "skoda-kamiq": {
+      "credit": "Foto: © Škoda Auto a.s., Škoda Storyboard medya odası (https://www.skoda-storyboard.com/?attachment_id=327630); basın/internet kullanımı koşuluyla, yalnızca sınıf sunumu",
+      "file": "skoda-kamiq.jpg"
+    },
+    "skoda-karoq": {
+      "credit": "Foto: © Škoda Auto a.s., Škoda Storyboard medya odası (https://www.skoda-storyboard.com/en/05_karoq_style_front/); basın/internet kullanımı koşuluyla, yalnızca sınıf sunumu",
+      "file": "skoda-karoq.jpg"
+    },
+    "skoda-kodiaq": {
+      "credit": "Foto: © Škoda Auto a.s., Škoda Storyboard medya odası (https://www.skoda-storyboard.com/?attachment_id=364566); basın/internet kullanımı koşuluyla, yalnızca sınıf sunumu",
+      "file": "skoda-kodiaq.jpg"
+    },
+    "skoda-octavia": {
+      "credit": "Foto: © Škoda Auto a.s., Škoda Storyboard medya odası (https://www.skoda-storyboard.com/?attachment_id=355501); basın/internet kullanımı koşuluyla, yalnızca sınıf sunumu",
+      "file": "skoda-octavia.jpg"
+    },
+    "skoda-scala": {
+      "credit": "Foto: © Škoda Auto a.s., Škoda Storyboard medya odası (https://www.skoda-storyboard.com/en/scala_1_037/); basın/internet kullanımı koşuluyla, yalnızca sınıf sunumu",
+      "file": "skoda-scala.jpg"
+    },
+    "toyota-corolla": {
+      "credit": "Foto: Toyota (GB), Toyota Media Site, Corolla Excel Exterior Static 2024 (https://media.toyota.co.uk/images/corolla-excel-exterior-static-2024-current/); görseller editoryal amaçla telifsiz; plaka bulanıklaştırıldı; yalnızca sınıf sunumu",
+      "file": "toyota-corolla.jpg"
+    },
+    "toyota-yaris": {
+      "credit": "Foto: Toyota (GB), Toyota Media Site, Yaris Premiere Edition Exterior Static (https://media.toyota.co.uk/images/yaris-premiere-exterior-static-2024-current/); görseller editoryal amaçla telifsiz; plaka bulanıklaştırıldı; yalnızca sınıf sunumu",
+      "file": "toyota-yaris.jpg"
+    },
+    "toyota-yaris-cross": {
+      "credit": "Foto: Toyota (GB), Toyota Media Site, Yaris Cross Excel Exterior Static 2026 (https://media.toyota.co.uk/images/yaris-cross-excel-exterior-static-2026-current/); görseller editoryal amaçla telifsiz; plaka bulanıklaştırıldı; yalnızca sınıf sunumu",
+      "file": "toyota-yaris-cross.jpg"
+    },
+    "volkswagen-golf": {
+      "credit": "Foto: © Volkswagen AG, Volkswagen Newsroom, görsel no DB2024AU00805 (https://www.volkswagen-newsroom.com/en/images/detail/volkswagen-golf-81941); \"Use for editorial purposes free of charge\"; plaka bulanıklaştırıldı; yalnızca sınıf sunumu",
+      "file": "volkswagen-golf.jpg"
+    },
+    "volkswagen-passat-variant": {
+      "credit": "© Volkswagen AG, Volkswagen Newsroom (https://www.volkswagen-newsroom.com/en/images/detail/volkswagen-passat-81164); editorial purposes free of charge, yalnızca sınıf sunumu",
+      "file": "volkswagen-passat-variant.jpg"
+    }
+  }
 }

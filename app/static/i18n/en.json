@@ -553,6 +553,9 @@
       "priceSource": "Price:",
       "missingNote": "Empty values were not published by the source, so they were not estimated."
     },
-    "eyebrow": "All the data in one place"
+    "eyebrow": "All the data in one place",
+    "chips": {
+      "label": "Browse by body type"
+    }
   }
 }

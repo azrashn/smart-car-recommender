@@ -94,3 +94,22 @@
   .catalog-filter-actions .btn, .catalog-pager .btn { flex: 1 1 auto; }
   .catalog-dialog { padding: var(--space-3); }
 }
+
+/* Carwow-style discovery: body-type chips + photo-first cards */
+.body-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-4); }
+.body-chips-label { flex-basis: 100%; font-size: var(--font-size-sm); font-weight: 700; color: var(--color-text-muted); }
+.body-chip {
+  min-height: 44px; padding: 0 1.1rem; font: inherit; font-weight: 700; cursor: pointer;
+  color: var(--ink-900); background: var(--paper-50); border: 1.5px solid var(--color-border-subtle); border-radius: 999px;
+}
+.body-chip:hover { border-color: var(--teal-700); }
+.body-chip.is-active { color: #fff; background: var(--teal-700); border-color: var(--teal-700); }
+.body-chip:focus-visible { outline: 3px solid var(--teal-700); outline-offset: 2px; }
+.catalog-list { grid-template-columns: repeat(auto-fill, minmax(17.5rem, 1fr)); gap: var(--space-4); }
+.catalog-silhouette, .catalog-silhouette.has-photo { height: auto; aspect-ratio: 16 / 10; }
+.catalog-silhouette .car-art svg { width: 78%; }
+.catalog-card { transition: box-shadow .15s ease, transform .15s ease; }
+.catalog-card:hover { box-shadow: 0 10px 28px rgba(14, 34, 41, .14); transform: translateY(-2px); }
+.catalog-price-value { font-size: 1.75rem; }
+.catalog-card > :not(.catalog-silhouette) { margin-left: var(--space-4); margin-right: var(--space-4); }
+.catalog-card > .catalog-silhouette + * { margin-top: var(--space-3); }

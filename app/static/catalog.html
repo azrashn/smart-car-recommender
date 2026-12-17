@@ -17,6 +17,16 @@
       <p class="page-lead" data-i18n="catalog.subtitle">Tüm araçlar, verinin kaynağı ve son kontrol tarihiyle birlikte.</p>
     </header>
 
+    <div class="body-chips" id="bodyChips" role="group" aria-labelledby="bodyChipsLabel">
+      <span id="bodyChipsLabel" class="body-chips-label" data-i18n="catalog.chips.label">Kasa tipine göre keşfet</span>
+      <button type="button" class="body-chip" data-body="" aria-pressed="true" data-i18n="catalog.filters.any">Tümü</button>
+      <button type="button" class="body-chip" data-body="hatchback" aria-pressed="false" data-i18n="catalog.body.hatchback">Hatchback</button>
+      <button type="button" class="body-chip" data-body="sedan" aria-pressed="false" data-i18n="catalog.body.sedan">Sedan</button>
+      <button type="button" class="body-chip" data-body="suv" aria-pressed="false" data-i18n="catalog.body.suv">SUV</button>
+      <button type="button" class="body-chip" data-body="wagon" aria-pressed="false" data-i18n="catalog.body.wagon">Station wagon</button>
+      <button type="button" class="body-chip" data-body="mpv" aria-pressed="false" data-i18n="catalog.body.mpv">MPV</button>
+    </div>
+
     <div class="catalog-layout">
       <form id="filterForm" class="card catalog-filters" aria-labelledby="filterTitle" novalidate>
         <h2 id="filterTitle" class="catalog-filters-title" data-i18n="catalog.filters.title">Filtreler</h2>

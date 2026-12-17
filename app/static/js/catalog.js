@@ -180,9 +180,19 @@
     return filters;
   }
 
+  function syncBodyChips() {
+    var current = byId("filterBody").value;
+    document.querySelectorAll("#bodyChips .body-chip").forEach(function (chip) {
+      var on = chip.getAttribute("data-body") === current;
+      chip.classList.toggle("is-active", on);
+      chip.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
   function fillForm(filters) {
     var form = byId("filterForm");
     FILTERS.forEach(function (name) { form.elements[name].value = filters[name] || ""; });
+    syncBodyChips();
   }
 
   var PRICE_ERRORS = {
@@ -494,6 +504,14 @@
       event.preventDefault();
       applyFilters(formFilters());
     });
+    document.querySelectorAll("#bodyChips .body-chip").forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        byId("filterBody").value = chip.getAttribute("data-body");
+        syncBodyChips();
+        byId("filterForm").requestSubmit();
+      });
+    });
+    byId("filterBody").addEventListener("change", syncBodyChips);
     byId("resetButton").addEventListener("click", resetFilters);
     byId("emptyResetButton").addEventListener("click", resetFilters);
     byId("retryButton").addEventListener("click", loadList);

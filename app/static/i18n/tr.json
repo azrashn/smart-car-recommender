@@ -553,6 +553,9 @@
       "priceSource": "Fiyat:",
       "missingNote": "Boş değerler kaynakta yayımlanmadığı için tahmin edilmedi."
     },
-    "eyebrow": "Tüm veri tek yerde"
+    "eyebrow": "Tüm veri tek yerde",
+    "chips": {
+      "label": "Kasa tipine göre keşfet"
+    }
   }
 }
