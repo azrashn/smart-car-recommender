@@ -1,0 +1,340 @@
+{
+  "images": {
+    "audi-a3": {
+      "credit": "AUDI AG — Audi A3 Sportback (audi.com/en/images/album/audi-a3-sportback-3183) — basın görseli, AUDI AG — audi.com Media Center; \"Use for editorial purposes free of charge\"",
+      "file": "audi-a3.jpg"
+    },
+    "audi-a5": {
+      "credit": "AUDI AG — Audi A5 Sedan e-hybrid quattro (audi.com/en/images/album/audi-a5-sedan-e-hybrid-quattro-2815) — basın görseli, AUDI AG — audi.com Media Center; \"Use for editorial purposes free of charge\"",
+      "file": "audi-a5.jpg"
+    },
+    "audi-a6": {
+      "credit": "AUDI AG — Audi A6 Sedan (audi.com/en/images/album/audi-a6-sedan-2818) — basın görseli, AUDI AG — audi.com Media Center; \"Use for editorial purposes free of charge\"",
+      "file": "audi-a6.jpg"
+    },
+    "audi-a6-e-tron": {
+      "credit": "AUDI AG — Audi A6 Sportback e-tron (audi.com/en/images/album/audi-a6-sportback-e-tron-2593) — basın görseli, AUDI AG — audi.com Media Center; \"Use for editorial purposes free of charge\"",
+      "file": "audi-a6-e-tron.jpg"
+    },
+    "audi-q4-e-tron": {
+      "credit": "AUDI AG — Audi Q4 SUV e-tron (audi.com/en/images/album/audi-q4-suv-e-tron-3124) — basın görseli, AUDI AG — audi.com Media Center; \"Use for editorial purposes free of charge\"",
+      "file": "audi-q4-e-tron.jpg"
+    },
+    "audi-rs-3": {
+      "credit": "AUDI AG — Audi RS 3 Sportback (audi.com/en/images/album/audi-rs-3-sportback-3190) — basın görseli, AUDI AG — audi.com Media Center; \"Use for editorial purposes free of charge\"",
+      "file": "audi-rs-3.jpg"
+    },
+    "audi-s3": {
+      "credit": "AUDI AG — Audi S3 Sportback (audi.com/en/images/album/audi-s3-sportback-3182) — basın görseli, AUDI AG — audi.com Media Center; \"Use for editorial purposes free of charge\"",
+      "file": "audi-s3.jpg"
+    },
+    "audi-s5": {
+      "credit": "AUDI AG — Audi S5 Sedan (audi.com/en/images/album/audi-s5-sedan-2582) — basın görseli, AUDI AG — audi.com Media Center; \"Use for editorial purposes free of charge\"",
+      "file": "audi-s5.jpg"
+    },
+    "bmw-2-serisi-active-tourer": {
+      "credit": "BMW Türkiye resmi model sayfası, konfigüratör/tanıtım görseli (kullanım şartları ayrıca doğrulanmadı)",
+      "file": "bmw-2-serisi-active-tourer.jpg"
+    },
+    "bmw-5-serisi": {
+      "credit": "BMW Türkiye resmi model sayfası, konfigüratör/tanıtım görseli (kullanım şartları ayrıca doğrulanmadı)",
+      "file": "bmw-5-serisi.jpg"
+    },
+    "bmw-i5": {
+      "credit": "BMW Türkiye resmi model sayfası, konfigüratör/tanıtım görseli (kullanım şartları ayrıca doğrulanmadı)",
+      "file": "bmw-i5.jpg"
+    },
+    "bmw-ix1": {
+      "credit": "BMW Türkiye resmi model sayfası, konfigüratör/tanıtım görseli (kullanım şartları ayrıca doğrulanmadı)",
+      "file": "bmw-ix1.jpg"
+    },
+    "bmw-m3": {
+      "credit": "BMW Türkiye resmi model sayfası, konfigüratör/tanıtım görseli (kullanım şartları ayrıca doğrulanmadı)",
+      "file": "bmw-m3.jpg"
+    },
+    "bmw-x1": {
+      "credit": "BMW Türkiye resmi model sayfası, konfigüratör/tanıtım görseli (kullanım şartları ayrıca doğrulanmadı)",
+      "file": "bmw-x1.jpg"
+    },
+    "byd-seal": {
+      "credit": "BYD Europe resmi model sayfası (byd.com/eu/electric-cars/seal), üretici tanıtım görseli (kullanım şartları ayrıca doğrulanmadı)",
+      "file": "byd-seal.jpg"
+    },
+    "citroen-berlingo": {
+      "credit": "Citroën Türkiye/Avrupa resmi model sayfası (citroen.com.tr), konfigüratör/tanıtım görseli (kullanım şartları ayrıca doğrulanmadı)",
+      "file": "citroen-berlingo.jpg"
+    },
+    "citroen-e-c3": {
+      "credit": "Citroën Türkiye/Avrupa resmi model sayfası (citroen.com.tr), konfigüratör/tanıtım görseli (kullanım şartları ayrıca doğrulanmadı)",
+      "file": "citroen-e-c3.jpg"
+    },
+    "citroen-e-c3-aircross": {
+      "credit": "Citroën / Stellantis Media — media.stellantis.com/em-en/citroen/c3-aircross — basın görseli, editoryal kullanım (site şartları ayrıca doğrulanmadı)",
+      "file": "citroen-e-c3-aircross.jpg"
+    },
+    "citroen-e-c4": {
+      "credit": "Citroën Türkiye/Avrupa resmi model sayfası (citroen.com.tr), konfigüratör/tanıtım görseli (kullanım şartları ayrıca doğrulanmadı)",
+      "file": "citroen-e-c4.jpg"
+    },
+    "citroen-spacetourer": {
+      "credit": "Citroën Türkiye/Avrupa resmi model sayfası (citroen.com.tr), konfigüratör/tanıtım görseli (kullanım şartları ayrıca doğrulanmadı)",
+      "file": "citroen-spacetourer.jpg"
+    },
+    "cupra-leon": {
+      "credit": "CUPRA Media Center (seat-cupra-mediacenter.com/CUPRA-Brand/CUPRA-Models/cupra-leon), basın görseli, editoryal kullanım (site şartları ayrıca doğrulanmadı)",
+      "file": "cupra-leon.jpg"
+    },
+    "dacia-jogger": {
+      "credit": "Foto: MoCars, CC0 1.0, Wikimedia Commons (https://commons.wikimedia.org/wiki/File:2023_Dacia_Jogger_1.0_TCe_Extreme_in_Shadow_Grey_at_Dacia_Manchester_01.jpg)",
+      "file": "dacia-jogger.jpg"
+    },
+    "dacia-logan": {
+      "credit": "Dacia Türkiye resmi model sayfası, konfigüratör/tanıtım görseli (kullanım şartları ayrıca doğrulanmadı)",
+      "file": "dacia-logan.jpg"
+    },
+    "dacia-sandero": {
+      "credit": "© Dacia / Renault Group – Dacia Global Media Site, https://media.dacia.com/nouvelles-sandero-et-sandero-stepway-tarifs-et-gamme/ . Lisans: basın görseli, editoryal kullanım. Plaka bulanıklaştırıldı, kırpıldı. Yalnızca sınıf sunumu.",
+      "file": "dacia-sandero.jpg"
+    },
+    "fiat-e-doblo": {
+      "credit": "Fiat / Stellantis Media — media.stellantis.com/em-en/fiat/e-doblo (Doblò/E-Doblò 2022 basın görseli; kargo/van gövdesi) — basın görseli, Stellantis Media (media.stellantis.com), editoryal kullanım (site şartları ayrıca doğrulanmadı)",
+      "file": "fiat-e-doblo.jpg"
+    },
+    "fiat-egea-sedan": {
+      "credit": "Fiat / Stellantis Media — media.stellantis.com/em-en/fiat/tipo (Tipo 4 kapı = Egea Sedan, 2016 basın görseli) — basın görseli, Stellantis Media (media.stellantis.com), editoryal kullanım (site şartları ayrıca doğrulanmadı)",
+      "file": "fiat-egea-sedan.jpg"
+    },
+    "fiat-grande-panda": {
+      "credit": "Fiat / Stellantis Media — media.stellantis.com/em-en/fiat/grande-panda (Grande Panda Petrol) — basın görseli, Stellantis Media (media.stellantis.com), editoryal kullanım (site şartları ayrıca doğrulanmadı)",
+      "file": "fiat-grande-panda.jpg"
+    },
+    "ford-kuga": {
+      "credit": "Ford Türkiye resmi model sayfası, konfigüratör/tanıtım görseli (kullanım şartları ayrıca doğrulanmadı); kaynak düşük çözünürlüklü",
+      "file": "ford-kuga.jpg"
+    },
+    "ford-puma": {
+      "credit": "Ford Türkiye resmi model sayfası, konfigüratör/tanıtım görseli (kullanım şartları ayrıca doğrulanmadı); kaynak düşük çözünürlüklü",
+      "file": "ford-puma.jpg"
+    },
+    "ford-tourneo-courier": {
+      "credit": "Ford Türkiye resmi model sayfası, konfigüratör/tanıtım görseli (kullanım şartları ayrıca doğrulanmadı)",
+      "file": "ford-tourneo-courier.jpg"
+    },
+    "honda-cr-v": {
+      "credit": "Honda European Media Newsroom (hondanews.eu), basın görseli, editoryal kullanım (site şartları ayrıca doğrulanmadı)",
+      "file": "honda-cr-v.jpg"
+    },
+    "honda-hr-v": {
+      "credit": "Honda European Media Newsroom (hondanews.eu), basın görseli, editoryal kullanım (site şartları ayrıca doğrulanmadı)",
+      "file": "honda-hr-v.jpg"
+    },
+    "honda-jazz": {
+      "credit": "Honda European Media Newsroom (hondanews.eu), basın görseli, editoryal kullanım (site şartları ayrıca doğrulanmadı)",
+      "file": "honda-jazz.jpg"
+    },
+    "hyundai-bayon": {
+      "credit": "Hyundai Motor Europe — hyundai.news/eu/models/suv/bayon/images.html — basın görseli, Hyundai Motor Europe Newsroom (hyundai.news), editoryal kullanım (site şartları ayrıca doğrulanmadı)",
+      "file": "hyundai-bayon.jpg"
+    },
+    "hyundai-i20": {
+      "credit": "Hyundai Motor Europe — hyundai.news/eu/models/i-range/i20/images.html — basın görseli, Hyundai Motor Europe Newsroom (hyundai.news), editoryal kullanım (site şartları ayrıca doğrulanmadı)",
+      "file": "hyundai-i20.jpg"
+    },
+    "hyundai-ioniq-6": {
+      "credit": "Hyundai Motor Europe — hyundai.news/eu/models/electrified/ioniq-6/images.html — basın görseli, Hyundai Motor Europe Newsroom (hyundai.news), editoryal kullanım (site şartları ayrıca doğrulanmadı)",
+      "file": "hyundai-ioniq-6.jpg"
+    },
+    "kia-picanto": {
+      "credit": "© Kia Europe – Kia Europe Press Website (press-eu.kia.com), https://www.press-eu.kia.com/document/1126#/passenger-cars/the-new-kia-picanto (Picanto GT-line stüdyo görseli). Kullanım: basın görseli, editoryal kullanım (site şartları ayrıca doğrulanmadı). Kırpıldı. Yalnızca sınıf sunumu.",
+      "file": "kia-picanto.jpg"
+    },
+    "kia-sportage": {
+      "credit": "© Kia Corporation – Kia Media (kiamedia.com, ABD sürümü), https://www.kiamedia.com/us/en/models/sportage/2026/gallery (indirme no. 22809, 2026 Sportage X-Pro). Kullanım: basın görseli, editoryal kullanım (site şartları ayrıca doğrulanmadı). Kırpıldı. Yalnızca sınıf sunumu.",
+      "file": "kia-sportage.jpg"
+    },
+    "kia-stonic": {
+      "credit": "© Kia Europe – Kia Europe Press Website (press-eu.kia.com), https://www.press-eu.kia.com/document/1126#/passenger-cars/the-new-kia-stonic. Kullanım: basın görseli, editoryal kullanım (site şartları ayrıca doğrulanmadı). Plaka bulanıklaştırıldı, kırpıldı. Yalnızca sınıf sunumu.",
+      "file": "kia-stonic.jpg"
+    },
+    "mercedes-benz-a-serisi": {
+      "credit": "Mercedes-Benz Türkiye resmi model sayfası, konfigüratör/tanıtım görseli (kullanım şartları ayrıca doğrulanmadı)",
+      "file": "mercedes-benz-a-serisi.jpg"
+    },
+    "mercedes-benz-c-serisi": {
+      "credit": "Mercedes-Benz Türkiye resmi model sayfası, konfigüratör/tanıtım görseli (kullanım şartları ayrıca doğrulanmadı)",
+      "file": "mercedes-benz-c-serisi.jpg"
+    },
+    "mercedes-benz-e-serisi": {
+      "credit": "Mercedes-Benz Türkiye resmi model sayfası, konfigüratör/tanıtım görseli (kullanım şartları ayrıca doğrulanmadı)",
+      "file": "mercedes-benz-e-serisi.jpg"
+    },
+    "nissan-juke": {
+      "credit": "Nissan Türkiye resmi model sayfası, konfigüratör/tanıtım görseli (kullanım şartları ayrıca doğrulanmadı); kaynak düşük çözünürlüklü",
+      "file": "nissan-juke.jpg"
+    },
+    "opel-astra": {
+      "credit": "Opel / Stellantis Media — media.stellantis.com/em-en/opel/press/press-kit-new-opel-astra-and-new-opel-astra-sports-tourer (Studio Pictures) — basın görseli, Stellantis Media (media.stellantis.com), editoryal kullanım (site şartları ayrıca doğrulanmadı)",
+      "file": "opel-astra.jpg"
+    },
+    "opel-corsa": {
+      "credit": "Opel / Stellantis Media — media.stellantis.com/em-en/opel/press/press-kit-opel-corsa (Corsa Electric First images; aynı kasa) — basın görseli, Stellantis Media (media.stellantis.com), editoryal kullanım (site şartları ayrıca doğrulanmadı)",
+      "file": "opel-corsa.jpg"
+    },
+    "opel-mokka": {
+      "credit": "Opel / Stellantis Media — media.stellantis.com/em-en/opel/press/press-kit-new-opel-mokka-2025 (First Pictures; Mokka Electric) — basın görseli, Stellantis Media (media.stellantis.com), editoryal kullanım (site şartları ayrıca doğrulanmadı)",
+      "file": "opel-mokka.jpg"
+    },
+    "peugeot-2008": {
+      "credit": "© Peugeot / Stellantis – Stellantis Media (media.stellantis.com). Kullanım: basın görseli, editoryal kullanım (site şartları ayrıca doğrulanmadı). Stüdyo görseli, kırpıldı. Yalnızca sınıf sunumu. Kaynak: https://www.media.stellantis.com/em-en/peugeot/2008 (peugeot-2008-2305styp-015).",
+      "file": "peugeot-2008.jpg"
+    },
+    "peugeot-3008": {
+      "credit": "© Peugeot / Stellantis – Stellantis Media (media.stellantis.com), https://www.media.stellantis.com/em-en/peugeot/3008 (dosya: peugeot-3008-0324styp-009). Kullanım: basın görseli, editoryal kullanım (site şartları ayrıca doğrulanmadı). Stüdyo görseli, kırpıldı. Yalnızca sınıf sunumu.",
+      "file": "peugeot-3008.jpg"
+    },
+    "peugeot-308": {
+      "credit": "Peugeot Türkiye/Avrupa resmi model sayfası (peugeot.com.tr), konfigüratör/tanıtım görseli (kullanım şartları ayrıca doğrulanmadı)",
+      "file": "peugeot-308.jpg"
+    },
+    "peugeot-5008": {
+      "credit": "© Peugeot / Stellantis – Stellantis Media (media.stellantis.com). Kullanım: basın görseli, editoryal kullanım (site şartları ayrıca doğrulanmadı). Stüdyo görseli, kırpıldı. Yalnızca sınıf sunumu. Kaynak: https://www.media.stellantis.com/em-en/peugeot/5008 (peugeot-5008-2403styp-111).",
+      "file": "peugeot-5008.jpg"
+    },
+    "peugeot-e-2008": {
+      "credit": "© Peugeot / Stellantis – Stellantis Media (media.stellantis.com). Kullanım: basın görseli, editoryal kullanım (site şartları ayrıca doğrulanmadı). Stüdyo görseli, kırpıldı. Yalnızca sınıf sunumu. Kaynak: https://www.media.stellantis.com/em-en/peugeot/2008 (peugeot-e-2008-2305styp-005).",
+      "file": "peugeot-e-2008.jpg"
+    },
+    "peugeot-e-208": {
+      "credit": "© Peugeot / Stellantis – Stellantis Media (media.stellantis.com). Kullanım: basın görseli, editoryal kullanım (site şartları ayrıca doğrulanmadı). Stüdyo görseli, kırpıldı. Yalnızca sınıf sunumu. Kaynak: https://www.media.stellantis.com/em-en/peugeot/208 (peugeot-208-2307styp-044; 208 ailesi basın görseli, e-208 ile aynı kasa).",
+      "file": "peugeot-e-208.jpg"
+    },
+    "peugeot-rifter": {
+      "credit": "Peugeot Türkiye/Avrupa resmi model sayfası (peugeot.com.tr), konfigüratör/tanıtım görseli (kullanım şartları ayrıca doğrulanmadı)",
+      "file": "peugeot-rifter.jpg"
+    },
+    "peugeot-traveller": {
+      "credit": "Peugeot Türkiye/Avrupa resmi model sayfası (peugeot.com.tr), konfigüratör/tanıtım görseli (kullanım şartları ayrıca doğrulanmadı)",
+      "file": "peugeot-traveller.jpg"
+    },
+    "renault-5-e-tech": {
+      "credit": "© Renault Group – Renault global media website (media.renault.com). Kullanım: basın görseli, editoryal kullanım (site şartları ayrıca doğrulanmadı). Plaka bulanıklaştırıldı, kırpıldı. Yalnızca sınıf sunumu. Kaynak: https://media.renault.com/the-renault-5-e-tech-electric-range-gains-fresh-appeal-with-greater-efficiency-range-and-versatility-right-from-entry-level-along-with-new-colours-and-features/",
+      "file": "renault-5-e-tech.jpg"
+    },
+    "renault-boreal": {
+      "credit": "© Renault Group – Renault global media website (media.renault.com). Kullanım: basın görseli, editoryal kullanım (site şartları ayrıca doğrulanmadı). Plaka bulanıklaştırıldı, kırpıldı. Yalnızca sınıf sunumu. Kaynak: https://media.renault.com/renault-boreal-a-new-signature-suv-of-elegant-high-tech-design-for-the-international-market/",
+      "file": "renault-boreal.jpg"
+    },
+    "renault-captur": {
+      "credit": "© Renault Group – Renault global media website (media.renault.com). Kullanım: basın görseli, editoryal kullanım (site şartları ayrıca doğrulanmadı). Yalnızca sınıf sunumu. Kaynak: https://media.renault.com/new-renault-captur-the-b-segment-voiture-a-vivre/ . Stüdyo görseli, kırpıldı.",
+      "file": "renault-captur.jpg"
+    },
+    "renault-clio": {
+      "credit": "© Renault Group – Renault global media website (media.renault.com). Kullanım: basın görseli, editoryal kullanım (site şartları ayrıca doğrulanmadı). Yalnızca sınıf sunumu. Kaynak: https://media.renault.com/new-renault-clio-orders-open-in-france/ . Plaka bulanıklaştırıldı, kırpıldı.",
+      "file": "renault-clio.jpg"
+    },
+    "renault-duster": {
+      "credit": "© Renault Group – Renault global media website (media.renault.com). Kullanım: basın görseli, editoryal kullanım (site şartları ayrıca doğrulanmadı). Plaka bulanıklaştırıldı, kırpıldı. Yalnızca sınıf sunumu. Kaynak: https://media.renault.com/new-renault-duster-the-suv-sensation/",
+      "file": "renault-duster.jpg"
+    },
+    "renault-kangoo": {
+      "credit": "© Renault Group – Renault global media website (media.renault.com). Kullanım: basın görseli, editoryal kullanım (site şartları ayrıca doğrulanmadı). Plaka bulanıklaştırıldı, kırpıldı. Yalnızca sınıf sunumu. Kaynak: https://media.renault.com/renault-kangoo-van-and-renault-kangoo-improvements-in-range-and-performance-with-new-onboard-technologies/",
+      "file": "renault-kangoo.jpg"
+    },
+    "renault-megane-e-tech": {
+      "credit": "© Renault Group – Renault global media website (media.renault.com). Kullanım: basın görseli, editoryal kullanım (site şartları ayrıca doğrulanmadı). Plaka bulanıklaştırıldı, kırpıldı. Yalnızca sınıf sunumu. Kaynak: https://media.renault.com/new-renault-megane-e-tech-electric-more-range-more-technology-and-the-same-driving-pleasure/",
+      "file": "renault-megane-e-tech.jpg"
+    },
+    "renault-megane-sedan": {
+      "credit": "Renault Türkiye resmi model sayfası, konfigüratör/tanıtım görseli (kullanım şartları ayrıca doğrulanmadı)",
+      "file": "renault-megane-sedan.jpg"
+    },
+    "seat-leon": {
+      "credit": "SEAT Media Center (seat-cupra-mediacenter.com/SEAT-Brand/SEAT-Models/SEAT-Leon), basın görseli, editoryal kullanım (site şartları ayrıca doğrulanmadı)",
+      "file": "seat-leon.jpg"
+    },
+    "skoda-elroq": {
+      "credit": "© Škoda Auto – Škoda Storyboard (skoda-storyboard.com). Kullanım: Storyboard şartları (basın/haber amaçlı kullanım). Plaka bulanıklaştırıldı. Yalnızca sınıf sunumu. Kaynak: https://www.skoda-storyboard.com/direct-download/2025/06/ (Elroq RS, 25–31 numaralı basın fotoğrafları), kırpıldı.",
+      "file": "skoda-elroq.jpg"
+    },
+    "skoda-enyaq": {
+      "credit": "© Škoda Auto – Škoda Storyboard (skoda-storyboard.com). Kullanım: Storyboard şartları (basın/haber amaçlı kullanım). Plaka bulanıklaştırıldı. Yalnızca sınıf sunumu. Kaynak: https://www.skoda-storyboard.com/direct-download/2023/12/04_Skoda_Enyaq_85_50f8c1a3-1920x1280.jpg (Enyaq 85), kırpıldı.",
+      "file": "skoda-enyaq.jpg"
+    },
+    "skoda-fabia": {
+      "credit": "Foto: © Škoda Auto a.s., Škoda Storyboard medya odası (https://www.skoda-storyboard.com/en/36_skoda_fabia_ml_phoenix_orange/); basın/internet kullanımı koşuluyla, yalnızca sınıf sunumu",
+      "file": "skoda-fabia.jpg"
+    },
+    "skoda-kamiq": {
+      "credit": "Foto: © Škoda Auto a.s., Škoda Storyboard medya odası (https://www.skoda-storyboard.com/?attachment_id=327630); basın/internet kullanımı koşuluyla, yalnızca sınıf sunumu",
+      "file": "skoda-kamiq.jpg"
+    },
+    "skoda-karoq": {
+      "credit": "Foto: © Škoda Auto a.s., Škoda Storyboard medya odası (https://www.skoda-storyboard.com/en/05_karoq_style_front/); basın/internet kullanımı koşuluyla, yalnızca sınıf sunumu",
+      "file": "skoda-karoq.jpg"
+    },
+    "skoda-kodiaq": {
+      "credit": "Foto: © Škoda Auto a.s., Škoda Storyboard medya odası (https://www.skoda-storyboard.com/?attachment_id=364566); basın/internet kullanımı koşuluyla, yalnızca sınıf sunumu Plaka bulanıklaştırıldı.",
+      "file": "skoda-kodiaq.jpg"
+    },
+    "skoda-octavia": {
+      "credit": "Foto: © Škoda Auto a.s., Škoda Storyboard medya odası (https://www.skoda-storyboard.com/?attachment_id=355501); basın/internet kullanımı koşuluyla, yalnızca sınıf sunumu Plaka bulanıklaştırıldı.",
+      "file": "skoda-octavia.jpg"
+    },
+    "skoda-scala": {
+      "credit": "Foto: © Škoda Auto a.s., Škoda Storyboard medya odası (https://www.skoda-storyboard.com/en/scala_1_037/); basın/internet kullanımı koşuluyla, yalnızca sınıf sunumu",
+      "file": "skoda-scala.jpg"
+    },
+    "skoda-superb": {
+      "credit": "© Škoda Auto – Škoda Storyboard (skoda-storyboard.com). Kullanım: Storyboard şartları (basın/haber amaçlı kullanım). Plaka bulanıklaştırıldı. Yalnızca sınıf sunumu. Kaynak: https://www.skoda-storyboard.com/direct-download/2026/12/28_Skoda_Superb_Sportline_f83d42c4-1920x1280.jpg (Superb Sportline), kırpıldı.",
+      "file": "skoda-superb.jpg"
+    },
+    "tesla-model-y": {
+      "credit": "Tesla Türkiye resmi model sayfası, konfigüratör/tanıtım görseli (kullanım şartları ayrıca doğrulanmadı)",
+      "file": "tesla-model-y.jpg"
+    },
+    "togg-t10x": {
+      "credit": "Togg resmi sitesi (togg.com.tr/t10x), üretici tanıtım görseli; arka plan düz gri ile değiştirildi (kullanım şartları ayrıca doğrulanmadı)",
+      "file": "togg-t10x.jpg"
+    },
+    "toyota-corolla": {
+      "credit": "Foto: Toyota (GB), Toyota Media Site, Corolla Excel Exterior Static 2024 (https://media.toyota.co.uk/images/corolla-excel-exterior-static-2024-current/); görseller editoryal amaçla telifsiz; plaka bulanıklaştırıldı; yalnızca sınıf sunumu",
+      "file": "toyota-corolla.jpg"
+    },
+    "toyota-corolla-cross": {
+      "credit": "Toyota Türkiye resmi model sayfası, konfigüratör/tanıtım görseli; kaynak düşük çözünürlüklü (kullanım şartları ayrıca doğrulanmadı)",
+      "file": "toyota-corolla-cross.jpg"
+    },
+    "toyota-yaris": {
+      "credit": "Foto: Toyota (GB), Toyota Media Site, Yaris Premiere Edition Exterior Static (https://media.toyota.co.uk/images/yaris-premiere-exterior-static-2024-current/); görseller editoryal amaçla telifsiz; plaka bulanıklaştırıldı; yalnızca sınıf sunumu",
+      "file": "toyota-yaris.jpg"
+    },
+    "toyota-yaris-cross": {
+      "credit": "Foto: Toyota (GB), Toyota Media Site, Yaris Cross Excel Exterior Static 2026 (https://media.toyota.co.uk/images/yaris-cross-excel-exterior-static-2026-current/); görseller editoryal amaçla telifsiz; plaka bulanıklaştırıldı; yalnızca sınıf sunumu",
+      "file": "toyota-yaris-cross.jpg"
+    },
+    "volkswagen-golf": {
+      "credit": "Foto: © Volkswagen AG, Volkswagen Newsroom, görsel no DB2024AU00805 (https://www.volkswagen-newsroom.com/en/images/detail/volkswagen-golf-81941); \"Use for editorial purposes free of charge\"; plaka bulanıklaştırıldı; yalnızca sınıf sunumu",
+      "file": "volkswagen-golf.jpg"
+    },
+    "volkswagen-passat-variant": {
+      "credit": "© Volkswagen AG, Volkswagen Newsroom (https://www.volkswagen-newsroom.com/en/images/detail/volkswagen-passat-81164); editorial purposes free of charge, yalnızca sınıf sunumu",
+      "file": "volkswagen-passat-variant.jpg"
+    },
+    "volkswagen-t-roc": {
+      "credit": "© Volkswagen AG – Volkswagen Newsroom, https://www.volkswagen-newsroom.com/en/images/detail/the-new-volkswagen-t-roc-87193 (DB2025AU01821). Lisans: 'Use for editorial purposes free of charge'. Plaka bulanıklaştırıldı, kırpıldı. Yalnızca sınıf sunumu.",
+      "file": "volkswagen-t-roc.jpg"
+    },
+    "volkswagen-taigo": {
+      "credit": "© Volkswagen AG – Volkswagen Newsroom, https://www.volkswagen-newsroom.com/en/images/detail/volkswagen-taigo-37740 (DB2021AU00969). Lisans: 'Use for editorial purposes free of charge'. Plaka bulanıklaştırıldı. Yalnızca sınıf sunumu.",
+      "file": "volkswagen-taigo.jpg"
+    },
+    "volkswagen-tiguan": {
+      "credit": "© Volkswagen AG – Volkswagen Newsroom, https://www.volkswagen-newsroom.com/en/images/detail/tiguan-edition-20-88287 (DB2026AU00576). Lisans: 'Use for editorial purposes free of charge'. Plaka bulanıklaştırıldı. Yalnızca sınıf sunumu.",
+      "file": "volkswagen-tiguan.jpg"
+    },
+    "volvo-v60": {
+      "credit": "Volvo Car Corporation — volvocars.com/intl/media/models/v60/2025/images/ — basın görseli, editoryal kullanım (site şartları ayrıca doğrulanmadı)",
+      "file": "volvo-v60.jpg"
+    }
+  }
+}

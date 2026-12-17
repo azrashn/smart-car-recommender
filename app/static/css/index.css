@@ -1,47 +1,137 @@
-/* AutoMatch - home page (T60). Loaded after base.css; uses its tokens only. */
+/* AutoMatch - home page. Loaded after base.css; uses its tokens only. */
 
+/* Ghost button on the dark hero */
+.btn-ghost {
+  background: transparent;
+  color: var(--color-dark-text);
+  border-color: var(--color-dark-muted);
+}
+.btn-ghost:hover { background-color: rgb(255 255 255 / 0.1); }
+.btn-ghost:focus-visible, .hero .btn:focus-visible, .cta-panel .btn:focus-visible {
+  outline-color: var(--color-accent);
+}
+
+/* Hero: dark petrol panel, generous space, one clear action. */
 .hero {
-  text-align: center;
-  padding: var(--space-5) 0;
+  color: var(--color-dark-text);
+  background:
+    radial-gradient(60rem 28rem at 85% -10%, rgb(201 242 74 / 0.12), transparent 60%),
+    var(--color-dark);
 }
-
+.hero-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: var(--space-6);
+  align-items: center;
+  padding-top: var(--space-7);
+  padding-bottom: var(--space-7);
+}
+.hero-eyebrow { color: var(--color-accent); }
 .hero-title {
-  margin: 0 0 var(--space-2);
-  font-size: calc(var(--font-size-xl) * 1.5);
-  color: var(--color-primary);
+  margin: 0 0 var(--space-3);
+  font-size: var(--font-size-2xl);
+  font-weight: 800;
+  color: #fff;
 }
-
 .hero-subtitle {
-  margin: 0 auto var(--space-4);
-  max-width: 36rem;
+  margin: 0 0 var(--space-5);
+  max-width: 34rem;
   font-size: var(--font-size-lg);
-  color: var(--color-text-muted);
+  color: var(--color-dark-muted);
 }
+.hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.hero-note { margin: var(--space-4) 0 0; font-size: var(--font-size-sm); color: var(--color-dark-muted); }
 
-.hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-3);
+.hero-visual { display: flex; flex-direction: column; gap: var(--space-4); }
+.hero-car { display: block; width: 100%; max-width: 30rem; margin-left: auto; }
+.car-body { fill: #1d4650; stroke: #3b6a74; stroke-width: 1.5; }
+.car-window { fill: #0e2229; }
+.car-wheel { fill: #0b171c; stroke: #3b6a74; stroke-width: 2; }
+.car-hub { fill: var(--color-accent); }
+
+.hero-match {
+  width: min(20rem, 100%);
+  margin-left: auto;
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 18px 40px -16px rgb(0 0 0 / 0.55);
 }
+.hero-match p { margin: 0; }
+.hero-match-label { font-size: var(--font-size-sm); font-weight: 700; color: var(--color-primary); }
+.hero-match-name { margin: 0.15rem 0 var(--space-2); font-family: var(--font-display); font-size: var(--font-size-lg); font-weight: 800; }
+.hero-match-score { display: flex; justify-content: space-between; font-size: var(--font-size-sm); }
+.hero-match-bar { height: 0.5rem; margin: 0.35rem 0 var(--space-2); background: var(--color-border-subtle); border-radius: 999px; overflow: hidden; }
+.hero-match-bar span { display: block; height: 100%; background: var(--color-primary); border-radius: inherit; }
+.hero-match-reason { font-size: var(--font-size-sm); color: var(--color-text-muted); }
 
-.feature-list {
+/* Sections */
+.section-title { margin: 0 0 var(--space-4); font-size: var(--font-size-xl); font-weight: 800; }
+
+.how { padding-top: var(--space-7); }
+.how-steps {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.how-step { padding-top: var(--space-3); border-top: 3px solid var(--color-text); }
+.how-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-bottom: var(--space-2);
+  font-weight: 800;
+  color: var(--color-dark-text);
+  background-color: var(--color-dark);
+  border-radius: 50%;
+}
+.how-step h3 { margin: 0 0 var(--space-1); font-size: var(--font-size-lg); }
+.how-step p { margin: 0; color: var(--color-text-muted); }
+
+/* Three clearly separated feature panels */
+.features { margin-top: var(--space-7); padding: var(--space-6) 0; background-color: var(--color-hover-bg); }
+.feature-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+.feature {
+  padding: var(--space-5);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+}
+.feature p { margin: 0; color: var(--color-text-muted); }
+.feature-icon { width: 2.75rem; height: 2.75rem; padding: 0.6rem; margin-bottom: var(--space-3); border-radius: var(--radius-md); }
+.feature-reasons .feature-icon { color: var(--color-info-text); background-color: var(--color-primary-light); }
+.feature-lab .feature-icon { color: var(--color-dark-text); background-color: var(--color-dark); }
+.feature-data .feature-icon { color: var(--color-warning-text); background-color: var(--color-warning-bg); }
+.feature-title { margin: 0 0 var(--space-1); font-size: var(--font-size-lg); }
+
+.cta { padding-top: var(--space-6); }
+.cta-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   gap: var(--space-4);
-  padding-bottom: var(--space-5);
+  padding: var(--space-5) var(--space-6);
+  color: var(--color-dark-text);
+  background-color: var(--color-dark);
+  border-radius: var(--radius-xl);
 }
+.cta-title { margin: 0 0 var(--space-1); font-size: var(--font-size-xl); color: #fff; }
+.cta-desc { margin: 0; color: var(--color-dark-muted); }
 
-.feature-list .card-subtitle {
-  margin-bottom: 0;
+@media (max-width: 800px) {
+  .hero-inner { grid-template-columns: minmax(0, 1fr); padding-top: var(--space-6); padding-bottom: var(--space-6); gap: var(--space-5); }
+  .hero-car, .hero-match { margin-left: 0; }
+  .how-steps, .feature-list { grid-template-columns: minmax(0, 1fr); }
+  .cta-panel { padding: var(--space-4); }
 }
-
 @media (max-width: 600px) {
-  .hero-actions {
-    flex-direction: column;
-  }
-
-  .feature-list {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  .hero-actions .btn { width: 100%; }
+  .cta-panel .btn { width: 100%; }
 }

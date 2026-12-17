@@ -140,23 +140,32 @@
   function updateBudgetRangeHint(raw) {
     const el = document.getElementById("budgetRangeHint");
     if (!el) return;
-    if (!catalogRange || !i18nReady) { el.textContent = ""; return; }
+    if (!catalogRange || !i18nReady) { el.textContent = ""; el.classList.remove("is-warning"); return; }
     const params = { min: fmtNum(catalogRange.min), max: fmtNum(catalogRange.max) };
-    el.textContent = raw !== null && raw < catalogRange.min
-      ? t("survey.budget_max.tooLow", params)
-      : t("survey.budget_max.range", params);
+    const tooLow = raw !== null && raw < catalogRange.min;
+    el.textContent = tooLow ? t("survey.budget_max.tooLow", params) : t("survey.budget_max.range", params);
+    el.classList.toggle("is-warning", tooLow);
   }
 
-  function loadCatalogRange() {
-    fetch("/api/vehicles?limit=100", { headers: { Accept: "application/json" } })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((data) => {
-        const prices = ((data && data.items) || []).map((v) => v.price_try).filter((p) => Number.isFinite(p));
-        if (!prices.length) return;
-        catalogRange = { min: Math.min.apply(null, prices), max: Math.max.apply(null, prices) };
-        updateBudgetRangeHint(parseRawInt(inputBudgetMax.value));
-      })
-      .catch(() => {});
+  // The catalogue is larger than one API page, so read every page before taking min/max.
+  async function loadCatalogRange() {
+    const pageSize = 100;
+    const prices = [];
+    try {
+      let total = Infinity;
+      for (let offset = 0; offset < total && offset < 2000; offset += pageSize) {
+        const response = await fetch(`/api/vehicles?limit=${pageSize}&offset=${offset}`, { headers: { Accept: "application/json" } });
+        if (!response.ok) return;
+        const data = await response.json();
+        total = Number.isFinite(data.total) ? data.total : 0;
+        (data.items || []).forEach((v) => { if (Number.isFinite(v.price_try)) prices.push(v.price_try); });
+      }
+    } catch (err) {
+      return;
+    }
+    if (!prices.length) return;
+    catalogRange = { min: Math.min.apply(null, prices), max: Math.max.apply(null, prices) };
+    updateBudgetRangeHint(parseRawInt(inputBudgetMax.value));
   }
 
   /**

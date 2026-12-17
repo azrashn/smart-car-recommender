@@ -73,3 +73,41 @@ def test_conflict_constraint_names_are_translated_not_raw() -> None:
         names = names["results"]["conflict"]["constraintNames"]
         assert keys <= set(names)
         assert all("_" not in value for value in names.values())
+
+
+def _luminance(hex_color: str) -> float:
+    channels = [int(hex_color[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+    lin = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+
+
+def _contrast(foreground: str, background: str) -> float:
+    lighter, darker = sorted((_luminance(foreground), _luminance(background)), reverse=True)
+    return (lighter + 0.05) / (darker + 0.05)
+
+
+def test_design_token_text_pairs_meet_wcag_aa() -> None:
+    """Palette redesign: every text/background pair the pages use must reach 4.5:1."""
+    css = (Path(STATIC_DIR) / "css" / "base.css").read_text(encoding="utf-8")
+    tokens = dict(re.findall(r"--([\w-]+):\s*(#[0-9a-fA-F]{6})\b", css))
+    pairs = [
+        ("ink-900", "paper-100"),
+        ("ink-900", "paper-50"),
+        ("ink-600", "paper-100"),
+        ("ink-600", "paper-50"),
+        ("teal-700", "paper-50"),
+        ("teal-700", "paper-100"),
+        ("lime-600", "paper-50"),
+        ("color-dark-text", "ink-900"),
+        ("color-dark-muted", "ink-900"),
+        ("lime-400", "ink-900"),
+        ("ink-900", "lime-400"),
+        ("color-info-text", "color-info-bg"),
+        ("color-warning-text", "color-warning-bg"),
+        ("color-danger", "color-danger-bg"),
+        ("color-success", "color-success-bg"),
+    ]
+    for foreground, background in pairs:
+        ratio = _contrast(tokens[foreground], tokens[background])
+        assert ratio >= 4.5, f"{foreground} on {background} is only {ratio:.2f}:1"
+    assert _contrast("#ffffff", tokens["teal-700"]) >= 4.5  # primary button label

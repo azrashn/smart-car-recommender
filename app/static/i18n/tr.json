@@ -29,6 +29,35 @@
         "title": "Şeffaf veri",
         "desc": "Her araçta verinin kaynağı ve son kontrol tarihi yer alır."
       }
+    },
+    "eyebrow": "Türkiye pazarı için araç öneri rehberi",
+    "headline": "İhtiyacınızla başlayın, doğru araca kendiniz karar verin.",
+    "heroNote": "Kayıt yok, hesap yok. Beş kısa adımda bütçenizi, kullanımınızı ve önceliklerinizi belirlersiniz.",
+    "heroCard": {
+      "label": "Örnek eşleşme",
+      "name": "Kompakt hibrit SUV",
+      "fit": "Uyum",
+      "reason": "Bütçeniz ve yıllık km'nize göre düşük yakıt maliyeti"
+    },
+    "how": {
+      "title": "Nasıl çalışır?",
+      "1": {
+        "title": "İhtiyacınızı anlatın",
+        "desc": "Bütçe, kullanım, vites, yakıt ve öncelikleri form ile ya da kendi cümlelerinizle girin."
+      },
+      "2": {
+        "title": "Gerekçeli eşleşmeleri görün",
+        "desc": "Her öneri skorla, güçlü-zayıf yönleriyle ve yıllık enerji maliyetiyle gelir."
+      },
+      "3": {
+        "title": "Karşılaştırın, senaryoyu deneyin",
+        "desc": "Araçları yan yana koyun; yakıt fiyatını ya da yıllık km'yi değiştirip sıralamayı izleyin."
+      }
+    },
+    "featuresTitle": "Neden AutoMatch?",
+    "cta": {
+      "title": "Hazırsanız, birkaç dakikanızı ayırın.",
+      "desc": "Tercihlerinizi her adımda düzenleyebilir, sonunda özetle onaylayabilirsiniz."
     }
   },
   "results": {
@@ -72,9 +101,10 @@
         "fuelTypes": "Yakıt tipi",
         "bodyTypes": "Kasa tipi",
         "seatsMin": "Minimum koltuk sayısı"
-      }
-    }
-
+      },
+      "applyBudget": "Bütçeyi {value} TL yap ve yeniden dene"
+    },
+    "eyebrow": "Sizin için eşleşenler"
   },
   "compare": {
     "title": "Araç karşılaştırma",
@@ -154,8 +184,14 @@
       "electricity": "Elektrik fiyatı: {price}/kWh",
       "checked": "Yakıt ve elektrik birim fiyatları örnek değerdir, {date} tarihinde kontrol edildi.",
       "hybrid": "Hibrit araçların maliyeti benzin fiyatıyla hesaplanır."
+    },
+    "eyebrow": "Yan yana",
+    "groups": {
+      "general": "Genel",
+      "price": "Fiyat ve maliyet",
+      "tech": "Teknik özellikler",
+      "sources": "Kaynaklar"
     }
-
   },
   "scenario": {
     "page_title": "AutoMatch — Scenario Lab",
@@ -239,7 +275,8 @@
       "noData": "Tüketim verisi olmayan araç için hesap yapılamıyor. Değer tahmin edilmez.",
       "factNoData": "veri yok",
       "priceDifference": "Fiyat farkı"
-    }
+    },
+    "eyebrow": "Ya şöyle olsaydı?"
   },
   "survey": {
     "page_title": "AutoMatch — Araç tercih anketi",
@@ -515,6 +552,10 @@
       "specSource": "Teknik veriler:",
       "priceSource": "Fiyat:",
       "missingNote": "Boş değerler kaynakta yayımlanmadığı için tahmin edilmedi."
+    },
+    "eyebrow": "Tüm veri tek yerde",
+    "chips": {
+      "label": "Kasa tipine göre keşfet"
     }
   }
 }

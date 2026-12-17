@@ -1,24 +1,28 @@
 /* Scenario Lab (T51). Uses the shared variables from base.css. */
 
-.scenario-main { padding-block: var(--space-5); }
-.scenario-title { margin: 0 0 var(--space-2); font-size: var(--font-size-xl); }
-.scenario-lead { margin: 0 0 var(--space-4); color: var(--color-text-muted); }
-.scenario-subtitle { margin: var(--space-4) 0 var(--space-2); font-size: var(--font-size-base); }
+.scenario-main { padding-bottom: var(--space-6); }
+.scenario-subtitle { margin: var(--space-4) 0 var(--space-2); padding-top: var(--space-3); font-size: var(--font-size-base); font-weight: 800; border-top: 1px solid var(--color-border-subtle); }
 
-#scenarioApp { display: grid; gap: var(--space-4); }
+/* Assumptions on the left (always reachable), results on the right. */
+#scenarioApp { display: grid; grid-template-columns: minmax(19rem, 26rem) minmax(0, 1fr); gap: var(--space-5); align-items: start; }
+.scenario-controls { border-top: 5px solid var(--color-accent); }
+.scenario-results { display: grid; gap: var(--space-4); }
+.scenario-results > .card-title { margin: 0; font-size: var(--font-size-xl); font-weight: 800; }
+.scenario-results .card-subtitle { margin: 0 0 var(--space-3); font-size: var(--font-size-base); font-weight: 800; color: var(--color-text); text-transform: none; }
 
 .slider-row {
   display: grid;
-  grid-template-columns: minmax(8rem, 12rem) 1fr minmax(10rem, 13rem);
+  grid-template-columns: 1fr auto;
   align-items: center;
-  gap: var(--space-3);
-  margin-bottom: var(--space-3);
+  gap: var(--space-1) var(--space-3);
+  margin-bottom: var(--space-4);
 }
 .slider-row .form-label { margin: 0; }
-.slider-row input[type="range"] { width: 100%; accent-color: var(--color-primary); }
-.slider-row output { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.slider-row input[type="range"] { grid-column: 1 / -1; width: 100%; min-height: 44px; accent-color: var(--color-primary); }
+.slider-row output { grid-row: 1; grid-column: 2; font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
 
-.before-after { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-4); }
+.before-after { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+.before-after .card-subtitle { display: inline-block; padding: 0 var(--space-2); font-size: var(--font-size-sm); letter-spacing: 0.08em; color: var(--color-dark-text); background-color: var(--color-dark); border-radius: 999px; }
 
 .rank-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
 .rank-item {
@@ -30,7 +34,7 @@
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-md);
 }
-.rank-no { font-weight: 700; color: var(--color-text-muted); }
+.rank-no { display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; font-weight: 800; color: var(--color-dark-text); background-color: var(--color-dark); border-radius: var(--radius-sm); }
 .rank-name { font-weight: 600; }
 .rank-meta { display: block; font-size: var(--font-size-sm); color: var(--color-text-muted); }
 
@@ -42,9 +46,10 @@
 
 .rank-empty { color: var(--color-text-muted); font-size: var(--font-size-sm); }
 
+@media (max-width: 960px) {
+  #scenarioApp { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 700px) {
-  .slider-row { grid-template-columns: 1fr; gap: var(--space-1); }
-  .slider-row output { text-align: left; }
   .before-after { grid-template-columns: 1fr; }
 }
 
