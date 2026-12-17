@@ -32,6 +32,30 @@
       "credit": "AUDI AG — Audi S5 Sedan (audi.com/en/images/album/audi-s5-sedan-2582) — basın görseli, AUDI AG — audi.com Media Center; \"Use for editorial purposes free of charge\"",
       "file": "audi-s5.jpg"
     },
+    "bmw-2-serisi-active-tourer": {
+      "credit": "BMW Türkiye resmi model sayfası, konfigüratör/tanıtım görseli (kullanım şartları ayrıca doğrulanmadı)",
+      "file": "bmw-2-serisi-active-tourer.jpg"
+    },
+    "bmw-5-serisi": {
+      "credit": "BMW Türkiye resmi model sayfası, konfigüratör/tanıtım görseli (kullanım şartları ayrıca doğrulanmadı)",
+      "file": "bmw-5-serisi.jpg"
+    },
+    "bmw-i5": {
+      "credit": "BMW Türkiye resmi model sayfası, konfigüratör/tanıtım görseli (kullanım şartları ayrıca doğrulanmadı)",
+      "file": "bmw-i5.jpg"
+    },
+    "bmw-ix1": {
+      "credit": "BMW Türkiye resmi model sayfası, konfigüratör/tanıtım görseli (kullanım şartları ayrıca doğrulanmadı)",
+      "file": "bmw-ix1.jpg"
+    },
+    "bmw-m3": {
+      "credit": "BMW Türkiye resmi model sayfası, konfigüratör/tanıtım görseli (kullanım şartları ayrıca doğrulanmadı)",
+      "file": "bmw-m3.jpg"
+    },
+    "bmw-x1": {
+      "credit": "BMW Türkiye resmi model sayfası, konfigüratör/tanıtım görseli (kullanım şartları ayrıca doğrulanmadı)",
+      "file": "bmw-x1.jpg"
+    },
     "byd-seal": {
       "credit": "BYD Europe resmi model sayfası (byd.com/eu/electric-cars/seal), üretici tanıtım görseli (kullanım şartları ayrıca doğrulanmadı)",
       "file": "byd-seal.jpg"
@@ -131,6 +155,22 @@
     "kia-stonic": {
       "credit": "© Kia Europe – Kia Europe Press Website (press-eu.kia.com), https://www.press-eu.kia.com/document/1126#/passenger-cars/the-new-kia-stonic. Kullanım: basın görseli, editoryal kullanım (site şartları ayrıca doğrulanmadı). Plaka bulanıklaştırıldı, kırpıldı. Yalnızca sınıf sunumu.",
       "file": "kia-stonic.jpg"
+    },
+    "mercedes-benz-a-serisi": {
+      "credit": "Mercedes-Benz Türkiye resmi model sayfası, konfigüratör/tanıtım görseli (kullanım şartları ayrıca doğrulanmadı)",
+      "file": "mercedes-benz-a-serisi.jpg"
+    },
+    "mercedes-benz-c-serisi": {
+      "credit": "Mercedes-Benz Türkiye resmi model sayfası, konfigüratör/tanıtım görseli (kullanım şartları ayrıca doğrulanmadı)",
+      "file": "mercedes-benz-c-serisi.jpg"
+    },
+    "mercedes-benz-e-serisi": {
+      "credit": "Mercedes-Benz Türkiye resmi model sayfası, konfigüratör/tanıtım görseli (kullanım şartları ayrıca doğrulanmadı)",
+      "file": "mercedes-benz-e-serisi.jpg"
+    },
+    "nissan-juke": {
+      "credit": "Nissan Türkiye resmi model sayfası, konfigüratör/tanıtım görseli (kullanım şartları ayrıca doğrulanmadı); kaynak düşük çözünürlüklü",
+      "file": "nissan-juke.jpg"
     },
     "opel-astra": {
       "credit": "Opel / Stellantis Media — media.stellantis.com/em-en/opel/press/press-kit-new-opel-astra-and-new-opel-astra-sports-tourer (Studio Pictures) — basın görseli, Stellantis Media (media.stellantis.com), editoryal kullanım (site şartları ayrıca doğrulanmadı)",
@@ -247,6 +287,10 @@
     "skoda-superb": {
       "credit": "© Škoda Auto – Škoda Storyboard (skoda-storyboard.com). Kullanım: Storyboard şartları (basın/haber amaçlı kullanım). Plaka bulanıklaştırıldı. Yalnızca sınıf sunumu. Kaynak: https://www.skoda-storyboard.com/direct-download/2026/12/28_Skoda_Superb_Sportline_f83d42c4-1920x1280.jpg (Superb Sportline), kırpıldı.",
       "file": "skoda-superb.jpg"
+    },
+    "tesla-model-y": {
+      "credit": "Tesla Türkiye resmi model sayfası, konfigüratör/tanıtım görseli (kullanım şartları ayrıca doğrulanmadı)",
+      "file": "tesla-model-y.jpg"
     },
     "togg-t10x": {
       "credit": "Togg resmi sitesi (togg.com.tr/t10x), üretici tanıtım görseli; arka plan düz gri ile değiştirildi (kullanım şartları ayrıca doğrulanmadı)",
