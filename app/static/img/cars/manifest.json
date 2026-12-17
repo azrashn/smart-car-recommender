@@ -1,5 +1,21 @@
 {
   "images": {
+    "audi-a3": {
+      "credit": "AUDI AG — Audi A3 Sportback (audi.com/en/images/album/audi-a3-sportback-3183) — basın görseli, AUDI AG — audi.com Media Center; \"Use for editorial purposes free of charge\"",
+      "file": "audi-a3.jpg"
+    },
+    "audi-a5": {
+      "credit": "AUDI AG — Audi A5 Sedan e-hybrid quattro (audi.com/en/images/album/audi-a5-sedan-e-hybrid-quattro-2815) — basın görseli, AUDI AG — audi.com Media Center; \"Use for editorial purposes free of charge\"",
+      "file": "audi-a5.jpg"
+    },
+    "audi-a6": {
+      "credit": "AUDI AG — Audi A6 Sedan (audi.com/en/images/album/audi-a6-sedan-2818) — basın görseli, AUDI AG — audi.com Media Center; \"Use for editorial purposes free of charge\"",
+      "file": "audi-a6.jpg"
+    },
+    "audi-a6-e-tron": {
+      "credit": "AUDI AG — Audi A6 Sportback e-tron (audi.com/en/images/album/audi-a6-sportback-e-tron-2593) — basın görseli, AUDI AG — audi.com Media Center; \"Use for editorial purposes free of charge\"",
+      "file": "audi-a6-e-tron.jpg"
+    },
     "citroen-e-c3-aircross": {
       "credit": "Citroën / Stellantis Media — media.stellantis.com/em-en/citroen/c3-aircross — basın görseli, editoryal kullanım (site şartları ayrıca doğrulanmadı)",
       "file": "citroen-e-c3-aircross.jpg"
