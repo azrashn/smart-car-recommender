@@ -58,6 +58,16 @@
     "cta": {
       "title": "Ready? It takes a few minutes.",
       "desc": "You can edit your answers at every step and confirm them in a summary."
+    },
+    "stats": {
+      "models": "Models",
+      "variants": "Variants",
+      "brands": "Brands"
+    },
+    "showcase": {
+      "title": "From the catalogue",
+      "subtitle": "Manufacturer press photo and sourced data for every model.",
+      "all": "Browse the full catalogue"
     }
   },
   "results": {
