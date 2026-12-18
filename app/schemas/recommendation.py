@@ -60,6 +60,57 @@ class RecommendationItem(BaseModel):
         None,
         description="Estimated annual fuel/energy cost in TRY (from M5)",
     )
+    scored_criteria_count: Optional[int] = Field(
+        None,
+        ge=0,
+        le=5,
+        description="Number of scoring criteria with available catalogue data",
+    )
+    total_criteria_count: int = Field(
+        5,
+        ge=1,
+        description="Total number of scoring criteria",
+    )
+    cost_per_100km_try: Optional[float] = Field(
+        None,
+        description="Estimated energy cost per 100 km in TRY (from M5 calculator)",
+    )
+
+
+class MatchedVehicleSummary(BaseModel):
+    """Compact summary for every vehicle passing hard constraints (for expandable list & sort UI)."""
+
+    rank: int = Field(..., ge=1, description="Overall ranking position among matched vehicles")
+    vehicle_id: int = Field(..., description="Unique vehicle ID from catalog")
+    brand: str = Field(..., description="Vehicle brand")
+    model: str = Field(..., description="Vehicle model")
+    variant: str = Field(..., description="Variant name")
+    year: int = Field(..., description="Model year")
+    price_try: int = Field(..., ge=0, description="Current price in TRY")
+    body_type: str = Field(..., description="hatchback, sedan, suv, etc.")
+    fuel_type: str = Field(..., description="petrol, diesel, hybrid, electric")
+    transmission: str = Field(..., description="manual, automatic")
+    power_hp: Optional[int] = Field(None, description="Engine power in HP")
+    score: float = Field(..., ge=0, le=100, description="Final weighted score (0-100)")
+    scored_criteria_count: Optional[int] = Field(
+        None,
+        ge=0,
+        le=5,
+        description="Number of scoring criteria with available catalogue data",
+    )
+    total_criteria_count: int = Field(
+        5,
+        ge=1,
+        description="Total number of scoring criteria",
+    )
+    cost_per_100km_try: Optional[float] = Field(
+        None,
+        description="Estimated energy cost per 100 km in TRY (from M5 calculator)",
+    )
+    estimated_annual_cost_try: Optional[float] = Field(
+        None,
+        description="Estimated annual fuel/energy cost in TRY (from M5)",
+    )
 
 
 class RecommendationResult(BaseModel):
@@ -72,13 +123,17 @@ class RecommendationResult(BaseModel):
         max_length=5,
         description="Top ranked recommended vehicles (up to 5)",
     )
+    all_matches: List[MatchedVehicleSummary] = Field(
+        default_factory=list,
+        description="All vehicles passing hard filters in ranked order (for expandable list and sort UI)",
+    )
     applied_filters: Dict[str, Any] = Field(
         default_factory=dict,
         description="Hard constraints applied during filtering",
     )
     weights_used: Dict[str, int] = Field(
         default_factory=dict,
-        description="Weight factors (1/2/3) used for scoring criteria",
+        description="Weight factors (0/1/2/3) used for scoring criteria",
     )
 
 

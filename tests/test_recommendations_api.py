@@ -128,6 +128,8 @@ def test_missing_data_is_none_not_zero_in_score_breakdown() -> None:
     assert corsa is not None
     assert corsa.score_breakdown.interior_space is None
     assert corsa.score_breakdown.safety is None
+    assert corsa.scored_criteria_count == 3
+    assert corsa.total_criteria_count == 5
 
 
 def test_service_uses_full_catalogue_bounds_not_filtered_subset() -> None:
@@ -426,3 +428,48 @@ def test_togg_t10x_not_flagged_as_low_engine_power() -> None:
     assert togg.score_breakdown.performance is not None
     assert togg.score_breakdown.performance > 40.0
     assert "Düşük motor gücü" not in togg.weaknesses
+
+
+def test_budget_fit_uses_user_budget_not_catalogue_max() -> None:
+    """budget_fit must normalize against user's budget_max_try rather than a 15M outlier."""
+    pool = [
+        _make_vehicle_dict(id=1, model="Cheap", price_try=1_500_000),
+        _make_vehicle_dict(id=2, model="AtBudget", price_try=3_000_000),
+        _make_vehicle_dict(id=3, model="LuxuryOutlier", price_try=15_000_000),
+    ]
+    res = generate_recommendations(Preference(budget_max_try=3_000_000), vehicles=pool)
+    assert isinstance(res, RecommendationResult)
+    by_model = {r.model: r for r in res.recommendations}
+    assert by_model["Cheap"].score_breakdown.budget_fit == 100.0
+    assert by_model["AtBudget"].score_breakdown.budget_fit == 0.0
+
+
+def test_top_5_deduplicates_same_model_and_returns_all_matches() -> None:
+    """recommendations keeps 1 best variant per (brand, model); all_matches returns every match."""
+    pool = [
+        _make_vehicle_dict(
+            id=1, brand="Citroën", model="Berlingo", variant="Trim Low", power_hp=100, price_try=1_800_000
+        ),
+        _make_vehicle_dict(
+            id=2, brand="Citroën", model="Berlingo", variant="Trim Best", power_hp=140, price_try=1_700_000
+        ),
+        _make_vehicle_dict(
+            id=3, brand="Citroën", model="Berlingo", variant="Trim Mid", power_hp=120, price_try=1_750_000
+        ),
+        _make_vehicle_dict(
+            id=4, brand="Renault", model="Megane", variant="Sedan", power_hp=140, price_try=1_900_000
+        ),
+        _make_vehicle_dict(
+            id=5, brand="Toyota", model="Corolla", variant="Hybrid", fuel_type="hybrid", power_hp=140, price_try=2_000_000
+        ),
+    ]
+    res = generate_recommendations(Preference(budget_max_try=2_500_000), vehicles=pool)
+    assert isinstance(res, RecommendationResult)
+    assert res.total_matches == 5
+    assert len(res.all_matches) == 5
+    assert all(m.cost_per_100km_try is not None and m.cost_per_100km_try > 0 for m in res.all_matches)
+
+    berlingo_in_top = [r for r in res.recommendations if r.brand == "Citroën" and r.model == "Berlingo"]
+    assert len(berlingo_in_top) == 1
+    assert berlingo_in_top[0].variant == "Trim Best"
+    assert [r.rank for r in res.recommendations] == [1, 2, 3]

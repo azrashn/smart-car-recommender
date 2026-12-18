@@ -65,8 +65,7 @@ class TestWeightedScoringEngine(unittest.TestCase):
         self.assertEqual(_get_equivalent_consumption(corolla), 4.5)
 
     def test_missing_data_exclusion_nfr04(self):
-        """Verify missing criteria are excluded from both numerator and denominator."""
-        # Vehicle with all 5 criteria present (e.g. 80 on each)
+        """Missing criteria use neutral 50.0 in total score so they give no unfair advantage."""
         complete_scores = {
             "fuel_economy": 80.0,
             "budget_fit": 80.0,
@@ -84,12 +83,21 @@ class TestWeightedScoringEngine(unittest.TestCase):
         total = calculate_vehicle_total_score(complete_scores, weights)
         self.assertEqual(total, 80.0)
 
-        # Vehicle missing Euro NCAP safety (safety=None)
-        missing_safety_scores = dict(complete_scores)
-        missing_safety_scores["safety"] = None
-        # Should still be 80.0 because safety weight is dropped from denominator!
+        # Missing safety uses neutral 50.0 -> (4*80 + 50) / 5 = 74.0 (no advantage over 80, no 0 penalty)
+        missing_safety_scores = dict(complete_scores, safety=None)
         total_missing = calculate_vehicle_total_score(missing_safety_scores, weights)
-        self.assertEqual(total_missing, 80.0)
+        self.assertEqual(total_missing, 74.0)
+        self.assertLess(total_missing, total)
+        self.assertGreater(total_missing, 64.0)
+
+        # A car missing interior_space cannot beat a car with high verified interior_space
+        space_weights = dict(weights, interior_space=3)
+        verified_spacious = dict(complete_scores, interior_space=90.0)
+        missing_space = dict(complete_scores, interior_space=None)
+        self.assertGreater(
+            calculate_vehicle_total_score(verified_spacious, space_weights),
+            calculate_vehicle_total_score(missing_space, space_weights),
+        )
 
     def test_weight_sensitivity(self):
         """Check that changing weights prioritizes vehicles accordingly."""
@@ -177,16 +185,70 @@ class TestWeightedScoringEngine(unittest.TestCase):
         self.assertEqual(compute_catalogue_bounds(known + [none_trunk])["space"], (650.0, 850.0))
 
     def test_invalid_weights_rejected(self):
-        """Weights outside 1–3 (0, negative, >3, non-int) raise ValueError."""
+        """Weights outside 0–3 (negative, >3, non-int) raise ValueError; 0 ignores criterion."""
         scores = {"fuel_economy": 80.0, "safety": 60.0}
-        for bad in (0, -1, 4, 2.5, True, "3"):
+        for bad in (-1, 4, 2.5, True, "3"):
             with self.subTest(weight=bad):
                 with self.assertRaises(ValueError):
                     calculate_vehicle_total_score(scores, {"fuel_economy": bad})
                 with self.assertRaises(ValueError):
                     score_and_rank_vehicles(self.vehicles, weights={"fuel_economy": bad})
-        for good in (1, 2, 3):
+        for good in (0, 1, 2, 3):
             calculate_vehicle_total_score(scores, {"fuel_economy": good})
+
+        # Weight 0 excludes the criterion entirely
+        self.assertEqual(
+            calculate_vehicle_total_score(scores, {"fuel_economy": 0, "safety": 2}),
+            60.0,
+        )
+        # All weights 0 fall back to equal weighting
+        self.assertEqual(
+            calculate_vehicle_total_score(scores, {"fuel_economy": 0, "safety": 0}),
+            70.0,
+        )
+
+    def test_tie_breaker_prefers_cheaper_vehicle(self):
+        """When two vehicles have identical scores, the cheaper vehicle ranks first."""
+        pool = [
+            {
+                "id": 1,
+                "brand": "BrandA",
+                "model": "Pricier",
+                "fuel_type": "petrol",
+                "consumption_l_100km": 5.0,
+                "price_try": 2_000_000,
+                "power_hp": 150,
+                "trunk_l": 400,
+                "seats": 5,
+                "euro_ncap_stars": 5,
+            },
+            {
+                "id": 2,
+                "brand": "BrandB",
+                "model": "Cheaper",
+                "fuel_type": "petrol",
+                "consumption_l_100km": 5.0,
+                "price_try": 1_500_000,
+                "power_hp": 150,
+                "trunk_l": 400,
+                "seats": 5,
+                "euro_ncap_stars": 5,
+            },
+        ]
+        # Ignore budget_fit so both tie on total score; tie-breaker must pick Cheaper
+        ranked = score_and_rank_vehicles(
+            pool,
+            weights={
+                "fuel_economy": 2,
+                "interior_space": 2,
+                "performance": 2,
+                "budget_fit": 0,
+                "safety": 2,
+            },
+        )
+        self.assertEqual(ranked[0]["score"], ranked[1]["score"])
+        self.assertEqual(ranked[0]["vehicle"]["model"], "Cheaper")
+        self.assertEqual(ranked[0]["rank"], 1)
 
     def test_scoring_is_deterministic(self):
         """Repeated runs with identical inputs must produce identical scores and ranks."""
