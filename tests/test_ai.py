@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import threading
+import time
 from pathlib import Path
 
 import pytest
@@ -816,3 +818,50 @@ def test_ai_text_with_escape_sequence_uses_template(first_item):
     provider = FakeProvider(reply="The Citro\\u00ebn ranks first with 86.4/100.")
     result = explain_recommendation(first_item, "en", provider)
     assert result.method == "template"
+
+
+# --- Parallel explanations ----------------------------------------------------
+
+
+class SlowProvider(FakeProvider):
+    """Answers with the car's own name after a delay, to show calls overlap."""
+
+    def __init__(self, delay=0.2):
+        super().__init__()
+        self.delay = delay
+        self.active = 0
+        self.max_active = 0
+        self._lock = threading.Lock()
+
+    def generate(self, prompt, *, system_instruction=None, json_output=False):
+        with self._lock:
+            self.active += 1
+            self.max_active = max(self.max_active, self.active)
+        time.sleep(self.delay)
+        with self._lock:
+            self.active -= 1
+        model = json.loads(prompt.split("FACTS (JSON):\n", 1)[1])["model"]
+        return f"Explanation for {model}."
+
+
+def test_explanations_are_requested_in_parallel_and_keep_the_order(sample_result):
+    provider = SlowProvider(delay=0.2)
+    count = len(sample_result.recommendations)
+    started = time.perf_counter()
+    result = explain_recommendations(sample_result, "en", provider, ResponseCache())
+    elapsed = time.perf_counter() - started
+
+    assert count > 1 and provider.max_active > 1
+    assert elapsed < 0.2 * count
+    for before, after in zip(sample_result.recommendations, result.recommendations, strict=True):
+        assert after.explanation == f"Explanation for {before.model}."
+        assert after.model_dump(exclude={"explanation"}) == before.model_dump(
+            exclude={"explanation"}
+        )
+
+
+def test_parallel_explanations_fall_back_per_item(sample_result):
+    provider = FakeProvider(error=LLMProviderError("quota"))
+    result = explain_recommendations(sample_result, "tr", provider, ResponseCache())
+    assert all(item.explanation for item in result.recommendations)
+    assert len(provider.prompts) == len(sample_result.recommendations)
