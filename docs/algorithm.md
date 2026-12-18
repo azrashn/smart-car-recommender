@@ -177,6 +177,8 @@ ranked = score_and_rank_vehicles(filtered, weights, custom_bounds=bounds)
 
 If neither `custom_bounds` nor `catalogue` is given, `vehicles` itself is treated as the full catalogue.
 
+For `power` (`power_hp`), the upper bound in `compute_catalogue_bounds` is capped at Tukey's extreme-outlier fence ($Q_3 + 3 \times \text{IQR}$ when $n \ge 4$ and $\text{IQR} > 0$). This keeps an extreme outlier (e.g. a 530 HP flagship) at `100.0` without compressing mainstream high-power cars (e.g. 218 HP) below the weakness threshold.
+
 ### 6.4 Weights Validation
 
 Weights must be integers in `{1, 2, 3}`. Any other value (`0`, negative, `> 3`, floats, booleans, strings) raises `ValueError`. Unspecified criteria default to `2` (medium).

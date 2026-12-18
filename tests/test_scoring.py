@@ -246,6 +246,28 @@ class TestWeightedScoringEngine(unittest.TestCase):
         )
         self.assertEqual(ranked[0]["score"], 50.5)
 
+    def test_power_extreme_outlier_is_capped_by_tukey_fence(self):
+        """An extreme power_hp outlier (e.g. 530 HP) must not compress strong mainstream cars."""
+        pool = [
+            {"id": i + 1, "power_hp": hp, "price_try": 2_000_000, "fuel_type": "petrol", "consumption_l_100km": 5.5}
+            for i, hp in enumerate([90, 100, 115, 115, 130, 140, 145, 150, 218, 530])
+        ]
+        bounds = compute_catalogue_bounds(pool)
+        self.assertEqual(bounds["power"][0], 90.0)
+        self.assertLess(bounds["power"][1], 530.0)
+
+        ranked = score_and_rank_vehicles(pool, custom_bounds=bounds)
+        by_id = {item["vehicle"]["id"]: item["sub_scores"]["performance"] for item in ranked}
+        self.assertEqual(by_id[10], 100.0)       # 530 HP extreme outlier clamped to 100.0
+        self.assertGreaterEqual(by_id[9], 80.0)  # 218 HP (#2 car) stays in strong tier (>= 80)
+        self.assertEqual(by_id[1], 0.0)          # 90 HP remains 0.0
+
+        # Fallback: < 4 vehicles or IQR == 0 uses raw max(powers)
+        small = [{"power_hp": 100}, {"power_hp": 200}, {"power_hp": 500}]
+        self.assertEqual(compute_catalogue_bounds(small)["power"], (100.0, 500.0))
+        flat_iqr = [{"power_hp": 120}, {"power_hp": 120}, {"power_hp": 120}, {"power_hp": 500}]
+        self.assertEqual(compute_catalogue_bounds(flat_iqr)["power"], (120.0, 500.0))
+
 
 if __name__ == "__main__":
     unittest.main()

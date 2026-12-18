@@ -408,3 +408,21 @@ def test_estimated_annual_cost_uses_shared_cost_defaults() -> None:
         2,
     )
     assert res.recommendations[0].estimated_annual_cost_try == expected
+
+
+def test_togg_t10x_not_flagged_as_low_engine_power() -> None:
+    """Togg T10X (218 HP) must not be flagged as low engine power due to extreme HP outliers."""
+    vehicles = load_catalog_vehicles()
+    pref = Preference(
+        budget_max_try=3_000_000,
+        fuel_types=["electric"],
+        body_types=["suv"],
+    )
+    res = generate_recommendations(pref, vehicles=vehicles)
+    assert isinstance(res, RecommendationResult)
+
+    togg = next((r for r in res.recommendations if r.brand == "Togg" and r.model == "T10X"), None)
+    assert togg is not None
+    assert togg.score_breakdown.performance is not None
+    assert togg.score_breakdown.performance > 40.0
+    assert "Düşük motor gücü" not in togg.weaknesses
