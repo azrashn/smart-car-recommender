@@ -139,6 +139,8 @@ def detect_language(text: str) -> str:
 #    with "arasi"/"between") form a range; a unit given only on the second number
 #    ("1-1,5 milyon") is inherited by the first.
 # 4. A single number is the maximum, unless a cue says otherwise ("en az", "at least").
+# Before that, Turkish number words become digits ("uc bucuk milyon"), "3 milyon 500
+# bin" becomes one amount and "500 bin daha" is added to the maximum.
 
 _MILLION = 1_000_000
 _THOUSAND = 1_000
@@ -192,6 +194,46 @@ _WEAK_JOINER_RE = re.compile(r"^\s*(?:tl\s*|try\s*|lira\s*|₺\s*)?(?:ve|and)\s*
 # "arasi" after the second number / "between" before the first one makes "ve"/"and" a range.
 _RANGE_WORD_AFTER_RE = re.compile(r"^\s*(?:(?:tl|try|lira|₺)\s*)?(?:arasi|arasinda|araliginda)\b")
 _RANGE_WORD_BEFORE_RE = re.compile(r"\bbetween\s*[₺$]?\s*$")
+
+
+# Cue-joined range: "en az 2 en fazla 3 milyon".
+_CUE_JOINER_RE = re.compile(
+    r"^\s*(?:(?:tl|try|lira|₺)\s*)?(?:(?:ve|and)\s+|,\s*)?"
+    r"(?:en\s+fazla|en\s+cok|maksimum|maks|max|maximum|at\s+most)\s*[₺$]?\s*$"
+)
+# "500 bin daha" raises the maximum; "daha ucuz" / "daha cikamam" do not.
+_EXTRA_AFTER_RE = re.compile(
+    r"^\s*(?:(?:tl|try|lira|₺)\s*)?daha\b(?!\s+(?:ucuz|az\b|dusuk|uygun|iyi))"
+)
+_EXTRA_REFUSED_RE = re.compile(r"\b(?:cikamam|cikmam|veremem|vermem|odeyemem|olmaz|istemiyorum)\b")
+
+_UNIT_WORDS = {
+    "bir": 1, "iki": 2, "uc": 3, "dort": 4, "bes": 5,
+    "alti": 6, "yedi": 7, "sekiz": 8, "dokuz": 9,
+}  # fmt: skip
+_TEN_WORDS = {
+    "on": 10, "yirmi": 20, "otuz": 30, "kirk": 40, "elli": 50,
+    "altmis": 60, "yetmis": 70, "seksen": 80, "doksan": 90,
+}  # fmt: skip
+_NUMBER_WORD = "|".join([*_UNIT_WORDS, *_TEN_WORDS, "yuz", "bucuk", "yarim"])
+# Only words in front of a unit are numbers: "bir araba" stays as it is.
+_SPELLED_RE = re.compile(
+    rf"\b(?:(?:{_NUMBER_WORD}|\d+)\s+)*(?:{_NUMBER_WORD})(?=\s+(?:milyon|bin))"
+)
+
+
+def _spelled_to_digits(match: re.Match[str]) -> str:
+    total = 0.0
+    for word in match.group().split():
+        if word.isdigit():
+            total += int(word)
+        elif word == "yuz":
+            total = (total or 1) * 100
+        elif word in ("bucuk", "yarim"):
+            total += 0.5
+        else:
+            total += _UNIT_WORDS.get(word) or _TEN_WORDS[word]
+    return f"{total:g}"
 
 
 class _Amount:
@@ -276,7 +318,7 @@ def _find_amounts(norm: str) -> list[_Amount]:
 def _try_range(norm: str, a: _Amount, b: _Amount) -> tuple[int, int] | None:
     """Return ``(low, high)`` when ``a`` and ``b`` form a plausible range."""
     between = norm[a.end : b.start]
-    if _STRONG_JOINER_RE.match(between):
+    if _STRONG_JOINER_RE.match(between) or (a.kind == "min" and _CUE_JOINER_RE.match(between)):
         pass
     elif _WEAK_JOINER_RE.match(between):
         word_after = _RANGE_WORD_AFTER_RE.match(norm[b.end :])
@@ -301,13 +343,73 @@ def _try_range(norm: str, a: _Amount, b: _Amount) -> tuple[int, int] | None:
     return None
 
 
+def _merge_compounds(norm: str, amounts: list[_Amount]) -> list[_Amount]:
+    """Join "3 milyon 500 bin" into one amount."""
+    merged: list[_Amount] = []
+    for a in amounts:
+        prev = merged[-1] if merged else None
+        if (
+            prev is not None
+            and prev.mult == _MILLION
+            and a.mult == _THOUSAND
+            and norm[prev.end : a.start].strip() in ("", "ve")
+            and not _EXTRA_AFTER_RE.match(norm[a.end :])
+        ):
+            millions = _numeric_value(prev.num, prev.mult)
+            thousands = _numeric_value(a.num, a.mult)
+            if millions is not None and thousands is not None and thousands < _MILLION:
+                merged[-1] = _Amount(
+                    prev.start, a.end, str(millions + thousands), None, True, prev.kind
+                )
+                continue
+        merged.append(a)
+    return merged
+
+
+def _split_extras(norm: str, amounts: list[_Amount]) -> tuple[list[_Amount], int]:
+    """Take the "500 bin daha" amounts out and return their sum."""
+    base: list[_Amount] = []
+    extra = 0
+    for a in amounts:
+        value = _to_int(a.num, a.mult, a.currency)
+        tail = norm[a.end :]
+        if base and value is not None and _EXTRA_AFTER_RE.match(tail):
+            if not _EXTRA_REFUSED_RE.search(re.split(r"[.,]|\bama\b", tail)[0]):
+                extra += value
+            continue
+        base.append(a)
+    return base, extra
+
+
 def parse_budget(norm: str) -> tuple[int | None, int | None]:
     """Return ``(budget_min_try, budget_max_try)`` read from normalised text.
 
     A range gives both; a single number is the maximum unless it carries an
     "at least" cue, in which case only the minimum is set.
     """
+    norm = _SPELLED_RE.sub(_spelled_to_digits, norm)
+    amounts, extra = _split_extras(norm, _merge_compounds(norm, _find_amounts(norm)))
+    low, high = _read_budget(norm, amounts)
+    if high is not None and extra:
+        high = min(high + extra, _BUDGET_CEILING)
+    return low, high
+
+
+def _is_composed_budget(norm: str) -> bool:
+    """Is the budget something an extractor has to calculate, not just copy?"""
+    if _SPELLED_RE.search(norm):
+        return True
     amounts = _find_amounts(norm)
+    merged = _merge_compounds(norm, amounts)
+    if len(merged) != len(amounts) or _split_extras(norm, merged)[1]:
+        return True
+    return any(
+        a.kind == "min" and _CUE_JOINER_RE.match(norm[a.end : b.start])
+        for a, b in zip(amounts, amounts[1:], strict=False)
+    )
+
+
+def _read_budget(norm: str, amounts: list[_Amount]) -> tuple[int | None, int | None]:
     for a, b in zip(amounts, amounts[1:], strict=False):
         found = _try_range(norm, a, b)
         if found is not None:
@@ -326,6 +428,21 @@ def parse_budget(norm: str) -> tuple[int | None, int | None]:
     if low is not None and high is not None and low > high:
         low, high = high, low
     return low, high
+
+
+# "butce sinirim yok", "sinirsiz butce", "no budget limit". Counts only when no
+# maximum amount is written.
+_UNLIMITED_BUDGET_RE = re.compile(
+    r"\b(?:(?:butce\w*|fiyat)\s+(?:ust\s+)?(?:sinir\w*|limit\w*)\s+(?:yok\w*|olmasin)"
+    r"|butce\w*\s+(?:sinirsiz\w*|limitsiz\w*|sorun\s+degil|fark\s*etmez)"
+    r"|(?:sinirsiz|limitsiz)\s+(?:bir\s+)?butce\w*|para\s+sorun\s+degil"
+    r"|no\s+(?:budget|price)\s+limit|unlimited\s+budget|budget\s+is\s+unlimited)"
+)
+
+
+def is_budget_unlimited(norm: str) -> bool:
+    """Does ``norm`` say there is no budget limit?"""
+    return bool(_UNLIMITED_BUDGET_RE.search(norm)) and parse_budget(norm)[1] is None
 
 
 # ---------------------------------------------------------------------------
@@ -354,18 +471,31 @@ _TRANSMISSION_INDIFFERENT_RE = re.compile(
 )
 
 # Negation right after the term ("olmasin", "istemiyorum", "degil", "haric") — at most
-# one filler word in between, so "otomatik olsun, bagaj onemli degil" is not negated.
+# two filler words in between, so "otomatik olsun, bagaj onemli degil" is not negated.
 _NEGATION_WORD = (
-    r"(?:olmasin\w*|olmamali\w*|olmayan|olmayacak|istemiyor\w*|istemem|degil|haric"
-    r"|disinda)\b"
+    r"(?:olmasin\w*|olmamali\w*|olmayan|olmayacak|olmaz|istemiyor\w*|istemem|istemeyiz"
+    r"|sevmiyor\w*|sevmem|hoslanmiyor\w*|hoslanmam|tercih\s+etmiyor\w*|tercih\s+etmem"
+    r"|dusunmuyor\w*|almam|almayacagim|degil|haric|disinda)\b"
 )
-_NEGATED_AFTER_RE = re.compile(
-    r"^\s*(?:(?:vites\w*|arac\w*|araba\w*|motor\w*|yakit\w*|olarak|bir|de|da|ise)\s+)?"
-    + _NEGATION_WORD
+_FILLER = (
+    r"(?:vites\w*|arac\w*|araba\w*|motor\w*|yakit\w*|olarak|bir|de|da|ise"
+    r"|kesinlikle|asla|hic)"
+)
+_NEGATED_AFTER_RE = re.compile(rf"^\s*(?:{_FILLER}\s+){{0,2}}" + _NEGATION_WORD)
+# "otomatik sart degil", "SUV olmasa da olur": neither wanted nor rejected.
+_OPTIONAL_AFTER_RE = re.compile(
+    r"^(?:\s+(?:vites\w*|arac\w*|araba\w*|motor\w*|yakit\w*|olmasi|olmasina|bir|de|da"
+    r"|cok|pek|o\s+kadar))*\s+(?:sart\s+degil|onemli\s+degil|onemsiz|onemi\s+yok|gerek\s+yok"
+    r"|gerekli\s+degil|gerekmiyor|gerekmez|lazim\s+degil|sorun\s+degil|sorun\s+olmaz"
+    r"|olmasa\s+da\s+(?:olur|olabilir|idare\s+eder|yeter)|umurumda\s+degil)\b"
 )
 # Negation right before the term ("no manual", "not automatic", "non-automatic").
+_ENGLISH_REJECT = (
+    r"no|not|without|never|avoid|hate|except|excluding|don\s+t\s+want|dont\s+want"
+    r"|do\s+not\s+want|don\s+t\s+like|dont\s+like|not\s+interested\s+in"
+)
 _NEGATED_BEFORE_RE = re.compile(
-    r"\b(?:no|not|without|never|avoid|hate|except|excluding)\s+(?:a\s+|an\s+|the\s+)?$"
+    rf"\b(?:{_ENGLISH_REJECT})\s+(?:a\s+|an\s+|the\s+)?$"
     r"|\bnon-?$"
 )
 # List-aware variants for fuel / body type lists, where one negation covers several
@@ -373,10 +503,10 @@ _NEGATED_BEFORE_RE = re.compile(
 _LIST_JOINER = r"(?:ve|veya|ya\s+da|ile|or|and|nor)"
 _NEGATED_AFTER_LIST_RE = re.compile(
     rf"^(?:\s+{_LIST_JOINER}\s+[a-z]+)*"
-    r"\s*(?:(?:arac\w*|araba\w*|motor\w*|yakit\w*|olarak|bir|de|da|ise)\s+)?" + _NEGATION_WORD
+    rf"\s*(?:{_FILLER}\s+){{0,2}}" + _NEGATION_WORD
 )
 _NEGATED_BEFORE_LIST_RE = re.compile(
-    r"\b(?:no|not|without|never|avoid|hate|except|excluding)\s+(?:a\s+|an\s+|the\s+)?"
+    rf"\b(?:{_ENGLISH_REJECT})\s+(?:a\s+|an\s+|the\s+)?"
     rf"(?:[a-z]+\s+{_LIST_JOINER}\s+)*$|\bnon-?$"
 )
 
@@ -384,12 +514,17 @@ _NEGATED_BEFORE_LIST_RE = re.compile(
 def _classify_matches(
     norm: str, pattern: re.Pattern[str], *, list_aware: bool = False
 ) -> list[tuple[int, bool]]:
-    """Return ``(position, is_negated)`` for every match of ``pattern`` in ``norm``."""
+    """Return ``(position, is_negated)`` for every match of ``pattern`` in ``norm``.
+
+    Mentions that are only optional ("sart degil") are left out.
+    """
     after_re = _NEGATED_AFTER_LIST_RE if list_aware else _NEGATED_AFTER_RE
     before_re = _NEGATED_BEFORE_LIST_RE if list_aware else _NEGATED_BEFORE_RE
     window = 40 if list_aware else 20
     result: list[tuple[int, bool]] = []
     for m in pattern.finditer(norm):
+        if _OPTIONAL_AFTER_RE.match(norm[m.end() :]):
+            continue
         before = norm[max(0, m.start() - window) : m.start()]
         negated = bool(after_re.match(norm[m.end() :]) or before_re.search(before))
         result.append((m.start(), negated))
@@ -424,8 +559,9 @@ def parse_transmission(norm: str) -> str | None:
 # Fuel types and body types
 # ---------------------------------------------------------------------------
 #
-# Every mention becomes one list entry, in order of first appearance, without
-# duplicates. A negated mention ("dizel olmasin", "no diesel") is simply not added.
+# Every wanted mention becomes one list entry, in order of first appearance, without
+# duplicates. When the text only rejects values ("dizel olmasin", "no diesel"), the
+# list holds every OTHER value, so the rejected ones are really filtered out.
 # Terms use a word-start match plus suffix tolerance (``\w*``) so "benzinliyi" and
 # "SUV'u" are found; very short abbreviations are matched as whole words only.
 
@@ -457,13 +593,22 @@ def _collect_enums(
     terms: dict[_E, re.Pattern[str]],
     extra: list[tuple[_E, re.Pattern[str]]],
 ) -> list[_E]:
-    """Return enum members mentioned positively, ordered by first appearance."""
+    """Return the accepted enum members.
+
+    Wanted members come first-appearance ordered. With rejections only, every
+    member that was not rejected is returned.
+    """
     first_seen: dict[_E, int] = {}
+    rejected: set[_E] = set()
     for member, pattern in [*terms.items(), *extra]:
         for pos, negated in _classify_matches(norm, pattern, list_aware=True):
-            if not negated and pos < first_seen.get(member, pos + 1):
+            if negated:
+                rejected.add(member)
+            elif pos < first_seen.get(member, pos + 1):
                 first_seen[member] = pos
-    return sorted(first_seen, key=first_seen.__getitem__)
+    if first_seen or not rejected:
+        return sorted(first_seen, key=first_seen.__getitem__)
+    return [member for member in type(next(iter(rejected))) if member not in rejected]
 
 
 def parse_fuel_types(norm: str, language: str) -> list[FuelType]:
@@ -585,11 +730,12 @@ def parse_annual_km(norm: str) -> int | None:
 # Priorities
 # ---------------------------------------------------------------------------
 #
+# "sadece / yalnizca <criterion>" makes every criterion that is not named "none".
 # Each criterion has a list of cue words. A mention makes the criterion "high"; a
-# mention followed (or preceded) by an "indifference" cue ("onemli degil", "don't
-# care about") makes it "low". Criteria that are not mentioned stay "medium". When a
-# criterion is mentioned several times, the LAST mention wins ("guclu olsun ama
-# performans onemli degil" -> low).
+# mention followed (or preceded) by an "indifference" cue ("onemli degil",
+# "istemiyorum", "don't care about") makes it "none" (weight 0). Criteria that are
+# not mentioned stay "medium". When a criterion is mentioned several times, the LAST
+# mention wins ("guclu olsun ama performans onemli degil" -> none).
 #
 # Decisions
 # - "ekonomik" / "economical" is ambiguous (fuel or price). It is read as
@@ -601,6 +747,7 @@ def parse_annual_km(norm: str) -> int | None:
 _PRIORITY_TERMS: dict[str, re.Pattern[str]] = {
     "fuel_economy": re.compile(
         r"\b(?:az\s+yak\w*|yakit\s+tasarruf\w*|tasarruflu\w*|dusuk\s+tuketim\w*"
+        r"|yakit\w*\s+az\s+(?:olsun|olan)|yakit\w*\s+(?:cok\s+)?onemli(?!\s+degil)"
         r"|ekonomik\w*|fuel[\s-]+efficien\w*|fuel\s+econom\w*|economical\b"
         r"|low\s+consumption|good\s+mileage|low\s+fuel\s+consumption)"
     ),
@@ -609,7 +756,8 @@ _PRIORITY_TERMS: dict[str, re.Pattern[str]] = {
         r"|boot\s+space|cargo\b|legroom\b|interior\s+space)"
     ),
     "performance": re.compile(
-        r"\b(?:guclu\w*|hizli\w*|hiz\b|performans\w*|powerful\b|performance\b|fast\b)"
+        r"\b(?:guclu\w*|hizli\w*|hiz\b|performans\w*|powerful\b|performance\b|fast\b"
+        r"|sportif\w*|sporty\b|seri\b|motor\s+gucu\w*|beygir\w*)"
     ),
     "safety": re.compile(r"\b(?:guvenli\w*|guvenlik\w*|safe(?:ty|r|st)?\b)"),
     "budget_fit": re.compile(
@@ -619,37 +767,186 @@ _PRIORITY_TERMS: dict[str, re.Pattern[str]] = {
 }
 
 _CLAUSE_SPLIT_RE = re.compile(r"\s*(?:(?<!\d)[.,]|[.,](?!\d)|\b(?:ama|fakat|but|however)\b)\s*")
-_INDIFFERENT_CORE = (
-    r"(?:onemli\s+degil|onemsiz|umurumda\s+degil|umursam\w*|fark\s*etmez|farki\s+yok"
-    r"|(?:gerek|sart)\s+(?:yok|degil)|not\s+important|unimportant|irrelevant"
-    r"|doesn\s+t\s+matter|does\s+not\s+matter|not\s+a\s+priority|no\s+priority)"
+# "Not important / not wanted", one phrase per entry (folded text), said AFTER the
+# criterion. Add new wordings here.
+_INDIFFERENT_PHRASES = (
+    # onemli / onem
+    r"onemli\s+degil", r"onemsiz", r"onemsemiyor\w*", r"onemsemem", r"onemi\s+yok",
+    r"onem\s+vermiyor\w*", r"onem\s+vermem", r"onemli\s+bulmuyor\w*", r"muhim\s+degil",
+    r"oncelik\s+degil", r"onceligim\s+degil",
+    # umursamamak
+    r"umurumda\s+degil", r"umursam\w*", r"takmiyor\w*", r"takmam", r"bakmiyor\w*",
+    r"bakmam", r"ilgilenmiyor\w*", r"ilgilendirmiyor\w*", r"ilgilendirmez",
+    r"derdim\s+degil", r"derdinde\s+degil\w*", r"pesinde\s+degil\w*",
+    r"merakli(?:si)?\s+degil\w*", r"bos\s*ver\w*",
+    # fark / sorun
+    r"fark\s*etmez", r"fark\s*etmiyor", r"farki\s+yok", r"sorun\s+degil",
+    r"sorun\s+olmaz", r"dert\s+degil",
+    # gerek / sart / ihtiyac
+    r"gerek\s+yok", r"gerek\s+degil", r"sart\s+yok", r"sart\s+degil", r"gerekli\s+degil",
+    r"gerekmiyor", r"gerekmez", r"lazim\s+degil", r"ihtiyac(?:im|imiz)?\s+yok",
+    r"beklentim\s+yok", r"olmasa\s+da\s+(?:olur|olabilir|idare\s+eder|yeter)",
+    # istememek
+    r"istemiyor\w*", r"istemem", r"istemeyiz", r"aramiyor\w*", r"beklemiyor\w*",
+    r"dusunmuyor\w*", r"sevmiyor\w*", r"sevmem", r"hoslanmiyor\w*", r"hoslanmam",
+    r"tercih\s+etmiyor\w*", r"tercih\s+etmem", r"almam", r"almayacagim",
+    # English
+    r"not\s+(?:that\s+|very\s+|really\s+)?important", r"unimportant", r"irrelevant",
+    r"doesn\s+t\s+matter", r"does\s+not\s+matter", r"not\s+a\s+priority", r"no\s+priority",
+    r"not\s+needed", r"not\s+necessary", r"not\s+required", r"not\s+a\s+concern",
+    r"not\s+a\s+big\s+deal", r"no\s+big\s+deal",
+)  # fmt: skip
+_INDIFFERENT_CORE = "(?:" + "|".join(_INDIFFERENT_PHRASES) + ")"
+_INDIFFERENT_RE = re.compile(rf"\b{_INDIFFERENT_CORE}\b")
+# Words that only count when they are ruled out ("fiyat onemsiz", "yakit onemli degil").
+_RULED_OUT_ONLY_TERMS: dict[str, re.Pattern[str]] = {
+    "fuel_economy": re.compile(r"\byakit\w*(?!\s+(?:tip|tur|fark))"),
+    "budget_fit": re.compile(r"\b(?:fiyat\w*|price\b)"),
+}
+# At most this many words may sit between a term and its indifference cue.
+_MAX_GAP_WORDS = 3
+# Any of these between the two means the cue is about something else, or that the
+# sentence asks FOR the criterion ("guvenlikten odun vermek istemiyorum").
+_GAP_STOP_RE = re.compile(
+    r"\b(?:olsun|olmali|istiyorum|ariyorum|lazim|odun|taviz|vazgec\w*|kaybet\w*"
+    r"|kucuk|dar|yavas|zayif|dusuk|yetersiz|pahali|olmayan\w*|olmazsa|olmadan|benzin\w*|dizel\w*|mazot\w*|hibrit\w*"
+    r"|elektrik\w*|suv\w*|sedan\w*|hatchback\w*|wagon\w*|mpv|otomatik\w*|manuel\w*)\b"
 )
-# After the term: optional "ve guvenli"-style list items, optional intensifier / "is".
-_INDIFFERENT_AFTER_RE = re.compile(
-    r"^(?:\s+(?:space|room|capacity|alani|hacmi|hacim|kapasitesi))?"
-    r"(?:\s+(?:ve|veya|and|or)\s+\w+)*"
-    r"(?:\s+(?:is|are|cok|pek|o\s+kadar|that|very|so|really))*"
-    rf"\s+{_INDIFFERENT_CORE}"
-)
+# "kucuk bagaj istemiyorum" rejects a SMALL boot, so the criterion still matters.
+_DIMINISHED_BEFORE_RE = re.compile(r"\b(?:kucuk|dar|yavas|zayif|dusuk|yetersiz|az)\s+(?:bir\s+)?$")
+_LIST_WORDS = frozenset({"ve", "veya", "and", "or"})
+# English puts these BEFORE the criterion.
+_INDIFFERENT_BEFORE_PHRASES = (
+    r"don\s+t\s+care", r"dont\s+care", r"do\s+not\s+care", r"couldn\s+t\s+care\s+less",
+    r"no\s+need\s+for", r"don\s+t\s+need", r"dont\s+need", r"do\s+not\s+need",
+    r"don\s+t\s+want", r"dont\s+want", r"do\s+not\s+want", r"not\s+looking\s+for",
+    r"not\s+interested\s+in", r"not\s+(?:very\s+|that\s+)?(?:worried|concerned|bothered|fussed)",
+)  # fmt: skip
 _INDIFFERENT_BEFORE_RE = re.compile(
-    r"\b(?:don\s+t\s+care|dont\s+care|do\s+not\s+care|no\s+need\s+for"
-    r"|not\s+(?:very\s+|that\s+)?(?:worried|concerned))\s+(?:about\s+|for\s+|with\s+)?"
+    rf"\b(?:{'|'.join(_INDIFFERENT_BEFORE_PHRASES)})\s+(?:about\s+|for\s+|with\s+|in\s+)?"
     r"(?:(?:the|a|an|any|good|great)\s+)?(?:\w+\s+(?:and|or)\s+)*$"
 )
 
 
-def parse_priorities(norm: str) -> ScoringPriorities:
-    """Return importance levels read from ``norm``; unmentioned ones stay medium."""
+def _is_ruled_out(clause: str, start: int, end: int) -> bool:
+    """Is the term at ``clause[start:end]`` said to be unimportant or unwanted?"""
+    if _INDIFFERENT_BEFORE_RE.search(clause[:start]):
+        return True
+    cue = _INDIFFERENT_RE.search(clause, end)
+    if cue is None or _DIMINISHED_BEFORE_RE.search(clause[:start]):
+        return False
+    gap = clause[end : cue.start()]
+    if _GAP_STOP_RE.search(gap):
+        return False
+    words = gap.split()
+    # "guclu ve hizli onemli degil": list items share the cue and do not count.
+    while len(words) >= 2 and words[0] in _LIST_WORDS:
+        words = words[2:]
+    # The rest of a two-word term ("yakit tasarrufu", "luggage space") is allowed.
+    return len(words) <= _MAX_GAP_WORDS
+
+
+# Must sit right before a criterion, so "sadece benzinli" or "sadece otomatik"
+# (filters) leave the priorities alone.
+_ONLY_BEFORE_RE = re.compile(r"\b(?:sadece|yalnizca)\s+(?:(?:cok|daha|biraz|en|yakit\w*)\s+){0,2}$")
+
+
+def _says_only(norm: str) -> bool:
+    """Does ``norm`` say that only the named criteria matter?"""
+    for clause in _CLAUSE_SPLIT_RE.split(norm):
+        for pattern in _PRIORITY_TERMS.values():
+            for m in pattern.finditer(clause):
+                if (
+                    _ONLY_BEFORE_RE.search(clause[: m.start()])
+                    and not _is_ruled_out(clause, m.start(), m.end())
+                    and not re.search(r"\bdegil\b", clause[m.end() :])  # "sadece ucuz degil"
+                ):
+                    return True
+    return False
+
+
+def _priority_levels(norm: str) -> dict[str, Priority]:
+    """Return only the criteria that ``norm`` says something about."""
     levels: dict[str, Priority] = {}
     for clause in _CLAUSE_SPLIT_RE.split(norm):
         for name, pattern in _PRIORITY_TERMS.items():
             for m in pattern.finditer(clause):
-                low = bool(
-                    _INDIFFERENT_AFTER_RE.match(clause[m.end() :])
-                    or _INDIFFERENT_BEFORE_RE.search(clause[: m.start()])
-                )
-                levels[name] = Priority.low if low else Priority.high
-    return ScoringPriorities(**levels)
+                ruled_out = _is_ruled_out(clause, m.start(), m.end())
+                levels[name] = Priority.none if ruled_out else Priority.high
+        for name, pattern in _RULED_OUT_ONLY_TERMS.items():
+            if any(_is_ruled_out(clause, m.start(), m.end()) for m in pattern.finditer(clause)):
+                levels[name] = Priority.none
+    if _says_only(norm):
+        for name in _PRIORITY_TERMS:
+            levels.setdefault(name, Priority.none)
+    return levels
+
+
+def parse_priorities(norm: str) -> ScoringPriorities:
+    """Return importance levels read from ``norm``; unmentioned ones stay medium."""
+    return ScoringPriorities(**_priority_levels(norm))
+
+
+# ---------------------------------------------------------------------------
+# Explicit statements, applied on top of any extraction
+# ---------------------------------------------------------------------------
+
+_FILTER_TERMS: dict[str, tuple[re.Pattern[str], ...]] = {
+    "transmission": (_AUTOMATIC_RE, _MANUAL_RE),
+    "fuel_types": tuple(_FUEL_TERMS.values()),
+    "body_types": tuple(_BODY_TERMS.values()),
+}
+
+
+def _rules_out_or_waives(norm: str, pattern: re.Pattern[str]) -> bool:
+    """Is any mention of ``pattern`` rejected or only optional?"""
+    if any(_OPTIONAL_AFTER_RE.match(norm[m.end() :]) for m in pattern.finditer(norm)):
+        return True
+    return any(negated for _, negated in _classify_matches(norm, pattern, list_aware=True))
+
+
+def apply_text_rules(text: str, result: TextExtractionResult) -> TextExtractionResult:
+    """Return ``result`` with what ``text`` states explicitly enforced.
+
+    The AI and the rule parser must agree on plain statements, so these are
+    decided in code: ruled-out priorities, "sadece ...", and rejected or optional
+    filters. A criterion the text stresses but the extractor left at "medium"
+    becomes "high"; other judgements of the extractor are kept.
+    """
+    norm = normalize_text(text)
+    parsed = parse_preferences_text(text).preference
+    draft = result.preference
+    updates: dict[str, object] = {}
+
+    # Sums and shared units are calculated here: the AI layer drops any number the
+    # user did not literally write.
+    if _is_composed_budget(norm):
+        updates["budget_min_try"] = parsed.budget_min_try
+        updates["budget_max_try"] = parsed.budget_max_try
+    if parsed.budget_unlimited:
+        updates["budget_unlimited"] = True
+        updates["budget_max_try"] = None
+
+    levels = _priority_levels(norm)
+    if not _says_only(norm):
+        levels = {
+            name: level
+            for name, level in levels.items()
+            if level is Priority.none or getattr(draft.priorities, name) is Priority.medium
+        }
+    if levels:
+        updates["priorities"] = draft.priorities.model_copy(update=levels)
+    for field, patterns in _FILTER_TERMS.items():
+        if any(_rules_out_or_waives(norm, pattern) for pattern in patterns):
+            updates[field] = getattr(parsed, field)
+
+    preference = draft.model_copy(update=updates)
+    return result.model_copy(
+        update={
+            "preference": preference,
+            "missing_fields": preference.missing_required_fields(),
+        }
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -667,6 +964,7 @@ def _build_draft(text: str) -> PreferenceDraft:
         "language": language,
         "budget_min_try": budget_min,
         "budget_max_try": budget_max,
+        "budget_unlimited": is_budget_unlimited(norm),
         "transmission": parse_transmission(norm),
         "fuel_types": parse_fuel_types(norm, language),
         "body_types": parse_body_types(norm),

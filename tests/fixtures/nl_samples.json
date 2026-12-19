@@ -80,7 +80,7 @@
       "budget_max_try": 2500000,
       "fuel_types": ["hybrid"],
       "body_types": ["suv"],
-      "priorities": {"performance": "low", "safety": "high"}
+      "priorities": {"performance": "none", "safety": "high"}
     }
   },
   {
@@ -97,7 +97,7 @@
     "language": "tr",
     "text": "Ucuz bir araba lazım, SUV olmasın.",
     "expected": {
-      "body_types": [],
+      "body_types": ["hatchback", "sedan", "wagon", "mpv"],
       "priorities": {"budget_fit": "high"}
     }
   },
@@ -109,7 +109,7 @@
       "budget_max_try": 700000,
       "usage_type": "city",
       "transmission": "automatic",
-      "priorities": {"interior_space": "low"}
+      "priorities": {"interior_space": "none"}
     }
   },
   {
@@ -220,7 +220,7 @@
     "expected": {
       "budget_max_try": 2000000,
       "transmission": "automatic",
-      "body_types": []
+      "body_types": ["hatchback", "sedan", "wagon", "mpv"]
     }
   },
   {
@@ -261,7 +261,7 @@
     "text": "Something fuel efficient, I don't care about performance, 900k max.",
     "expected": {
       "budget_max_try": 900000,
-      "priorities": {"fuel_economy": "high", "performance": "low"}
+      "priorities": {"fuel_economy": "high", "performance": "none"}
     }
   },
   {
@@ -279,7 +279,7 @@
     "language": "en",
     "text": "no diesel, no SUV, an automatic sedan around 1.1 million",
     "expected": {
-      "fuel_types": [],
+      "fuel_types": ["petrol", "hybrid", "electric"],
       "body_types": ["sedan"],
       "transmission": "automatic",
       "budget_max_try": 1100000

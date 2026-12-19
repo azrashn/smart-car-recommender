@@ -206,11 +206,13 @@ Used by the step-by-step form UI (T11, T12).
 ### Request body
 
 The body is the `Preference` schema defined in `app/schemas/preference.py`.
-All fields except `budget_max_try` are optional.
+All fields are optional except `budget_max_try`, which may be omitted only when
+`budget_unlimited` is `true`.
 
 | Field | Type | Required | Constraints | Description |
 |---|---|---|---|---|
-| `budget_max_try` | integer | **Yes** | > 0 | Maximum purchase price in TRY |
+| `budget_max_try` | integer | **Yes**, unless unlimited | > 0 or `null` | Maximum purchase price in TRY |
+| `budget_unlimited` | boolean | No | `true` \| `false` | No budget limit; `budget_max_try` is then `null`. Default `false` |
 | `budget_min_try` | integer | No | ≥ 0, ≤ `budget_max_try` | Minimum purchase price in TRY |
 | `usage_type` | string | No | `city` \| `highway` \| `mixed` \| `family` | Primary driving context |
 | `annual_km` | integer | No | 1 000 – 200 000 | Expected annual mileage (km) |
@@ -219,11 +221,11 @@ All fields except `budget_max_try` are optional.
 | `body_types` | array[string] | No | subset of `hatchback`,`sedan`,`suv`,`wagon`,`mpv` | Empty = no preference |
 | `min_seats` | integer | No | 2 – 9 | Minimum seat count |
 | `priorities` | object | No | see below | Per-criterion importance weights |
-| `priorities.fuel_economy` | string | No | `low`\|`medium`\|`high` | Default `medium` |
-| `priorities.interior_space` | string | No | `low`\|`medium`\|`high` | Default `medium` |
-| `priorities.performance` | string | No | `low`\|`medium`\|`high` | Default `medium` |
-| `priorities.budget_fit` | string | No | `low`\|`medium`\|`high` | Default `medium` |
-| `priorities.safety` | string | No | `low`\|`medium`\|`high` | Default `medium` |
+| `priorities.fuel_economy` | string | No | `none`\|`low`\|`medium`\|`high` | Default `medium`; `none` = not important |
+| `priorities.interior_space` | string | No | `none`\|`low`\|`medium`\|`high` | Default `medium`; `none` = not important |
+| `priorities.performance` | string | No | `none`\|`low`\|`medium`\|`high` | Default `medium`; `none` = not important |
+| `priorities.budget_fit` | string | No | `none`\|`low`\|`medium`\|`high` | Default `medium`; `none` = not important |
+| `priorities.safety` | string | No | `none`\|`low`\|`medium`\|`high` | Default `medium`; `none` = not important |
 | `language` | string | No | `tr` \| `en` | Default `tr` |
 
 Unknown extra fields are **rejected** (`extra="forbid"`).
@@ -257,6 +259,7 @@ The endpoint echoes back the validated and normalised `Preference` object; norma
 
 ```json
 {
+  "budget_unlimited": false,
   "budget_max_try": 2000000,
   "budget_min_try": 1500000,
   "usage_type": "family",
@@ -783,6 +786,7 @@ Designed for Scenario Lab live sliders (T50, T51).
 ```json
 {
   "preference": {
+    "budget_unlimited": false,
     "budget_max_try": 2000000,
     "transmission": "automatic",
     "fuel_types": ["petrol", "hybrid"],

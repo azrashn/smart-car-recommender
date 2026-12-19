@@ -307,6 +307,7 @@
       "hint": "The highest amount you do not want to exceed.",
       "placeholder": "e.g. 2,500,000",
       "range": "Cars in the catalogue cost about {min} – {max} TL.",
+      "unlimited": "I have no budget limit",
       "tooLow": "The cheapest car in the catalogue is {min} TL. This budget may return no results."
     },
     "budget_min": {
@@ -401,6 +402,7 @@
         "desc": "Euro NCAP crash test safety rating.",
         "group_label": "Safety priority"
       },
+      "none": "Not important",
       "low": "Low",
       "medium": "Medium",
       "high": "High"
@@ -432,6 +434,8 @@
       "any": "No preference",
       "min_seats_value": "At least {n} seats",
       "km_value": "{n} km",
+      "unlimited": "No limit",
+      "prio_none": "Not important (0)",
       "prio_low": "Low (1)",
       "prio_medium": "Medium (2)",
       "prio_high": "High (3)"

@@ -71,6 +71,7 @@
   // Form Inputs
   const inputBudgetMax = document.getElementById("budgetMax");
   const inputBudgetMin = document.getElementById("budgetMin");
+  const inputBudgetUnlimited = document.getElementById("budgetUnlimited");
   const inputAnnualKm = document.getElementById("annualKm");
   const inputMinSeats = document.getElementById("minSeats");
   const previewBudgetMax = document.getElementById("budgetMaxPreview");
@@ -351,6 +352,11 @@
     attachThousandFormatting(inputBudgetMin, previewBudgetMin);
     attachThousandFormatting(inputAnnualKm, null);
 
+    inputBudgetUnlimited.addEventListener("change", function () {
+      setBudgetUnlimited(this.checked);
+      saveDraft();
+    });
+
     // Min seats raw input
     if (inputMinSeats) {
       inputMinSeats.addEventListener("input", function () {
@@ -358,6 +364,17 @@
         saveDraft();
       });
     }
+  }
+
+  // "No budget limit" empties and locks the maximum budget field.
+  function setBudgetUnlimited(unlimited) {
+    inputBudgetUnlimited.checked = unlimited;
+    inputBudgetMax.disabled = unlimited;
+    if (!unlimited) return;
+    inputBudgetMax.value = "";
+    previewBudgetMax.textContent = "";
+    clearFieldError(inputBudgetMax);
+    updateBudgetRangeHint(null);
   }
 
   // =========================================================================
@@ -535,7 +552,9 @@
       const hasMaxInput = inputBudgetMax.value.trim().length > 0;
       const hasMinInput = inputBudgetMin.value.trim().length > 0;
 
-      if (!hasMaxInput || maxVal === null) {
+      if (inputBudgetUnlimited.checked) {
+        clearFieldError(inputBudgetMax);
+      } else if (!hasMaxInput || maxVal === null) {
         setFieldError(inputBudgetMax, "survey.error.budget_max_required");
         valid = false;
       } else if (maxVal <= 0) {
@@ -639,6 +658,7 @@
     const minSeats = seatsStr ? parseInt(seatsStr, 10) : null;
 
     return {
+      budget_unlimited: inputBudgetUnlimited.checked,
       budget_max_try: maxVal,
       budget_min_try: minVal,
       usage_type: usageType,
@@ -696,10 +716,16 @@
   };
 
   const PRIO_KEYS = {
+    none: "survey.summary.prio_none",
     low: "survey.summary.prio_low",
     medium: "survey.summary.prio_medium",
     high: "survey.summary.prio_high",
   };
+
+  function budgetMaxText(pref, fallback) {
+    if (pref.budget_unlimited) return t("survey.summary.unlimited");
+    return pref.budget_max_try != null ? formatTRY(pref.budget_max_try) : fallback;
+  }
 
   function labelFor(keys, value) {
     return keys[value] ? t(keys[value]) : value;
@@ -712,7 +738,7 @@
     const anyValue = t("survey.summary.any");
 
     // Budget
-    document.getElementById("sumBudgetMax").textContent = formatTRY(payload.budget_max_try);
+    document.getElementById("sumBudgetMax").textContent = budgetMaxText(payload, notSpecified);
     document.getElementById("sumBudgetMin").textContent = payload.budget_min_try !== null ? formatTRY(payload.budget_min_try) : notSpecified;
 
     // Usage
@@ -740,6 +766,7 @@
   function saveDraft() {
     try {
       const draft = {
+        budget_unlimited: inputBudgetUnlimited.checked,
         budget_max_try: parseRawInt(inputBudgetMax.value),
         budget_min_try: parseRawInt(inputBudgetMin.value),
         usage_type: (document.querySelector("input[name='usage_type']:checked") || {}).value || "",
@@ -774,6 +801,7 @@
     });
     previewBudgetMax.textContent = "";
     previewBudgetMin.textContent = "";
+    setBudgetUnlimited(false);
     form.querySelectorAll(".option-card").forEach((card) => {
       card.querySelector("input").checked = false;
       card.classList.remove("selected");
@@ -812,6 +840,7 @@
       inputBudgetMin.value = formatThousand(draft.budget_min_try);
       updateBudgetPreview(inputBudgetMin, previewBudgetMin);
     }
+    if (draft.budget_unlimited) setBudgetUnlimited(true);
     if (draft.usage_type) checkOption("usage_type", draft.usage_type);
     if (draft.annual_km !== undefined && draft.annual_km !== null && draft.annual_km !== "") {
       inputAnnualKm.value = formatThousand(draft.annual_km);
@@ -1081,6 +1110,7 @@
   function hasAnyValue(draft) {
     const p = draft.priorities || {};
     return (
+      !!draft.budget_unlimited ||
       draft.budget_max_try != null ||
       draft.budget_min_try != null ||
       draft.usage_type != null ||
@@ -1118,7 +1148,7 @@
     ftCardEmpty.hidden = hasAnyValue(d);
     ftCardBody.replaceChildren();
 
-    ftAddRow(ftCardBody, "survey.summary.budget_max", d.budget_max_try != null ? formatTRY(d.budget_max_try) : notSpecified);
+    ftAddRow(ftCardBody, "survey.summary.budget_max", budgetMaxText(d, notSpecified));
     ftAddRow(ftCardBody, "survey.summary.budget_min", d.budget_min_try != null ? formatTRY(d.budget_min_try) : notSpecified);
     ftAddRow(ftCardBody, "survey.summary.usage_type", d.usage_type ? labelFor(USAGE_KEYS, d.usage_type) : notSpecified);
     ftAddRow(ftCardBody, "survey.summary.annual_km", d.annual_km ? t("survey.summary.km_value", { n: fmtNum(d.annual_km) }) : notSpecified);
@@ -1127,7 +1157,7 @@
     ftAddRow(ftCardBody, "survey.summary.body_types", d.body_types.length ? d.body_types.map((b) => labelFor(BODY_KEYS, b)).join(", ") : anyValue);
     ftAddRow(ftCardBody, "survey.summary.min_seats", d.min_seats ? t("survey.summary.min_seats_value", { n: fmtNum(d.min_seats) }) : anyValue);
 
-    // Only priorities that differ from the default are worth showing.
+    // All five are shown, so "Orta" and "Önemsiz" are visible choices too.
     const prioLabels = {
       fuel_economy: "survey.summary.prio_fuel",
       interior_space: "survey.summary.prio_space",
@@ -1136,8 +1166,8 @@
       safety: "survey.summary.prio_safety",
     };
     Object.keys(prioLabels).forEach((field) => {
-      const level = (d.priorities || {})[field];
-      if (level && level !== "medium") ftAddRow(ftCardBody, prioLabels[field], labelFor(PRIO_KEYS, level));
+      const level = (d.priorities || {})[field] || "medium";
+      ftAddRow(ftCardBody, prioLabels[field], labelFor(PRIO_KEYS, level));
     });
   }
 
@@ -1357,7 +1387,8 @@
   function ftPayload(d) {
     const nz = (v) => (v === undefined ? null : v);
     return {
-      budget_max_try: d.budget_max_try,
+      budget_unlimited: !!d.budget_unlimited,
+      budget_max_try: nz(d.budget_max_try),
       budget_min_try: nz(d.budget_min_try),
       usage_type: nz(d.usage_type),
       annual_km: nz(d.annual_km),
@@ -1388,7 +1419,9 @@
       }
     };
 
-    if (d.budget_max_try == null) fail("budget_max_try", "survey.error.budget_max_required");
+    if (d.budget_unlimited) {
+      // No limit: there is no maximum to check.
+    } else if (d.budget_max_try == null) fail("budget_max_try", "survey.error.budget_max_required");
     else if (d.budget_max_try <= 0) fail("budget_max_try", "survey.error.budget_max_positive");
     if (d.annual_km != null && (d.annual_km < 1000 || d.annual_km > 200000)) {
       fail("annual_km", "survey.error.annual_km_range", { min: 1000, max: 200000 });
@@ -1398,7 +1431,8 @@
       if (input) input.focus();
       return false;
     }
-    return d.budget_max_try != null && d.budget_max_try > 0 && !ftCurrentAlert;
+    const budgetOk = d.budget_unlimited || (d.budget_max_try != null && d.budget_max_try > 0);
+    return budgetOk && !ftCurrentAlert;
   }
 
   async function confirmFreeText() {
@@ -1462,6 +1496,7 @@
     if (!ft.result) return;
     const d = ftPayload(ftMergedDraft());
     applyDraft({
+      budget_unlimited: d.budget_unlimited,
       budget_max_try: d.budget_max_try,
       budget_min_try: d.budget_min_try,
       usage_type: d.usage_type || "",

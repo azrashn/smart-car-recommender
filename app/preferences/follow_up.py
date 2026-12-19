@@ -116,6 +116,8 @@ def build_follow_up_questions(
         value = getattr(draft, field)
         if value is not None and value != []:
             continue
+        if field == "budget_max_try" and draft.budget_unlimited:
+            continue
         questions.append(
             FollowUpQuestion(
                 field=field,
