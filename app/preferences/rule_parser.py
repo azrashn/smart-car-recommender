@@ -475,8 +475,9 @@ _TRANSMISSION_INDIFFERENT_RE = re.compile(
 # Negation right after the term ("olmasin", "istemiyorum", "degil", "haric") — at most
 # two filler words in between, so "otomatik olsun, bagaj onemli degil" is not negated.
 _NEGATION_WORD = (
-    r"(?:olmasin\w*|olmamali\w*|olmayan|olmayacak|istemiyor\w*|istemem|degil|haric"
-    r"|disinda)\b"
+    r"(?:olmasin\w*|olmamali\w*|olmayan|olmayacak|olmaz|istemiyor\w*|istemem|istemeyiz"
+    r"|sevmiyor\w*|sevmem|hoslanmiyor\w*|hoslanmam|tercih\s+etmiyor\w*|tercih\s+etmem"
+    r"|dusunmuyor\w*|almam|almayacagim|degil|haric|disinda)\b"
 )
 _FILLER = (
     r"(?:vites\w*|arac\w*|araba\w*|motor\w*|yakit\w*|olarak|bir|de|da|ise"
@@ -486,12 +487,17 @@ _NEGATED_AFTER_RE = re.compile(rf"^\s*(?:{_FILLER}\s+){{0,2}}" + _NEGATION_WORD)
 # "otomatik sart degil", "SUV olmasa da olur": neither wanted nor rejected.
 _OPTIONAL_AFTER_RE = re.compile(
     r"^(?:\s+(?:vites\w*|arac\w*|araba\w*|motor\w*|yakit\w*|olmasi|olmasina|bir|de|da"
-    r"|cok|pek|o\s+kadar))*\s+(?:sart\s+degil|onemli\s+degil|onemsiz|gerek\s+yok"
-    r"|olmasa\s+da\s+olur|umurumda\s+degil)\b"
+    r"|cok|pek|o\s+kadar))*\s+(?:sart\s+degil|onemli\s+degil|onemsiz|onemi\s+yok|gerek\s+yok"
+    r"|gerekli\s+degil|gerekmiyor|gerekmez|lazim\s+degil|sorun\s+degil|sorun\s+olmaz"
+    r"|olmasa\s+da\s+(?:olur|olabilir|idare\s+eder|yeter)|umurumda\s+degil)\b"
 )
 # Negation right before the term ("no manual", "not automatic", "non-automatic").
+_ENGLISH_REJECT = (
+    r"no|not|without|never|avoid|hate|except|excluding|don\s+t\s+want|dont\s+want"
+    r"|do\s+not\s+want|don\s+t\s+like|dont\s+like|not\s+interested\s+in"
+)
 _NEGATED_BEFORE_RE = re.compile(
-    r"\b(?:no|not|without|never|avoid|hate|except|excluding)\s+(?:a\s+|an\s+|the\s+)?$"
+    rf"\b(?:{_ENGLISH_REJECT})\s+(?:a\s+|an\s+|the\s+)?$"
     r"|\bnon-?$"
 )
 # List-aware variants for fuel / body type lists, where one negation covers several
@@ -502,7 +508,7 @@ _NEGATED_AFTER_LIST_RE = re.compile(
     rf"\s*(?:{_FILLER}\s+){{0,2}}" + _NEGATION_WORD
 )
 _NEGATED_BEFORE_LIST_RE = re.compile(
-    r"\b(?:no|not|without|never|avoid|hate|except|excluding)\s+(?:a\s+|an\s+|the\s+)?"
+    rf"\b(?:{_ENGLISH_REJECT})\s+(?:a\s+|an\s+|the\s+)?"
     rf"(?:[a-z]+\s+{_LIST_JOINER}\s+)*$|\bnon-?$"
 )
 
@@ -763,12 +769,36 @@ _PRIORITY_TERMS: dict[str, re.Pattern[str]] = {
 }
 
 _CLAUSE_SPLIT_RE = re.compile(r"\s*(?:(?<!\d)[.,]|[.,](?!\d)|\b(?:ama|fakat|but|however)\b)\s*")
-_INDIFFERENT_CORE = (
-    r"(?:onemli\s+degil|onemsiz|umurumda\s+degil|umursam\w*|onemsemiyor\w*|onemsemem"
-    r"|fark\s*etmez|farki\s+yok|(?:gerek|sart)\s+(?:yok|degil)|olmasa\s+da\s+olur"
-    r"|istemiyor\w*|istemem|not\s+important|unimportant|irrelevant"
-    r"|doesn\s+t\s+matter|does\s+not\s+matter|not\s+a\s+priority|no\s+priority)"
-)
+# "Not important / not wanted", one phrase per entry (folded text), said AFTER the
+# criterion. Add new wordings here.
+_INDIFFERENT_PHRASES = (
+    # onemli / onem
+    r"onemli\s+degil", r"onemsiz", r"onemsemiyor\w*", r"onemsemem", r"onemi\s+yok",
+    r"onem\s+vermiyor\w*", r"onem\s+vermem", r"onemli\s+bulmuyor\w*", r"muhim\s+degil",
+    r"oncelik\s+degil", r"onceligim\s+degil",
+    # umursamamak
+    r"umurumda\s+degil", r"umursam\w*", r"takmiyor\w*", r"takmam", r"bakmiyor\w*",
+    r"bakmam", r"ilgilenmiyor\w*", r"ilgilendirmiyor\w*", r"ilgilendirmez",
+    r"derdim\s+degil", r"derdinde\s+degil\w*", r"pesinde\s+degil\w*",
+    r"merakli(?:si)?\s+degil\w*", r"bos\s*ver\w*",
+    # fark / sorun
+    r"fark\s*etmez", r"fark\s*etmiyor", r"farki\s+yok", r"sorun\s+degil",
+    r"sorun\s+olmaz", r"dert\s+degil",
+    # gerek / sart / ihtiyac
+    r"gerek\s+yok", r"gerek\s+degil", r"sart\s+yok", r"sart\s+degil", r"gerekli\s+degil",
+    r"gerekmiyor", r"gerekmez", r"lazim\s+degil", r"ihtiyac(?:im|imiz)?\s+yok",
+    r"beklentim\s+yok", r"olmasa\s+da\s+(?:olur|olabilir|idare\s+eder|yeter)",
+    # istememek
+    r"istemiyor\w*", r"istemem", r"istemeyiz", r"aramiyor\w*", r"beklemiyor\w*",
+    r"dusunmuyor\w*", r"sevmiyor\w*", r"sevmem", r"hoslanmiyor\w*", r"hoslanmam",
+    r"tercih\s+etmiyor\w*", r"tercih\s+etmem", r"almam", r"almayacagim",
+    # English
+    r"not\s+(?:that\s+|very\s+|really\s+)?important", r"unimportant", r"irrelevant",
+    r"doesn\s+t\s+matter", r"does\s+not\s+matter", r"not\s+a\s+priority", r"no\s+priority",
+    r"not\s+needed", r"not\s+necessary", r"not\s+required", r"not\s+a\s+concern",
+    r"not\s+a\s+big\s+deal", r"no\s+big\s+deal",
+)  # fmt: skip
+_INDIFFERENT_CORE = "(?:" + "|".join(_INDIFFERENT_PHRASES) + ")"
 _INDIFFERENT_RE = re.compile(rf"\b{_INDIFFERENT_CORE}\b")
 # Words that only count when they are ruled out ("fiyat onemsiz", "yakit onemli degil").
 _RULED_OUT_ONLY_TERMS: dict[str, re.Pattern[str]] = {
@@ -781,15 +811,21 @@ _MAX_GAP_WORDS = 3
 # sentence asks FOR the criterion ("guvenlikten odun vermek istemiyorum").
 _GAP_STOP_RE = re.compile(
     r"\b(?:olsun|olmali|istiyorum|ariyorum|lazim|odun|taviz|vazgec\w*|kaybet\w*"
-    r"|kucuk|dar|yavas|zayif|dusuk|yetersiz|pahali|benzin\w*|dizel\w*|mazot\w*|hibrit\w*"
+    r"|kucuk|dar|yavas|zayif|dusuk|yetersiz|pahali|olmayan\w*|olmazsa|olmadan|benzin\w*|dizel\w*|mazot\w*|hibrit\w*"
     r"|elektrik\w*|suv\w*|sedan\w*|hatchback\w*|wagon\w*|mpv|otomatik\w*|manuel\w*)\b"
 )
 # "kucuk bagaj istemiyorum" rejects a SMALL boot, so the criterion still matters.
 _DIMINISHED_BEFORE_RE = re.compile(r"\b(?:kucuk|dar|yavas|zayif|dusuk|yetersiz|az)\s+(?:bir\s+)?$")
 _LIST_WORDS = frozenset({"ve", "veya", "and", "or"})
+# English puts these BEFORE the criterion.
+_INDIFFERENT_BEFORE_PHRASES = (
+    r"don\s+t\s+care", r"dont\s+care", r"do\s+not\s+care", r"couldn\s+t\s+care\s+less",
+    r"no\s+need\s+for", r"don\s+t\s+need", r"dont\s+need", r"do\s+not\s+need",
+    r"don\s+t\s+want", r"dont\s+want", r"do\s+not\s+want", r"not\s+looking\s+for",
+    r"not\s+interested\s+in", r"not\s+(?:very\s+|that\s+)?(?:worried|concerned|bothered|fussed)",
+)  # fmt: skip
 _INDIFFERENT_BEFORE_RE = re.compile(
-    r"\b(?:don\s+t\s+care|dont\s+care|do\s+not\s+care|no\s+need\s+for"
-    r"|not\s+(?:very\s+|that\s+)?(?:worried|concerned))\s+(?:about\s+|for\s+|with\s+)?"
+    rf"\b(?:{'|'.join(_INDIFFERENT_BEFORE_PHRASES)})\s+(?:about\s+|for\s+|with\s+|in\s+)?"
     r"(?:(?:the|a|an|any|good|great)\s+)?(?:\w+\s+(?:and|or)\s+)*$"
 )
 

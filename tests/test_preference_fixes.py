@@ -297,3 +297,66 @@ def test_free_text_card_shows_every_priority():
     assert '(d.priorities || {})[field] || "medium"' in card
     for field in ScoringPriorities.model_fields:
         assert f"{field}:" in card
+
+
+# ---------------------------------------------------------------------------
+# Wider "not important / not wanted" vocabulary
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "önemli değil", "önemsiz", "önemsemiyoruz", "önemi yok", "önem vermiyorum",
+        "önemli bulmuyorum", "mühim değil", "öncelik değil", "umurumda değil",
+        "takmıyorum", "beni ilgilendirmiyor", "derdim değil", "peşinde değilim",
+        "boşver", "fark etmiyor", "sorun değil", "sorun olmaz", "dert değil",
+        "gerekli değil", "gerekmiyor", "lazım değil", "ihtiyacım yok", "beklentim yok",
+        "olmasa da idare eder", "istemiyoruz", "aramıyorum", "beklemiyorum",
+        "düşünmüyorum", "sevmiyorum", "hoşlanmıyorum", "tercih etmiyorum",
+    ],
+)  # fmt: skip
+def test_indifference_wordings(phrase):
+    assert parsed(f"güvenlik {phrase}")["priorities"]["safety"] == "none"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "safety is not necessary", "safety is not that important", "I don't need safety",
+        "not interested in safety", "safety is no big deal",
+    ],
+)  # fmt: skip
+def test_english_indifference_wordings(text):
+    assert parsed(text)["priorities"]["safety"] == "none"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "güvenli olmayan araba almam",
+        "güvenlik olmazsa olmaz",
+        "güvenli olmazsa almam",
+        "güvenlik olmadan olmaz",
+        "güvenlikten vazgeçmem",
+        "I don't want to compromise on safety",
+    ],
+)
+def test_wordings_that_still_ask_for_the_criterion(text):
+    assert parsed(text)["priorities"]["safety"] == "high"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "dizel olmaz", "dizel sevmiyorum", "dizel tercih etmiyorum", "dizel düşünmüyorum",
+        "dizel almam", "I don't want diesel", "I don't like diesel",
+    ],
+)  # fmt: skip
+def test_rejection_wordings_filter_the_fuel(text):
+    assert parsed(text)["fuel_types"] == ["petrol", "hybrid", "electric"]
+
+
+def test_must_have_is_not_a_rejection():
+    assert parsed("otomatik olmazsa olmaz")["transmission"] == "automatic"
+    assert parsed("dizel de sorun değil")["fuel_types"] == []
