@@ -544,6 +544,29 @@ The engine reads:
       "strengths": ["Düşük yakıt tüketimi (4.5 L/100km)", "5 yıldızlı Euro NCAP"],
       "weaknesses": ["Ortalama bagaj hacmi (471 L)"],
       "explanation": "Toyota Corolla Hybrid, önceliklerinize en uygun dengeli seçenektir.",
+      "estimated_annual_cost_try": 31500.0,
+      "scored_criteria_count": 5,
+      "total_criteria_count": 5,
+      "cost_per_100km_try": 307.94
+    }
+  ],
+  "all_matches": [
+    {
+      "rank": 1,
+      "vehicle_id": 3,
+      "brand": "Toyota",
+      "model": "Corolla",
+      "variant": "1.8 Hybrid Dream",
+      "year": 2024,
+      "price_try": 1820000,
+      "body_type": "sedan",
+      "fuel_type": "hybrid",
+      "transmission": "automatic",
+      "power_hp": 140,
+      "score": 86.4,
+      "scored_criteria_count": 5,
+      "total_criteria_count": 5,
+      "cost_per_100km_try": 307.94,
       "estimated_annual_cost_try": 31500.0
     }
   ],
@@ -561,6 +584,11 @@ The engine reads:
   }
 }
 ```
+
+> **Note on `recommendations` vs `all_matches`:**
+> - `recommendations` contains up to 5 **model-diverse** cards (at most one highest-scoring variant per `(brand, model)`), re-numbered `rank: 1..5`.
+> - `all_matches` contains every matching variant in overall ranked order (`rank: 1..total_matches`) with `cost_per_100km_try` and `estimated_annual_cost_try` for expandable lists and UI sorting (`FR-12`). Always correlate items across the two arrays by `vehicle_id`, not by `rank`.
+> - `scored_criteria_count` / `total_criteria_count` count only active (non-zero weight) criteria with available data; missing sub-scores remain `null` in `score_breakdown` (`NFR-04`) while contributing a neutral `50.0` to `score`.
 
 ### Response `200 OK` — `ConflictReport` (no matches) — DRAFT
 
