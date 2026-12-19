@@ -1157,7 +1157,7 @@
     ftAddRow(ftCardBody, "survey.summary.body_types", d.body_types.length ? d.body_types.map((b) => labelFor(BODY_KEYS, b)).join(", ") : anyValue);
     ftAddRow(ftCardBody, "survey.summary.min_seats", d.min_seats ? t("survey.summary.min_seats_value", { n: fmtNum(d.min_seats) }) : anyValue);
 
-    // Only priorities that differ from the default are worth showing.
+    // All five are shown, so "Orta" and "Önemsiz" are visible choices too.
     const prioLabels = {
       fuel_economy: "survey.summary.prio_fuel",
       interior_space: "survey.summary.prio_space",
@@ -1166,8 +1166,8 @@
       safety: "survey.summary.prio_safety",
     };
     Object.keys(prioLabels).forEach((field) => {
-      const level = (d.priorities || {})[field];
-      if (level && level !== "medium") ftAddRow(ftCardBody, prioLabels[field], labelFor(PRIO_KEYS, level));
+      const level = (d.priorities || {})[field] || "medium";
+      ftAddRow(ftCardBody, prioLabels[field], labelFor(PRIO_KEYS, level));
     });
   }
 

@@ -282,3 +282,17 @@ def test_unlimited_budget_is_not_asked_again():
     data = client.post("/api/preferences/text", json={"text": "bütçe sınırım yok"}).json()
     assert data["missing_fields"] == []
     assert "budget_max_try" not in [q["field"] for q in data["follow_up_questions"]]
+
+
+# ---------------------------------------------------------------------------
+# 6. The free-text card lists all five priorities
+# ---------------------------------------------------------------------------
+
+
+def test_free_text_card_shows_every_priority():
+    script = (Path(STATIC_DIR) / "js" / "survey.js").read_text(encoding="utf-8")
+    card = script[script.index("function renderFtCard") : script.index("// --- follow-up")]
+    assert 'level !== "medium"' not in card
+    assert '(d.priorities || {})[field] || "medium"' in card
+    for field in ScoringPriorities.model_fields:
+        assert f"{field}:" in card
