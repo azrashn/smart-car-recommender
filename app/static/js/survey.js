@@ -696,6 +696,7 @@
   };
 
   const PRIO_KEYS = {
+    none: "survey.summary.prio_none",
     low: "survey.summary.prio_low",
     medium: "survey.summary.prio_medium",
     high: "survey.summary.prio_high",

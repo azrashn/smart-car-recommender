@@ -375,6 +375,7 @@
         "desc": "Düşük tüketim ve yüksek enerji verimliliği.",
         "group_label": "Yakıt ekonomisi önceliği"
       },
+      "none": "Önemsiz",
       "low": "Düşük",
       "medium": "Orta",
       "high": "Yüksek",
@@ -426,6 +427,7 @@
       "any": "Fark etmez",
       "min_seats_value": "En az {n} koltuk",
       "km_value": "{n} km",
+      "prio_none": "Önemsiz (0)",
       "prio_low": "Düşük (1)",
       "prio_medium": "Orta (2)",
       "prio_high": "Yüksek (3)"

@@ -57,25 +57,31 @@ class UsageType(str, Enum):
 class Priority(str, Enum):
     """Importance level for a scoring criterion.
 
-    Maps to weights used by M3: low → 1, medium → 2, high → 3.
+    Maps to weights used by M3: none → 0, low → 1, medium → 2, high → 3.
+    ``none`` means "not important": the criterion does not count.
     """
 
+    none = "none"
     low = "low"
     medium = "medium"
     high = "high"
 
 
 def priority_weight(p: Priority) -> int:
-    """Return the numeric weight (1/2/3) for a Priority level.
+    """Return the numeric weight (0/1/2/3) for a Priority level.
 
     Scoring logic lives in M3; this helper only converts the enum value.
 
+    >>> priority_weight(Priority.none)
+    0
     >>> priority_weight(Priority.low)
     1
+    >>> priority_weight(Priority.medium)
+    2
     >>> priority_weight(Priority.high)
     3
     """
-    _map = {Priority.low: 1, Priority.medium: 2, Priority.high: 3}
+    _map = {Priority.none: 0, Priority.low: 1, Priority.medium: 2, Priority.high: 3}
     return _map[p]
 
 
@@ -212,9 +218,9 @@ class PreferenceDraft(BaseModel):
     priorities: ScoringPriorities = Field(
         default_factory=ScoringPriorities,
         description=(
-            "Per-criterion importance levels (low / medium / high). "
+            "Per-criterion importance levels (none / low / medium / high). "
             "Defaults to medium for all criteria. "
-            "Call priorities.weights() to get the {criterion: 1|2|3} dict for M3."
+            "Call priorities.weights() to get the {criterion: 0|1|2|3} dict for M3."
         ),
     )
 
