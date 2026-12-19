@@ -1,7 +1,6 @@
 /* AutoMatch - Compare page (T45). Only base.css tokens; single 600px breakpoint. */
 .compare-page [hidden] { display: none !important; }
-.compare-page { padding-top: var(--space-4); padding-bottom: var(--space-5); }
-.compare-title { margin: 0 0 var(--space-2); font-size: var(--font-size-xl); }
+.compare-page { padding-bottom: var(--space-6); }
 .compare-muted { margin: 0 0 var(--space-3); color: var(--color-text-muted); }
 .compare-alert-text { margin: 0; }
 .compare-empty-text { margin: 0 0 var(--space-3); }
@@ -10,17 +9,27 @@
 .compare-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); }
 .compare-form-field { flex: 1 1 16rem; margin-bottom: 0; }
 
+/* Scrolls inside its own box so the vehicle headings (thead) stay visible while reading rows. */
 .compare-table-wrap {
-  overflow-x: auto; max-width: 100%; margin-bottom: var(--space-4);
-  background-color: var(--color-surface); border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg); box-shadow: var(--shadow-sm);
+  overflow: auto; max-width: 100%; max-height: 78vh; margin-bottom: var(--space-5);
+  background-color: var(--color-surface); border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-md);
 }
-.compare-table { width: 100%; min-width: 36rem; border-collapse: collapse; }
+.compare-table { width: 100%; min-width: 36rem; border-collapse: separate; border-spacing: 0; }
 .compare-table th, .compare-table td {
   padding: 0.75rem var(--space-3); text-align: left; vertical-align: top;
   border-bottom: 1px solid var(--color-border-subtle);
 }
-.compare-table thead th { background-color: var(--color-hover-bg); font-weight: 700; }
+.compare-table thead th {
+  position: sticky; top: 0; z-index: 2; font-size: var(--font-size-lg);
+  color: var(--color-dark-text); background-color: var(--color-dark); font-weight: 800;
+}
+.compare-table thead .compare-variant { color: var(--color-dark-muted); }
+.compare-table .compare-group th {
+  padding-top: var(--space-4); font-size: var(--font-size-sm); font-weight: 800; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--color-primary); background-color: var(--color-background);
+  border-bottom: 2px solid var(--color-text);
+}
 .compare-table tbody th { width: 13rem; font-weight: 600; color: var(--color-text-muted); }
 .compare-table tbody tr:last-child th, .compare-table tbody tr:last-child td { border-bottom: 0; }
 .compare-variant, .compare-note { display: block; font-size: var(--font-size-sm); font-weight: 400; color: var(--color-text-muted); }
@@ -28,21 +37,30 @@
 .compare-sources { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .compare-sources a { color: var(--color-primary); }
 
-.compare-table .is-best { background-color: var(--color-success-bg); font-weight: 600; }
+/* Best value: tinted cell + labelled badge with a check icon (never colour alone). */
+.compare-table .is-best { background-color: var(--color-success-bg); font-weight: 700; }
 .best-badge {
   display: inline-block; margin-left: var(--space-1); padding: 0 var(--space-2);
-  font-size: var(--font-size-sm); font-weight: 600; color: var(--color-success);
-  border: 1px solid var(--color-success); border-radius: var(--radius-md);
+  font-size: var(--font-size-sm); font-weight: 700; color: var(--color-success);
+  border: 1px solid var(--color-success); border-radius: 999px; white-space: nowrap;
 }
+.best-badge::before { content: "\2713\00a0"; }
 
 .compare-charts { margin-bottom: var(--space-4); }
-.compare-section-title { margin: 0 0 var(--space-3); }
+.compare-section-title { margin: 0 0 var(--space-3); font-size: var(--font-size-xl); font-weight: 800; }
 .compare-charts-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
 .compare-chart { margin: 0; }
 .compare-chart-box { position: relative; height: 260px; }
 .compare-chart-missing { margin: var(--space-2) 0 0; padding-left: var(--space-4); font-size: var(--font-size-sm); color: var(--color-text-muted); }
 .compare-assumptions-list { margin: 0; padding-left: var(--space-4); }
 .compare-assumptions-list li { margin-bottom: var(--space-1); }
+
+/* Wide screens need no horizontal scroll: let the page scroll and keep the vehicle headings
+   pinned under the site header. (overflow: clip still rounds the corners and keeps sticky working.) */
+@media (min-width: 701px) {
+  .compare-table-wrap { overflow: clip; max-height: none; }
+  .compare-table thead th { top: 4.1rem; }
+}
 
 @media (max-width: 600px) {
   .compare-form .btn { width: 100%; }
@@ -54,6 +72,6 @@
     background-color: var(--color-surface); font-size: var(--font-size-sm);
     box-shadow: 1px 0 0 var(--color-border-subtle);
   }
-  .compare-table thead th:first-child { position: sticky; left: 0; z-index: 1; }
+  .compare-table thead th:first-child { position: sticky; left: 0; z-index: 3; }
   .compare-charts-grid { grid-template-columns: 1fr; }
 }

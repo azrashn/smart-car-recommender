@@ -10,33 +10,110 @@
 <body>
   <header class="site-header" data-site-nav></header>
 
-  <main class="container">
+  <main id="main">
     <section class="hero" aria-labelledby="heroTitle">
-      <h1 id="heroTitle" class="hero-title" data-i18n="index.title">AutoMatch</h1>
-      <p class="hero-subtitle" data-i18n="index.subtitle">İhtiyacınıza uyan aracı, neden uyduğunu görerek bulun.</p>
-      <div class="hero-actions">
-        <a href="survey.html" class="btn btn-primary" data-i18n="index.startSurvey">Ankete başla</a>
-        <a href="catalog.html" class="btn btn-secondary" data-i18n="index.browseCatalog">Kataloğa göz at</a>
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow hero-eyebrow" data-i18n="index.eyebrow">Türkiye pazarı için araç öneri rehberi</p>
+          <h1 id="heroTitle" class="hero-title" data-i18n="index.headline">İhtiyacınızla başlayın, doğru araca kendiniz karar verin.</h1>
+          <p class="hero-subtitle" data-i18n="index.subtitle">İhtiyacınıza uyan aracı, neden uyduğunu görerek bulun.</p>
+          <div class="hero-actions">
+            <a href="survey.html" class="btn btn-accent btn-lg" data-i18n="index.startSurvey">Ankete başla</a>
+            <a href="catalog.html" class="btn btn-ghost btn-lg" data-i18n="index.browseCatalog">Kataloğa göz at</a>
+          </div>
+          <p class="hero-note" data-i18n="index.heroNote">Kayıt yok, hesap yok. Beş kısa adımda bütçenizi, kullanımınızı ve önceliklerinizi belirlersiniz.</p>
+        </div>
+
+        <!-- Decorative: real manufacturer photo + sample match card (illustrative values). -->
+        <div class="hero-visual" aria-hidden="true">
+          <div class="hero-photo"><img src="img/cars/toyota-yaris-cross.jpg" alt="" width="800" height="533" fetchpriority="high"></div>
+          <div class="hero-match">
+            <p class="hero-match-label" data-i18n="index.heroCard.label">Örnek eşleşme</p>
+            <p class="hero-match-name" data-i18n="index.heroCard.name">Kompakt hibrit SUV</p>
+            <div class="hero-match-score"><span data-i18n="index.heroCard.fit">Uyum</span> <strong>86/100</strong></div>
+            <div class="hero-match-bar"><span style="width: 86%"></span></div>
+            <p class="hero-match-reason" data-i18n="index.heroCard.reason">Bütçeniz ve yıllık km'nize göre düşük yakıt maliyeti</p>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section class="feature-list">
-      <article class="card">
-        <h2 class="card-title" data-i18n="index.features.1.title">Gerekçeli öneriler</h2>
-        <p class="card-subtitle" data-i18n="index.features.1.desc">Her aracın neden önerildiğini güçlü ve zayıf yönleriyle birlikte görürsünüz.</p>
-      </article>
-      <article class="card">
-        <h2 class="card-title" data-i18n="index.features.2.title">Scenario Lab</h2>
-        <p class="card-subtitle" data-i18n="index.features.2.desc">Yıllık km, yakıt fiyatı ya da önceliklerinizi değiştirin; sıralama yeniden hesaplanır.</p>
-      </article>
-      <article class="card">
-        <h2 class="card-title" data-i18n="index.features.3.title">Şeffaf veri</h2>
-        <p class="card-subtitle" data-i18n="index.features.3.desc">Her araçta verinin kaynağı ve son kontrol tarihi yer alır.</p>
-      </article>
+    <section class="container stats" aria-label="AutoMatch" data-stats hidden>
+      <dl class="stats-list">
+        <div class="stat"><dt data-i18n="index.stats.models">Model</dt><dd data-stat="models"></dd></div>
+        <div class="stat"><dt data-i18n="index.stats.variants">Versiyon</dt><dd data-stat="variants"></dd></div>
+        <div class="stat"><dt data-i18n="index.stats.brands">Marka</dt><dd data-stat="brands"></dd></div>
+      </dl>
+    </section>
+
+    <section class="container showcase" aria-labelledby="showcaseTitle" data-showcase hidden>
+      <div class="showcase-head">
+        <div>
+          <h2 id="showcaseTitle" class="section-title" data-i18n="index.showcase.title">Katalogdan örnekler</h2>
+          <p class="showcase-sub" data-i18n="index.showcase.subtitle">Her model için üretici basın görseli ve kaynaklı veri.</p>
+        </div>
+        <a href="catalog.html" class="btn btn-secondary" data-i18n="index.showcase.all">Tüm kataloğu gör</a>
+      </div>
+      <ul class="showcase-grid" data-showcase-grid></ul>
+    </section>
+
+    <section class="container how" aria-labelledby="howTitle">
+      <h2 id="howTitle" class="section-title" data-i18n="index.how.title">Nasıl çalışır?</h2>
+      <ol class="how-steps">
+        <li class="how-step">
+          <span class="how-num" aria-hidden="true">1</span>
+          <h3 data-i18n="index.how.1.title">İhtiyacınızı anlatın</h3>
+          <p data-i18n="index.how.1.desc">Bütçe, kullanım, vites, yakıt ve öncelikleri form ile ya da kendi cümlelerinizle girin.</p>
+        </li>
+        <li class="how-step">
+          <span class="how-num" aria-hidden="true">2</span>
+          <h3 data-i18n="index.how.2.title">Gerekçeli eşleşmeleri görün</h3>
+          <p data-i18n="index.how.2.desc">Her öneri skorla, güçlü-zayıf yönleriyle ve yıllık enerji maliyetiyle gelir.</p>
+        </li>
+        <li class="how-step">
+          <span class="how-num" aria-hidden="true">3</span>
+          <h3 data-i18n="index.how.3.title">Karşılaştırın, senaryoyu deneyin</h3>
+          <p data-i18n="index.how.3.desc">Araçları yan yana koyun; yakıt fiyatını ya da yıllık km'yi değiştirip sıralamayı izleyin.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="features" aria-labelledby="featuresTitle">
+      <div class="container">
+        <h2 id="featuresTitle" class="section-title" data-i18n="index.featuresTitle">Neden AutoMatch?</h2>
+        <div class="feature-list">
+          <article class="feature feature-reasons">
+            <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <h3 class="feature-title" data-i18n="index.features.1.title">Gerekçeli öneriler</h3>
+            <p data-i18n="index.features.1.desc">Her aracın neden önerildiğini güçlü ve zayıf yönleriyle birlikte görürsünüz.</p>
+          </article>
+          <article class="feature feature-lab">
+            <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8h10M18 8h2M4 16h2M10 16h10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="8" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="8" cy="16" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>
+            <h3 class="feature-title" data-i18n="index.features.2.title">Scenario Lab</h3>
+            <p data-i18n="index.features.2.desc">Yıllık km, yakıt fiyatı ya da önceliklerinizi değiştirin; sıralama yeniden hesaplanır.</p>
+          </article>
+          <article class="feature feature-data">
+            <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4h9l3 3v13H6z M9 11h6M9 15h6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <h3 class="feature-title" data-i18n="index.features.3.title">Şeffaf veri</h3>
+            <p data-i18n="index.features.3.desc">Her araçta verinin kaynağı ve son kontrol tarihi yer alır.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="container cta" aria-labelledby="ctaTitle">
+      <div class="cta-panel">
+        <div>
+          <h2 id="ctaTitle" class="cta-title" data-i18n="index.cta.title">Hazırsanız, birkaç dakikanızı ayırın.</h2>
+          <p class="cta-desc" data-i18n="index.cta.desc">Tercihlerinizi her adımda düzenleyebilir, sonunda özetle onaylayabilirsiniz.</p>
+        </div>
+        <a href="survey.html" class="btn btn-accent btn-lg" data-i18n="index.startSurvey">Ankete başla</a>
+      </div>
     </section>
   </main>
 
   <script src="js/i18n.js"></script>
   <script src="js/nav.js"></script>
+  <script src="js/index.js"></script>
 </body>
 </html>

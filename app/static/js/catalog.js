@@ -180,9 +180,19 @@
     return filters;
   }
 
+  function syncBodyChips() {
+    var current = byId("filterBody").value;
+    document.querySelectorAll("#bodyChips .body-chip").forEach(function (chip) {
+      var on = chip.getAttribute("data-body") === current;
+      chip.classList.toggle("is-active", on);
+      chip.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
   function fillForm(filters) {
     var form = byId("filterForm");
     FILTERS.forEach(function (name) { form.elements[name].value = filters[name] || ""; });
+    syncBodyChips();
   }
 
   var PRICE_ERRORS = {
@@ -293,10 +303,48 @@
     button.setAttribute("aria-describedby", titleId);
     button.addEventListener("click", function () { openDetail(vehicle.id, button); });
 
-    card.append(title, el("p", "catalog-card-variant", vehicle.variant + " · " + vehicle.year),
+    card.append(silhouette(vehicle), title,
+      el("p", "catalog-card-variant", vehicle.variant + " · " + vehicle.year),
       tags, priceValue, priceLabel, specs, button);
     item.appendChild(card);
     return item;
+  }
+
+  // Optional licensed photos: img/cars/manifest.json maps "brand-model" -> {file, credit}.
+  // Without a manifest entry the SVG silhouette is shown, and no image request is made.
+  var imageManifest = {};
+  var manifestReady = fetch("img/cars/manifest.json", { headers: { Accept: "application/json" } })
+    .then(function (response) { return response.ok ? response.json() : null; })
+    .then(function (data) { if (data && data.images && typeof data.images === "object") imageManifest = data.images; })
+    .catch(function () {});
+
+  function modelSlug(vehicle) {
+    return (vehicle.brand + " " + vehicle.model).toLowerCase().replace(/\u0131/g, "i")
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  }
+
+  function vehiclePhoto(vehicle) {
+    var entry = imageManifest[modelSlug(vehicle)];
+    return entry && typeof entry.file === "string" && /^[\w.-]+$/.test(entry.file) ? entry : null;
+  }
+
+  function silhouette(vehicle) {
+    var wrap = el("div", "catalog-silhouette");
+    var photo = vehiclePhoto(vehicle);
+    if (photo) {
+      var img = document.createElement("img");
+      img.className = "catalog-photo";
+      img.src = "img/cars/" + photo.file;
+      img.alt = ""; // decorative: the card heading already names the car
+      img.loading = "lazy";
+      img.addEventListener("error", function () { img.remove(); wrap.classList.remove("has-photo"); });
+      wrap.classList.add("has-photo");
+      wrap.appendChild(img);
+      if (hasText(photo.credit)) wrap.title = photo.credit;
+    }
+    // The illustration stays in the tile as the fallback if a photo is missing or fails to load.
+    wrap.appendChild(window.AutoMatchCarArt.create(vehicle));
+    return wrap;
   }
 
   function renderPager() {
@@ -313,6 +361,7 @@
     byId("catalogEmpty").hidden = true;
     setStatus("Araçlar yükleniyor...", "catalog.loading");
 
+    await manifestReady;
     try {
       var data = await getJson(listUrl(state.filters, state.page));
       state.total = isNumber(data.total) ? data.total : 0;
@@ -455,6 +504,14 @@
       event.preventDefault();
       applyFilters(formFilters());
     });
+    document.querySelectorAll("#bodyChips .body-chip").forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        byId("filterBody").value = chip.getAttribute("data-body");
+        syncBodyChips();
+        byId("filterForm").requestSubmit();
+      });
+    });
+    byId("filterBody").addEventListener("change", syncBodyChips);
     byId("resetButton").addEventListener("click", resetFilters);
     byId("emptyResetButton").addEventListener("click", resetFilters);
     byId("retryButton").addEventListener("click", loadList);

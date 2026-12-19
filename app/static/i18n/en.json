@@ -29,6 +29,45 @@
         "title": "Transparent data",
         "desc": "Every car shows its data source and the date it was last checked."
       }
+    },
+    "eyebrow": "A car recommendation guide for the Turkish market",
+    "headline": "Start with your needs, then decide on the right car yourself.",
+    "heroNote": "No sign-up, no account. Five short steps set your budget, usage and priorities.",
+    "heroCard": {
+      "label": "Sample match",
+      "name": "Compact hybrid SUV",
+      "fit": "Fit",
+      "reason": "Low running cost for your budget and yearly mileage"
+    },
+    "how": {
+      "title": "How it works",
+      "1": {
+        "title": "Describe your needs",
+        "desc": "Enter budget, usage, transmission, fuel and priorities with the form or in your own words."
+      },
+      "2": {
+        "title": "See matches with reasons",
+        "desc": "Every suggestion comes with a score, strengths, weaknesses and yearly energy cost."
+      },
+      "3": {
+        "title": "Compare and try scenarios",
+        "desc": "Put cars side by side; change fuel price or yearly km and watch the ranking move."
+      }
+    },
+    "featuresTitle": "Why AutoMatch?",
+    "cta": {
+      "title": "Ready? It takes a few minutes.",
+      "desc": "You can edit your answers at every step and confirm them in a summary."
+    },
+    "stats": {
+      "models": "Models",
+      "variants": "Variants",
+      "brands": "Brands"
+    },
+    "showcase": {
+      "title": "From the catalogue",
+      "subtitle": "Manufacturer press photo and sourced data for every model.",
+      "all": "Browse the full catalogue"
     }
   },
   "results": {
@@ -72,9 +111,10 @@
         "fuelTypes": "Fuel type",
         "bodyTypes": "Body type",
         "seatsMin": "Minimum seats"
-      }
-    }
-
+      },
+      "applyBudget": "Set budget to {value} TL and retry"
+    },
+    "eyebrow": "Your matches"
   },
   "compare": {
     "title": "Compare cars",
@@ -154,8 +194,14 @@
       "electricity": "Electricity price: {price}/kWh",
       "checked": "Fuel and electricity unit prices are sample values, checked on {date}.",
       "hybrid": "Hybrid costs are calculated with the petrol price."
+    },
+    "eyebrow": "Side by side",
+    "groups": {
+      "general": "General",
+      "price": "Price and cost",
+      "tech": "Technical specs",
+      "sources": "Sources"
     }
-
   },
   "scenario": {
     "page_title": "AutoMatch — Scenario Lab",
@@ -239,7 +285,8 @@
       "noData": "The calculation is not possible for a car without consumption data. No value is estimated.",
       "factNoData": "no data",
       "priceDifference": "Price difference"
-    }
+    },
+    "eyebrow": "What if?"
   },
   "survey": {
     "page_title": "AutoMatch — Car preference survey",
@@ -515,6 +562,10 @@
       "specSource": "Technical data:",
       "priceSource": "Price:",
       "missingNote": "Empty values were not published by the source, so they were not estimated."
+    },
+    "eyebrow": "All the data in one place",
+    "chips": {
+      "label": "Browse by body type"
     }
   }
 }

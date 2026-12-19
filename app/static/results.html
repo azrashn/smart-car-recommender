@@ -11,9 +11,12 @@
   <header class="site-header" data-site-nav></header>
 
   <!-- TODO(T15): i18n.js replaces the Turkish fallbacks via data-i18n. -->
-  <main class="container results-page">
-    <h1 id="resultsTitle" class="results-title" data-i18n="results.title">Sonuçlar</h1>
-    <p class="card-subtitle" data-i18n="results.subtitle">Tercihlerinize en uygun ilk 5 araç</p>
+  <main id="main" class="container results-page">
+    <header class="page-header">
+      <p class="eyebrow" data-i18n="results.eyebrow">Sizin için eşleşenler</p>
+      <h1 id="resultsTitle" class="results-title" data-i18n="results.title">Sonuçlar</h1>
+      <p class="page-lead" data-i18n="results.subtitle">Tercihlerinize en uygun ilk 5 araç</p>
+    </header>
 
     <div id="resultsLoading">
       <p class="results-muted" role="status" aria-live="polite" data-i18n="results.loading">Öneriler yükleniyor...</p>
@@ -29,7 +32,7 @@
     </div>
 
     <section id="resultsSuccess" aria-labelledby="resultsTitle" hidden>
-      <p class="results-muted"><span data-i18n="results.totalMatches">Kriterlerinize uyan araç sayısı:</span> <strong id="totalMatches"></strong></p>
+      <p class="match-stat"><span class="match-stat-label" data-i18n="results.totalMatches">Kriterlerinize uyan araç sayısı:</span> <strong id="totalMatches" class="match-stat-num"></strong></p>
       <div id="resultsList" class="results-list"></div>
       <div class="results-bar">
         <p id="compareMessage" class="compare-message" role="status" aria-live="polite" data-i18n="results.compareHint">Karşılaştırmak için 2 veya 3 araç seçin.</p>
@@ -40,17 +43,17 @@
       </div>
     </section>
 
-    <section id="resultsConflict" class="card" aria-labelledby="conflictTitle" hidden>
+    <section id="resultsConflict" class="card conflict-card" aria-labelledby="conflictTitle" hidden>
       <h2 id="conflictTitle" class="card-title" data-i18n="results.conflict.title">Kriterlerinize uyan araç bulunamadı</h2>
       <h3 class="result-section-title" data-i18n="results.conflict.reason">Neden</h3>
       <p id="conflictReason" class="result-text"></p>
       <div id="conflictConstraintsBlock" class="result-section">
         <h3 class="result-section-title" data-i18n="results.conflict.constraints">Engelleyen kısıtlar</h3>
-        <ul id="conflictConstraints" class="result-list"></ul>
+        <ul id="conflictConstraints" class="chip-list"></ul>
       </div>
       <div id="conflictSuggestionsBlock" class="result-section">
         <h3 class="result-section-title" data-i18n="results.conflict.suggestions">Esnetme önerileri</h3>
-        <ul id="conflictSuggestions" class="result-list"></ul>
+        <ul id="conflictSuggestions" class="conflict-suggestions"></ul>
       </div>
       <div id="conflictExplanationBlock" class="result-section">
         <h3 class="result-section-title" data-i18n="results.explanation">Açıklama</h3>
@@ -62,6 +65,7 @@
 
   <script src="js/i18n.js"></script>
   <script src="js/nav.js"></script>
+  <script src="js/car-art.js"></script>
   <script src="js/results.js"></script>
 </body>
 </html>

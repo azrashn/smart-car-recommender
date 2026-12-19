@@ -140,23 +140,32 @@
   function updateBudgetRangeHint(raw) {
     const el = document.getElementById("budgetRangeHint");
     if (!el) return;
-    if (!catalogRange || !i18nReady) { el.textContent = ""; return; }
+    if (!catalogRange || !i18nReady) { el.textContent = ""; el.classList.remove("is-warning"); return; }
     const params = { min: fmtNum(catalogRange.min), max: fmtNum(catalogRange.max) };
-    el.textContent = raw !== null && raw < catalogRange.min
-      ? t("survey.budget_max.tooLow", params)
-      : t("survey.budget_max.range", params);
+    const tooLow = raw !== null && raw < catalogRange.min;
+    el.textContent = tooLow ? t("survey.budget_max.tooLow", params) : t("survey.budget_max.range", params);
+    el.classList.toggle("is-warning", tooLow);
   }
 
-  function loadCatalogRange() {
-    fetch("/api/vehicles?limit=100", { headers: { Accept: "application/json" } })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((data) => {
-        const prices = ((data && data.items) || []).map((v) => v.price_try).filter((p) => Number.isFinite(p));
-        if (!prices.length) return;
-        catalogRange = { min: Math.min.apply(null, prices), max: Math.max.apply(null, prices) };
-        updateBudgetRangeHint(parseRawInt(inputBudgetMax.value));
-      })
-      .catch(() => {});
+  // The catalogue is larger than one API page, so read every page before taking min/max.
+  async function loadCatalogRange() {
+    const pageSize = 100;
+    const prices = [];
+    try {
+      let total = Infinity;
+      for (let offset = 0; offset < total && offset < 2000; offset += pageSize) {
+        const response = await fetch(`/api/vehicles?limit=${pageSize}&offset=${offset}`, { headers: { Accept: "application/json" } });
+        if (!response.ok) return;
+        const data = await response.json();
+        total = Number.isFinite(data.total) ? data.total : 0;
+        (data.items || []).forEach((v) => { if (Number.isFinite(v.price_try)) prices.push(v.price_try); });
+      }
+    } catch (err) {
+      return;
+    }
+    if (!prices.length) return;
+    catalogRange = { min: Math.min.apply(null, prices), max: Math.max.apply(null, prices) };
+    updateBudgetRangeHint(parseRawInt(inputBudgetMax.value));
   }
 
   /**
@@ -390,8 +399,28 @@
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();
+      // Enter inside an input fires "submit" on every step. Only the last step may submit;
+      // earlier steps treat Enter like the "Next" button (otherwise step 2 jumped to the results).
+      if (state.currentStep < state.totalSteps) {
+        if (validateCurrentStep()) goToStep(state.currentStep + 1);
+        return;
+      }
       if (validateAllSteps()) {
         submitPreferences();
+      }
+    });
+
+    // Back button from the results page: the browser may restore this page from its back/forward
+    // cache with the buttons still disabled on "Saving...". Reset them so the wizard stays usable.
+    window.addEventListener("pageshow", function (event) {
+      if (!event.persisted) return;
+      btnSubmit.disabled = false;
+      setSubmitLabel("survey.btn_submit");
+      if (typeof ft === "object" && ft) {
+        ft.confirming = false;
+        btnFtConfirm.disabled = false;
+        btnFtEdit.disabled = false;
+        setLabel(btnFtConfirm, "survey.freeText.btnConfirm");
       }
     });
   }
