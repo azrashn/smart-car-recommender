@@ -211,6 +211,35 @@ def test_fuel_price_changes_petrol_cost_only(catalogue):
     assert "petrol" in kinds
 
 
+def test_cost_per_100km_follows_the_scenario_prices(catalogue):
+    """100 km cost must use the overridden prices, not the engine's default prices."""
+    base = _by_id(_run(catalogue))
+    pricey = _by_id(
+        _run(catalogue, overrides={"fuel_price_try": 2 * DEFAULT_PETROL_PER_L, "annual_km": 20_000})
+    )
+    cheap_elec = _by_id(
+        _run(catalogue, overrides={"electricity_price_try": DEFAULT_ELECTRICITY_PER_KWH / 2})
+    )
+    kinds = set()
+    for vid, item in base.items():
+        assert item.cost_per_100km_try is not None
+        if item.fuel_type == "electric":
+            assert pricey[vid].cost_per_100km_try == item.cost_per_100km_try
+            assert cheap_elec[vid].cost_per_100km_try == pytest.approx(
+                item.cost_per_100km_try / 2, rel=1e-3
+            )
+        elif item.fuel_type in ("petrol", "hybrid"):
+            assert pricey[vid].cost_per_100km_try == pytest.approx(
+                2 * item.cost_per_100km_try, rel=1e-3
+            )
+        kinds.add(item.fuel_type)
+        # Same car, same prices: 100 km cost is 1/N of the annual cost.
+        assert pricey[vid].cost_per_100km_try == pytest.approx(
+            pricey[vid].estimated_annual_cost_try / 200, rel=1e-3
+        )
+    assert "petrol" in kinds
+
+
 def test_diesel_cost_scales_with_the_derived_diesel_price(catalogue):
     all_vehicles, vid = _with_fuel(catalogue, "diesel")
     vehicles = [v for v in all_vehicles if v.id == vid]  # single car: deterministic, no top-5 luck
