@@ -220,6 +220,7 @@
     "after": "AFTER",
     "costChartLabel": "Annual cost bar chart",
     "level": {
+      "none": "Not important",
       "low": "Low",
       "medium": "Medium",
       "high": "High"

@@ -113,6 +113,39 @@ def test_priority_override_changes_weights_used(catalogue):
     assert result.weights_used["safety"] == 2
 
 
+def test_merge_priorities_accepts_not_important():
+    """A Scenario Lab slider at 0 sends "none"; the override must keep it (weight 0)."""
+    base = ScoringPriorities()
+    merged = merge_priorities(base, PriorityOverrides(safety=Priority.none))
+    assert merged.safety == Priority.none
+    assert merged.performance == base.performance
+
+
+def test_priority_overrides_accept_none():
+    """"none" is a valid override value (422 only for unknown levels)."""
+    overrides = PriorityOverrides.model_validate({"safety": "none"})
+    assert overrides.safety == Priority.none
+
+
+def _engine_accepts_zero_weight() -> bool:
+    from app.engine import scoring
+
+    try:
+        scoring._validate_weights({"safety": 0})
+    except ValueError:
+        return False
+    return True
+
+
+@pytest.mark.skipif(
+    not _engine_accepts_zero_weight(), reason="needs M3 weight-0 support (PR #152)"
+)
+def test_none_override_gives_zero_weight(catalogue):
+    result = _run(catalogue, overrides={"priorities": {"safety": "none"}})
+    assert result.weights_used["safety"] == 0
+    assert result.weights_used["performance"] == 2
+
+
 def test_rank_change_is_base_rank_minus_rank(catalogue):
     result = _run(
         catalogue, overrides={"priorities": {"performance": "high", "fuel_economy": "low"}}
