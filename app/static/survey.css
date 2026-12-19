@@ -324,6 +324,19 @@
   font-weight: 600;
 }
 
+/* Four levels do not fit side by side at their natural width on a phone. */
+@media (max-width: 600px) {
+  .priority-btn-group {
+    display: flex;
+    width: 100%;
+  }
+
+  .priority-btn {
+    flex: 1 1 auto;
+    padding-inline: 0.25rem;
+  }
+}
+
 /* Summary Cards (Step 5) */
 .summary-container {
   display: flex;
