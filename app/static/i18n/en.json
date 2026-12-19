@@ -68,6 +68,41 @@
       "title": "From the catalogue",
       "subtitle": "Manufacturer press photo and sourced data for every model.",
       "all": "Browse the full catalogue"
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "1": {
+        "q": "Do I need an account?",
+        "a": "No. There is no sign-up and no account. Fill in the survey and see the results right away."
+      },
+      "2": {
+        "q": "What are the recommendations based on?",
+        "a": "Budget, transmission, fuel, body type and seat count are hard filters: cars that do not match are removed. The remaining cars get a 0–100 score on five criteria: fuel economy, interior space, performance, budget fit and safety. You mark each criterion as Not important, Low, Medium or High; a criterion marked Not important does not count towards the score."
+      },
+      "3": {
+        "q": "What if I do not know my budget?",
+        "a": "In the budget step you can tick \"I have no budget limit\"; cars are then not filtered by price. If you enter an upper limit, more expensive cars are hidden and cars close to the limit score lower on budget fit."
+      },
+      "4": {
+        "q": "Can I describe what I need in my own words?",
+        "a": "Yes. In the survey, use the free-text tab and write in Turkish or English. The AI only extracts your preferences from the text and explains the results; it does not change the ranking. If the AI service does not answer, the same text is read by a rule-based parser. You can review and correct the extracted preferences on the summary card before confirming."
+      },
+      "5": {
+        "q": "How are different versions of the same model handled?",
+        "a": "Each version (engine, trim, gearbox) is scored separately. In the top five, only the highest-scoring version of each model is shown, so the list is not filled by a single model."
+      },
+      "6": {
+        "q": "What is Scenario Lab for?",
+        "a": "You can change your annual mileage, fuel and electricity prices and your priorities, and see the result. Only the priorities change the ranking; mileage and prices update the annual energy cost and the cost per 100 km."
+      },
+      "7": {
+        "q": "Where does the data come from and how current is it?",
+        "a": "Prices and specifications come from manufacturer pages and official price lists. Every car shows its source links and the date the price was last checked. If a value could not be found it is not guessed: the card shows \"no data\" and that criterion counts as neutral (50) in the total score."
+      },
+      "8": {
+        "q": "Does it recommend used cars?",
+        "a": "No. AutoMatch covers new cars currently on sale only. It does not collect listings or estimate used-car prices. Brand preference is not supported yet."
+      }
     }
   },
   "results": {
