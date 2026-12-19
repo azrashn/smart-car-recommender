@@ -220,6 +220,7 @@
     "after": "SONRA",
     "costChartLabel": "Yıllık maliyet çubuk grafiği",
     "level": {
+      "none": "Önemsiz",
       "low": "Düşük",
       "medium": "Orta",
       "high": "Yüksek"
