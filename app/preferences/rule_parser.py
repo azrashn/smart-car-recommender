@@ -318,9 +318,7 @@ def _find_amounts(norm: str) -> list[_Amount]:
 def _try_range(norm: str, a: _Amount, b: _Amount) -> tuple[int, int] | None:
     """Return ``(low, high)`` when ``a`` and ``b`` form a plausible range."""
     between = norm[a.end : b.start]
-    if _STRONG_JOINER_RE.match(between):
-        pass
-    elif a.kind == "min" and _CUE_JOINER_RE.match(between):
+    if _STRONG_JOINER_RE.match(between) or (a.kind == "min" and _CUE_JOINER_RE.match(between)):
         pass
     elif _WEAK_JOINER_RE.match(between):
         word_after = _RANGE_WORD_AFTER_RE.match(norm[b.end :])
