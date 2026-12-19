@@ -11,8 +11,9 @@
 
   const STORAGE_KEY_PREFERENCE = "automatch.preference";
   const DEBOUNCE_MS = 150; // keeps "slider change -> updated list" under the 300 ms criterion
-  const WEIGHT = { low: 1, medium: 2, high: 3 };
-  const LEVEL = { 1: "low", 2: "medium", 3: "high" };
+  // "none" (Önemsiz) has weight 0: the criterion does not count (all 0 → equal weights in M3).
+  const WEIGHT = { none: 0, low: 1, medium: 2, high: 3 };
+  const LEVEL = { 0: "none", 1: "low", 2: "medium", 3: "high" };
   // [API key, i18n key under scenario.criteria.*]
   const CRITERIA = [
     ["fuel_economy", "fuelEconomy"],
@@ -99,7 +100,8 @@
     const out = {};
     CRITERIA.forEach(([key]) => {
       const v = pref && pref.priorities && pref.priorities[key];
-      out[key] = WEIGHT[v] || 2;
+      // "in" check, not "||": weight 0 is a real value and must not fall back to medium.
+      out[key] = v in WEIGHT ? WEIGHT[v] : 2;
     });
     return out;
   }
@@ -120,7 +122,7 @@
       const input = document.createElement("input");
       input.type = "range";
       input.id = "prio_" + key;
-      input.min = "1";
+      input.min = "0";
       input.max = "3";
       input.step = "1";
       input.dataset.key = key;
@@ -161,7 +163,8 @@
     const w = currentWeights();
     const total = Object.values(w).reduce((a, b) => a + b, 0);
     CRITERIA.forEach(([key]) => {
-      const pct = total ? (w[key] / total) * 100 : 0;
+      // All criteria "none": the engine falls back to equal weights, so show equal shares.
+      const pct = total ? (w[key] / total) * 100 : 100 / CRITERIA.length;
       const text = t("scenario.priorityValue", { level: t("scenario.level." + LEVEL[w[key]]), n: w[key], pct: nf(pct) });
       $("prio_out_" + key).textContent = text;
       $("prio_" + key).setAttribute("aria-valuetext", text);

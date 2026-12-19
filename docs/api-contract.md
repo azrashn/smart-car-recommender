@@ -206,11 +206,13 @@ Used by the step-by-step form UI (T11, T12).
 ### Request body
 
 The body is the `Preference` schema defined in `app/schemas/preference.py`.
-All fields except `budget_max_try` are optional.
+All fields are optional except `budget_max_try`, which may be omitted only when
+`budget_unlimited` is `true`.
 
 | Field | Type | Required | Constraints | Description |
 |---|---|---|---|---|
-| `budget_max_try` | integer | **Yes** | > 0 | Maximum purchase price in TRY |
+| `budget_max_try` | integer | **Yes**, unless unlimited | > 0 or `null` | Maximum purchase price in TRY |
+| `budget_unlimited` | boolean | No | `true` \| `false` | No budget limit; `budget_max_try` is then `null`. Default `false` |
 | `budget_min_try` | integer | No | ≥ 0, ≤ `budget_max_try` | Minimum purchase price in TRY |
 | `usage_type` | string | No | `city` \| `highway` \| `mixed` \| `family` | Primary driving context |
 | `annual_km` | integer | No | 1 000 – 200 000 | Expected annual mileage (km) |
@@ -219,11 +221,11 @@ All fields except `budget_max_try` are optional.
 | `body_types` | array[string] | No | subset of `hatchback`,`sedan`,`suv`,`wagon`,`mpv` | Empty = no preference |
 | `min_seats` | integer | No | 2 – 9 | Minimum seat count |
 | `priorities` | object | No | see below | Per-criterion importance weights |
-| `priorities.fuel_economy` | string | No | `low`\|`medium`\|`high` | Default `medium` |
-| `priorities.interior_space` | string | No | `low`\|`medium`\|`high` | Default `medium` |
-| `priorities.performance` | string | No | `low`\|`medium`\|`high` | Default `medium` |
-| `priorities.budget_fit` | string | No | `low`\|`medium`\|`high` | Default `medium` |
-| `priorities.safety` | string | No | `low`\|`medium`\|`high` | Default `medium` |
+| `priorities.fuel_economy` | string | No | `none`\|`low`\|`medium`\|`high` | Default `medium`; `none` = not important |
+| `priorities.interior_space` | string | No | `none`\|`low`\|`medium`\|`high` | Default `medium`; `none` = not important |
+| `priorities.performance` | string | No | `none`\|`low`\|`medium`\|`high` | Default `medium`; `none` = not important |
+| `priorities.budget_fit` | string | No | `none`\|`low`\|`medium`\|`high` | Default `medium`; `none` = not important |
+| `priorities.safety` | string | No | `none`\|`low`\|`medium`\|`high` | Default `medium`; `none` = not important |
 | `language` | string | No | `tr` \| `en` | Default `tr` |
 
 Unknown extra fields are **rejected** (`extra="forbid"`).
@@ -257,6 +259,7 @@ The endpoint echoes back the validated and normalised `Preference` object; norma
 
 ```json
 {
+  "budget_unlimited": false,
   "budget_max_try": 2000000,
   "budget_min_try": 1500000,
   "usage_type": "family",
@@ -544,6 +547,29 @@ The engine reads:
       "strengths": ["Düşük yakıt tüketimi (4.5 L/100km)", "5 yıldızlı Euro NCAP"],
       "weaknesses": ["Ortalama bagaj hacmi (471 L)"],
       "explanation": "Toyota Corolla Hybrid, önceliklerinize en uygun dengeli seçenektir.",
+      "estimated_annual_cost_try": 31500.0,
+      "scored_criteria_count": 5,
+      "total_criteria_count": 5,
+      "cost_per_100km_try": 307.94
+    }
+  ],
+  "all_matches": [
+    {
+      "rank": 1,
+      "vehicle_id": 3,
+      "brand": "Toyota",
+      "model": "Corolla",
+      "variant": "1.8 Hybrid Dream",
+      "year": 2024,
+      "price_try": 1820000,
+      "body_type": "sedan",
+      "fuel_type": "hybrid",
+      "transmission": "automatic",
+      "power_hp": 140,
+      "score": 86.4,
+      "scored_criteria_count": 5,
+      "total_criteria_count": 5,
+      "cost_per_100km_try": 307.94,
       "estimated_annual_cost_try": 31500.0
     }
   ],
@@ -561,6 +587,11 @@ The engine reads:
   }
 }
 ```
+
+> **Note on `recommendations` vs `all_matches`:**
+> - `recommendations` contains up to 5 **model-diverse** cards (at most one highest-scoring variant per `(brand, model)`), re-numbered `rank: 1..5`.
+> - `all_matches` contains every matching variant in overall ranked order (`rank: 1..total_matches`) with `cost_per_100km_try` and `estimated_annual_cost_try` for expandable lists and UI sorting (`FR-12`). Always correlate items across the two arrays by `vehicle_id`, not by `rank`.
+> - `scored_criteria_count` / `total_criteria_count` count only active (non-zero weight) criteria with available data; missing sub-scores remain `null` in `score_breakdown` (`NFR-04`) while contributing a neutral `50.0` to `score`.
 
 ### Response `200 OK` — `ConflictReport` (no matches) — DRAFT
 
@@ -755,6 +786,7 @@ Designed for Scenario Lab live sliders (T50, T51).
 ```json
 {
   "preference": {
+    "budget_unlimited": false,
     "budget_max_try": 2000000,
     "transmission": "automatic",
     "fuel_types": ["petrol", "hybrid"],

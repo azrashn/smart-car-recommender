@@ -31,13 +31,14 @@ CRITERIA: Tuple[str, ...] = (
     "budget_fit",
     "safety",
 )
-MIN_WEIGHT = 1
+MIN_WEIGHT = 0
 MAX_WEIGHT = 3
 DEFAULT_WEIGHT = 2
+MISSING_CRITERION_NEUTRAL_SCORE = 50.0
 
 
 def _validate_weights(weights: Dict[str, Any]) -> None:
-    """Ağırlıkların 1–3 aralığında tam sayı olduğunu doğrular; değilse ValueError fırlatır."""
+    """Ağırlıkların 0–3 aralığında tam sayı olduğunu doğrular; değilse ValueError fırlatır."""
     for criterion, w in weights.items():
         if isinstance(w, bool) or not isinstance(w, int) or not (MIN_WEIGHT <= w <= MAX_WEIGHT):
             raise ValueError(
@@ -261,23 +262,29 @@ def calculate_vehicle_total_score(
     sub_scores: Dict[str, Optional[float]],
     weights: Dict[str, int],
 ) -> float:
-    """Verisi mevcut kriterler üzerinden ağırlıklı genel skoru (0–100) hesaplar.
-    
-    Kural (NFR-04): Verisi eksik (None) olan kriter pay ve paydadan düşülür.
-    Formül: toplam_puan = sum(w_i * s_i) / sum(w_i)
+    """Verilen ağırlıklar üzerinden genel skoru (0–100) hesaplar.
 
-    Ağırlıklar 1–3 arasında tam sayı olmalıdır; aksi halde ValueError fırlatılır.
+    Kurallar:
+    - Ağırlıklar 0–3 arasında tam sayı olmalıdır; aksi halde ValueError fırlatılır.
+    - Ağırlığı 0 olan kriter ("Önemsiz") puana katılmaz.
+    - Tüm kriterler 0 seçilirse hepsi eşit ağırlıkla (1) hesaplanır.
+    - Eksik veri (None) haksız avantaj sağlamaması için toplam skorda nötr 50.0 olarak
+      hesaba katılır; ancak alt puan sözlüğünde (ScoreBreakdown) None olarak korunur (NFR-04).
     """
     _validate_weights(weights)
+    raw_weights = {criterion: weights.get(criterion, DEFAULT_WEIGHT) for criterion in sub_scores}
+    all_zero = bool(raw_weights) and all(w == 0 for w in raw_weights.values())
+
     total_weighted_points = 0.0
     total_active_weight = 0
 
     for criterion, score in sub_scores.items():
-        if score is not None:
-            # Öncelik ağırlığı (Varsayılan 2 - medium)
-            w = weights.get(criterion, DEFAULT_WEIGHT)
-            total_weighted_points += w * score
-            total_active_weight += w
+        w = 1 if all_zero else raw_weights[criterion]
+        if w == 0:
+            continue
+        effective_score = MISSING_CRITERION_NEUTRAL_SCORE if score is None else score
+        total_weighted_points += w * effective_score
+        total_active_weight += w
 
     if total_active_weight == 0:
         return 0.0
@@ -351,8 +358,20 @@ def score_and_rank_vehicles(
             "sub_scores": sub_scores,
         })
 
-    # Puanı en yüksek olan ilk sıraya gelecek şekilde sıralama
-    scored_items.sort(key=lambda item: item["score"], reverse=True)
+    # Puan eşitliğinde: daha ucuz araç -> daha düşük eşdeğer tüketim -> daha küçük id öne geçer
+    def _rank_sort_key(item: Dict[str, Any]) -> Tuple[float, float, float, int]:
+        v = item["vehicle"]
+        price = _to_float(_get_val(v, "price_try"))
+        cons = _get_equivalent_consumption(v)
+        vid = _to_float(_get_val(v, "id"))
+        return (
+            -item["score"],
+            price if price is not None else float("inf"),
+            cons if cons is not None else float("inf"),
+            int(vid) if vid is not None else 0,
+        )
+
+    scored_items.sort(key=_rank_sort_key)
 
     # Sıralama numaralarını (rank: 1, 2, 3...) atama
     for index, item in enumerate(scored_items, start=1):
