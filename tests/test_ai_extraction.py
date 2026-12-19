@@ -288,7 +288,7 @@ def test_prompt_tells_model_to_exclude_rejected_values():
     # cars back into the results. The model must list the other values instead.
     from app.ai.prompts.extraction import PROMPT_VERSION, SYSTEM_INSTRUCTION
 
-    assert PROMPT_VERSION == "extraction-v3"
+    assert PROMPT_VERSION == "extraction-v4"
     assert '"dizel istemiyorum" -> fuel_types' in SYSTEM_INSTRUCTION
     assert '["petrol", "hybrid", "electric"]' in SYSTEM_INSTRUCTION
     assert '"manuel istemiyorum" -> "automatic"' in SYSTEM_INSTRUCTION
@@ -349,3 +349,36 @@ def test_prompt_has_rules_for_approximate_budget_brands_and_periods():
     assert '"benzinli ya da dizel ama elektrik olmasın" -> ["petrol", "diesel"]' in (
         SYSTEM_INSTRUCTION
     )
+
+
+# --- "Not important" level and composed budgets ------------------------------
+
+
+def test_prompt_covers_not_important_and_composed_budgets():
+    from app.ai.prompts.extraction import SYSTEM_INSTRUCTION
+
+    assert '"none" | "low" | "medium" | "high"' in SYSTEM_INSTRUCTION
+    for text in ("önemsiz", "ortalama olsa yeter", "sportif", "motor gücü", "500 bin daha"):
+        assert text in SYSTEM_INSTRUCTION
+
+
+def test_not_important_priority_is_accepted():
+    result, _ = extract("2 milyon, fiyat önemsiz", '{"priorities": {"budget_fit": "none"}}')
+    assert result.preference.priorities.weights()["budget_fit"] == 0
+
+
+@pytest.mark.parametrize(
+    "text", ["3 milyon 500 bin bütçem var", "3 milyon ama 500 bin daha çıkabilirim"]
+)
+def test_budget_summed_from_the_text_is_grounded(text):
+    result, _ = extract(text, '{"budget_max_try": 3500000}')
+    assert result.preference.budget_max_try == 3_500_000
+    result, _ = extract(text, '{"budget_max_try": 4500000}')
+    assert result.preference.budget_max_try is None
+
+
+def test_model_cannot_switch_the_budget_filter_off():
+    reply = '{"budget_unlimited": true, "budget_max_try": 2000000}'
+    result, _ = extract("bütçem 2 milyon", reply)
+    assert result.preference.budget_unlimited is False
+    assert result.preference.budget_max_try == 2_000_000

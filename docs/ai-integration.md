@@ -1,6 +1,6 @@
 # AutoMatch — AI Integration (M4)
 
-> **Task:** T37 · **Status:** v1.0.1 — 2026-12-12 · **Author:** @orhancardak
+> **Task:** T37 · **Status:** v1.0.2 — 2026-12-19 · **Author:** @orhancardak
 > Describes the M4 AI layer (`app/ai/`) and the ablation experiment (`scripts/ablation.py`).
 > Related: [architecture](architecture.md), [api-contract](api-contract.md),
 > [algorithm](algorithm.md), [ablation results](ablation-results.md).
@@ -108,8 +108,17 @@ The route is registered in `app/preferences/router.py` (agreed with M2); the log
    - "2 mil" and a unit shared by a range: "1 and 1.5 million", "1-1,5 milyon"
 
    A lone "bir"/"one" ("bir araba") and short units inside words ("5 kişilik",
-   "2 metre") are not read as amounts.
-4. `language` always comes from the request, never from the model.
+   "2 metre") are not read as amounts. Sums of the user's own amounts ("3 milyon 500
+   bin", "3 milyon ama 500 bin daha") are added up by M2's parser and accepted.
+4. `language` always comes from the request, never from the model. `budget_unlimited` is
+   also ignored in the model's reply: it turns the budget filter off, so only M2's text
+   rules set it.
+
+After validation the endpoint runs M2's `apply_text_rules` on both the AI and the rule
+result, so plain statements ("dizel olmasın", "sadece hızlı olsun") always win.
+
+Priorities have four levels: `none` (does not matter or not wanted), `low`, `medium`
+(average is enough) and `high`. The prompt explains each one since `extraction-v4`.
 
 A rejected value must be excluded, not ignored: `[]` means "any", so the prompt
 (`extraction-v2`) asks the model to list the other values ("dizel istemiyorum" →
@@ -135,6 +144,10 @@ the engine has finished:
   "vites tipi"), so the model never sees raw keys such as `budget_max` or `"any"`
   (`conflict-v2`, PR #135). Templates use only the item's or report's own fields;
   missing sub-scores (`None`) are skipped (NFR-04).
+- Criteria the user marked "not important" (weight 0 in `weights_used`) are not given as
+  reasons: they are left out of the sub-scores, and the model is told to skip them
+  (`recommendation-v3`). If every weight is 0 the engine weighs all criteria equally, so
+  none is left out.
 
 Example (real engine data, real Gemini, 2026-12-10):
 
@@ -154,6 +167,7 @@ Example (real engine data, real Gemini, 2026-12-10):
 | Prompt injection | User text is wrapped in `<user_text>` tags the model is told not to obey; the tags are stripped from the text itself |
 | Cache | In memory, thread-safe LRU, 256 entries, 24 h TTL. Key = operation + prompt version + language + provider/model + system instruction + prompt. Only validated AI answers are cached |
 | Timeout | `AI_TIMEOUT_SECONDS` (default 10) via the SDK's HTTP options |
+| Retry | A Gemini server error (500, 502, 503, 504) is retried once after 0.5 s, only if it came within 3 s. Timeouts and the rate limit (429) are not retried |
 | Logging | Only error types and counts are logged, never the API key or the user's text |
 
 **Limitation:** the number guard only catches invented numbers. A made-up feature
@@ -185,33 +199,32 @@ python scripts/ablation.py --no-ai                      # rule parser only, no k
 python scripts/ablation.py --delay 4 --output docs/ablation-results.md   # with AI
 ```
 
-Results of a real run (2026-12-09, `gemini-3.5-flash-lite`, temperature 0, no cache).
-Full tables and every error: [ablation-results.md](ablation-results.md).
+Results of a real run (2026-12-19, `extraction-v4`, `gemini-3.5-flash-lite`,
+temperature 0, no cache). Full tables and every error:
+[ablation-results.md](ablation-results.md).
 
 | System | Field accuracy | TR | EN | Valid `Preference` | Fallback | Median latency |
 | --- | --- | --- | --- | --- | --- | --- |
-| Rule parser | 97/102 (95.1%) | 95.5% | 94.4% | 70.0% | – | ~0 ms |
-| AI only | 92/102 (90.2%) | 97.0% | 77.8% | 80.0% | 2/30 | 1.1 s |
-| **AI + rule fallback** (what `/text` returns) | **98/102 (96.1%)** | 97.0% | 94.4% | **83.3%** | 2/30 | 1.1 s |
+| Rule parser | 99/102 (97.1%) | 98.5% | 94.4% | 76.7% | – | ~0 ms |
+| AI only | 100/102 (98.0%) | 97.0% | 100.0% | 86.7% | 0/30 | 0.6 s |
+| **AI + rule fallback + text rules** (what `/text` returns) | **102/102 (100%)** | 100.0% | 100.0% | **86.7%** | 0/30 | 0.6 s |
 
 *Valid `Preference`* = the draft has every required field, so M3 can run without a
-follow-up question. The upper bound is 26/30, because 4 sentences state no budget.
+follow-up question. The upper bound is 26/30 (86.7%), because 4 sentences state no budget.
 
 What the numbers show:
 
-- **AI + fallback is the best system.** AI reads amounts and wording the rules miss
-  ("bir buçuk milyon", "yüz elli bin", "2 milyonum var", "like 2 mil"), and the rule
-  parser covers every request the AI cannot answer.
-- **The fallback is needed in practice.** 2 of 30 requests failed with a Gemini
-  server error; both were answered by the rule parser, so the user saw no error.
-  They cause 7 of the 8 EN field errors of "AI only" (77.8%).
-- **AI errors are about meaning, not invention.** It once read a priority as `medium`
-  instead of `low`. For "SUV olmasın" (tr-10) and "no diesel" (en-08) the AI listed
-  all other types while the samples expect `[]`; these two are counted as errors here,
-  but the AI's answer is the right one: `[]` means "any" and lets the rejected type
-  back into the results. Since `extraction-v2` the prompt asks for this explicitly
-  (see §5.2).
-- **Cost:** AI adds about 1 s per request (p95 about 6 s); the rule parser is instant.
+- **The combination is the best system.** AI reads amounts the rules miss ("2 milyonum
+  var", "like 2 mil"), and M2's `apply_text_rules` corrects the two answers the AI got
+  wrong (`tr-11`, `tr-16`).
+- **The first run (2026-12-09, `extraction-v1`) is not directly comparable.** It gave
+  97, 92 and 98 of 102. Since then the parser and the prompt changed, and the expected
+  values of 6 samples were updated with the "not important" level and the rejected-type
+  rule ("SUV olmasın" lists the other types).
+- **The fallback is still needed.** The first run lost 2 of 30 requests to Gemini server
+  errors; this run lost none. A server error is now retried once (§7).
+- **Cost:** AI adds about 0.6 s per request (p95 0.8 s in this run, 6 s in the first one);
+  the rule parser is instant.
 
 **Limits of the experiment:** 30 sentences is a small set written by the team, one
 run per sentence; another run can differ by a few fields because of server errors.
@@ -220,8 +233,6 @@ run per sentence; another run can differ by a few fields because of server error
 
 - The free Gemini tier has rate limits; under heavy use more requests fall back to
   the rule parser.
-- The rule parser turns "dizel istemiyorum" / "SUV olmasın" into `[]` ("any"), so with
-  AI off a rejected fuel or body type can still appear in the results.
 - The cache is per process and is lost on restart.
 - In Turkish text the model may write a decimal score with a dot ("56.7" instead of
   "56,7"); the number itself is checked and correct (manual test B1, 2026-12-12).

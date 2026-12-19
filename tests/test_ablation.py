@@ -72,3 +72,14 @@ def test_valid_ai_answers_are_scored(ablation, monkeypatch):
     ai, combined = ablation.run_ai(ablation.load_nl_samples("en")[:2], delay=0)
     assert ai.fallbacks == combined.fallbacks == 0
     assert all(d.transmission == "automatic" for d in ai.drafts.values())
+
+
+def test_combined_run_applies_the_text_rules_like_the_endpoint(ablation, monkeypatch):
+    # The model ignores the rejected body type; the endpoint corrects it in code.
+    provider = FakeProvider({"body_types": []})
+    monkeypatch.setattr(ablation, "get_provider", lambda: provider)
+    sample = {"id": "x", "language": "tr", "text": "SUV olmasın, 2 milyon", "expected": {}}
+    ai, combined = ablation.run_ai([sample], delay=0)
+    assert ai.drafts[sample["text"]].body_types == []
+    assert "suv" not in combined.drafts[sample["text"]].body_types
+    assert len(combined.drafts[sample["text"]].body_types) == 4

@@ -241,16 +241,26 @@ def _validate_draft(raw: str, user_text: str, language: str) -> PreferenceDraft 
 
     # Language comes from the request, never from the model.
     data.pop("language", None)
+    # An unlimited budget switches the budget filter off, so only M2's text rules decide it.
+    data.pop("budget_unlimited", None)
 
     # Drop numbers the user never wrote (the model must not invent them).
     mentioned = numbers_mentioned(user_text)
     # "ayda 2000 km" -> 24000: a yearly distance derived from the user's own number.
     yearly = {n * factor for n in mentioned for factor in _km_periods(user_text)}
+    # "3 milyon 500 bin", "500 bin daha": sums of the user's own amounts, added up by M2.
+    parsed = parse_preferences_text(user_text).preference
+    budgets = mentioned | {n for n in (parsed.budget_min_try, parsed.budget_max_try) if n}
+    allowed_numbers = {
+        "budget_max_try": budgets,
+        "budget_min_try": budgets,
+        "annual_km": mentioned | yearly,
+        "min_seats": mentioned,
+    }
     for field in GROUNDED_NUMERIC_FIELDS:
         value = data.get(field)
         is_number = isinstance(value, (int, float)) and not isinstance(value, bool)
-        allowed = mentioned | yearly if field == "annual_km" else mentioned
-        if is_number and int(value) not in allowed:
+        if is_number and int(value) not in allowed_numbers[field]:
             logger.info("AI extraction: dropped ungrounded %s.", field)
             data[field] = None
 

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import logging
 import re
+from collections.abc import Collection
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Literal
 
@@ -63,24 +64,40 @@ def normalize_language(language: str | None) -> Language:
     return code if code in SUPPORTED_LANGUAGES else DEFAULT_LANGUAGE  # type: ignore[return-value]
 
 
-def _top_criteria(item: RecommendationItem, count: int = 2) -> list[tuple[str, float]]:
-    """Highest sub-scores; missing (None) criteria are skipped (NFR-04)."""
-    scores = {
-        name: value
-        for name, value in item.score_breakdown.model_dump().items()
-        if value is not None
-    }
+def ignored_criteria(weights: dict[str, int]) -> frozenset[str]:
+    """Criteria the user marked "not important" (weight 0).
+
+    When every weight is 0 the engine scores all criteria equally, so none is ignored.
+    """
+    if not any(weights.values()):
+        return frozenset()
+    return frozenset(name for name, weight in weights.items() if weight == 0)
+
+
+def _used_scores(item: RecommendationItem, ignored: Collection[str]) -> dict[str, float]:
+    """Sub-scores that count: not missing (NFR-04) and not "not important"."""
+    breakdown = item.score_breakdown.model_dump(exclude_none=True)
+    return {name: value for name, value in breakdown.items() if name not in ignored}
+
+
+def _top_criteria(
+    item: RecommendationItem, count: int = 2, ignored: Collection[str] = ()
+) -> list[tuple[str, float]]:
+    """Highest sub-scores among the criteria that count for this user."""
+    scores = _used_scores(item, ignored)
     # Sort by score desc, then by name so ties are deterministic.
     ranked = sorted(scores.items(), key=lambda pair: (-pair[1], pair[0]))
     return ranked[:count]
 
 
-def build_template_explanation(item: RecommendationItem, language: str = "tr") -> str:
+def build_template_explanation(
+    item: RecommendationItem, language: str = "tr", ignored: Collection[str] = ()
+) -> str:
     """Deterministic explanation that only uses values from ``item``."""
     lang = normalize_language(language)
     labels = CRITERION_LABELS[lang]
     name = f"{item.brand} {item.model}"
-    top = _top_criteria(item)
+    top = _top_criteria(item, ignored=ignored)
     top_text = (" ve " if lang == "tr" else " and ").join(
         f"{labels.get(key, key)} ({value:.0f}/100)" for key, value in top
     )
@@ -118,15 +135,17 @@ def format_number(value: float | int, language: str, decimals: int = 1) -> str:
     return text
 
 
-def recommendation_facts(item: RecommendationItem, language: str = "tr") -> dict:
+def recommendation_facts(
+    item: RecommendationItem, language: str = "tr", ignored: Collection[str] = ()
+) -> dict:
     """The only data sent to the model: values already computed by M3/M1.
 
     Numbers are formatted for ``language`` exactly as the result card shows
     them ("76,4", "2.219.668 TL"), so the text and the card never disagree.
     """
     lang = normalize_language(language)
-    breakdown = item.score_breakdown.model_dump(exclude_none=True)
-    return {
+    labels = CRITERION_LABELS[lang]
+    facts = {
         "rank": item.rank,
         "brand": item.brand,
         "model": item.model,
@@ -138,11 +157,14 @@ def recommendation_facts(item: RecommendationItem, language: str = "tr") -> dict
         "price": f"{format_number(item.price_try, lang, 0)} TL",
         "score": f"{format_number(item.score, lang)}/100",
         "score_breakdown": {
-            name: f"{format_number(value, lang)}/100" for name, value in breakdown.items()
+            name: f"{format_number(value, lang)}/100" for name, value in _used_scores(item, ignored).items()
         },
         "strengths": item.strengths,
         "weaknesses": item.weaknesses,
     }
+    if ignored:
+        facts["not_important_to_user"] = [labels[n] for n in labels if n in ignored]
+    return facts
 
 
 # A decimal written with the other language's separator: "57,1" in English or
@@ -153,9 +175,11 @@ _FOREIGN_DECIMAL = {
 }
 
 
-def _localize_decimals(text: str, language: str) -> str:
+def _localize_decimals(text: str, language: str, variant: str = "") -> str:
+    """Use ``language``'s decimal separator, except in the car's name ("2.0 TSI")."""
     pattern, replacement = _FOREIGN_DECIMAL[normalize_language(language)]
-    return pattern.sub(replacement, text)
+    in_name = {m.group() for m in pattern.finditer(variant)}
+    return pattern.sub(lambda m: m.group() if m.group() in in_name else m.expand(replacement), text)
 
 
 def _clean_ai_text(
@@ -169,7 +193,8 @@ def _clean_ai_text(
     text = " ".join(raw.split())
     if not text or len(text) > max_chars or "\\" in text:
         return None
-    text = _localize_decimals(text, language)
+    variant = facts.get("variant", "") if isinstance(facts, dict) else ""
+    text = _localize_decimals(text, language, variant)
     if facts is not None:
         unsupported = find_unsupported_numbers(text, facts)
         if unsupported:
@@ -184,10 +209,15 @@ def explain_recommendation(
     language: str = "tr",
     provider: LLMProvider | None = None,
     cache: ResponseCache | None = None,
+    ignored: Collection[str] = (),
 ) -> Explanation:
-    """Explain one recommendation; falls back to the template on any AI issue."""
+    """Explain one recommendation; falls back to the template on any AI issue.
+
+    ``ignored`` names the criteria the user marked "not important"; they are not
+    given as reasons.
+    """
     lang = normalize_language(language)
-    facts = recommendation_facts(item, lang)
+    facts = recommendation_facts(item, lang, ignored)
     return generate_or_fallback(
         provider or get_provider(),
         operation="recommendation_explanation",
@@ -195,7 +225,7 @@ def explain_recommendation(
         language=lang,
         prompt=build_recommendation_prompt(facts, lang),
         system_instruction=SYSTEM_INSTRUCTION,
-        fallback_text=build_template_explanation(item, lang),
+        fallback_text=build_template_explanation(item, lang, ignored),
         facts=facts,
         cache=cache,
     )
@@ -266,9 +296,10 @@ def explain_recommendations(
     """
     provider = provider or get_provider()
     recommendations = result.recommendations
+    ignored = ignored_criteria(result.weights_used)
 
     def explain(item: RecommendationItem) -> RecommendationItem:
-        text = explain_recommendation(item, language, provider, cache).text
+        text = explain_recommendation(item, language, provider, cache, ignored).text
         return item.model_copy(update={"explanation": text})
 
     if provider.is_available and len(recommendations) > 1:

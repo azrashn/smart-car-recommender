@@ -28,12 +28,14 @@ from app.ai.conflict import (
     explain_conflict_report,
 )
 from app.ai.explanation import (
+    CRITERION_LABELS,
     MAX_EXPLANATION_CHARS,
     Explanation,
     build_template_explanation,
     explain_recommendation,
     explain_recommendations,
     generate_or_fallback,
+    ignored_criteria,
     normalize_language,
     recommendation_facts,
 )
@@ -224,6 +226,60 @@ def test_gemini_empty_response_is_an_error(text):
 def test_gemini_requires_key_without_injected_client():
     with pytest.raises(LLMProviderError):
         GeminiProvider(api_key="", model="m", timeout_seconds=1)
+
+
+class ServerError(Exception):
+    def __init__(self, code):
+        super().__init__("server error")
+        self.code = code
+
+
+class FlakyModels:
+    """Raises the given errors first, then answers."""
+
+    def __init__(self, *errors):
+        self.errors = list(errors)
+        self.calls = 0
+
+    def generate_content(self, **kwargs):
+        self.calls += 1
+        if self.errors:
+            raise self.errors.pop(0)
+        return FakeResponse("ok")
+
+
+def flaky_gemini(monkeypatch, *errors):
+    monkeypatch.setattr("app.ai.gemini.RETRY_DELAY_SECONDS", 0)
+    client = FakeClient()
+    client.models = FlakyModels(*errors)
+    return make_gemini(client), client.models
+
+
+def test_gemini_retries_a_server_error_once(monkeypatch):
+    provider, models = flaky_gemini(monkeypatch, ServerError(503))
+    assert provider.generate("prompt") == "ok"
+    assert models.calls == 2
+
+    provider, models = flaky_gemini(monkeypatch, ServerError(503), ServerError(503))
+    with pytest.raises(LLMProviderError):
+        provider.generate("prompt")
+    assert models.calls == 2
+
+
+@pytest.mark.parametrize("error", [ServerError(429), ServerError(400), TimeoutError()])
+def test_gemini_does_not_retry_other_errors(monkeypatch, error):
+    provider, models = flaky_gemini(monkeypatch, error)
+    with pytest.raises(LLMProviderError):
+        provider.generate("prompt")
+    assert models.calls == 1
+
+
+def test_gemini_does_not_retry_slow_failures(monkeypatch):
+    monkeypatch.setattr("app.ai.gemini.RETRY_MAX_ELAPSED_SECONDS", -1)
+    provider, models = flaky_gemini(monkeypatch, ServerError(503))
+    with pytest.raises(LLMProviderError):
+        provider.generate("prompt")
+    assert models.calls == 1
 
 
 # --- T33: recommendation explanation -----------------------------------------
@@ -865,3 +921,40 @@ def test_parallel_explanations_fall_back_per_item(sample_result):
     result = explain_recommendations(sample_result, "tr", provider, ResponseCache())
     assert all(item.explanation for item in result.recommendations)
     assert len(provider.prompts) == len(sample_result.recommendations)
+
+
+# --- Criteria marked "not important" (weight 0) ------------------------------
+
+
+def test_ignored_criteria_from_weights():
+    assert ignored_criteria({"safety": 0, "performance": 3}) == {"safety"}
+    # All zero: the engine falls back to equal weights, so every criterion counts.
+    assert ignored_criteria({"safety": 0, "performance": 0}) == frozenset()
+    assert ignored_criteria({}) == frozenset()
+
+
+def test_not_important_criteria_are_not_given_as_reasons(sample_result):
+    item = sample_result.recommendations[0]
+    top = max(
+        item.score_breakdown.model_dump(exclude_none=True).items(), key=lambda kv: (kv[1], kv[0])
+    )[0]
+    label = CRITERION_LABELS["tr"][top]
+    assert f"{label} (" in build_template_explanation(item, "tr")
+
+    weights = dict.fromkeys(CRITERION_LABELS["tr"], 2) | {top: 0}
+    result = sample_result.model_copy(update={"weights_used": weights})
+    text = explain_recommendations(result, "tr", NoneProvider()).recommendations[0].explanation
+    assert f"{label} (" not in text
+
+    facts = recommendation_facts(item, "tr", {top})
+    assert top not in facts["score_breakdown"]
+    assert facts["not_important_to_user"] == [label]
+    assert "not_important_to_user" not in recommendation_facts(item, "tr")
+
+
+def test_engine_size_in_the_variant_keeps_its_dot(first_item):
+    item = first_item.model_copy(update={"variant": "2.0 TSI 333 PS", "score": 58.6})
+    provider = FakeProvider(reply="Golf 2.0 TSI 58.6/100 puan aldı.")
+    result = explain_recommendation(item, "tr", provider, ResponseCache())
+    assert result.method == "ai"
+    assert result.text == "Golf 2.0 TSI 58,6/100 puan aldı."
