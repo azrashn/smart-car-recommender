@@ -19,7 +19,7 @@ from __future__ import annotations
 from enum import Enum
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, ValidationInfo, field_validator, model_validator
 
 # ---------------------------------------------------------------------------
 # Enums — values must stay in sync with sample_vehicles.csv / filters.py
@@ -159,6 +159,13 @@ class PreferenceDraft(BaseModel):
     model_config = {"extra": "forbid"}
 
     # --- Budget ---
+    budget_unlimited: bool = Field(
+        default=False,
+        description=(
+            "True when the user states there is no budget limit. budget_max_try is "
+            "then null and no budget filter is applied."
+        ),
+    )
     budget_max_try: _PositiveInt | None = Field(
         default=None,
         description="Maximum purchase price in Turkish Lira (TRY). Optional in draft.",
@@ -232,6 +239,13 @@ class PreferenceDraft(BaseModel):
 
     # --- Cross-field validators ---
     @model_validator(mode="after")
+    def _no_maximum_when_unlimited(self) -> PreferenceDraft:
+        """An unlimited budget never carries a maximum."""
+        if self.budget_unlimited:
+            self.budget_max_try = None
+        return self
+
+    @model_validator(mode="after")
     def _budget_min_lte_max(self) -> PreferenceDraft:
         """Ensure budget_min_try does not exceed budget_max_try if both are set."""
         if (
@@ -249,7 +263,7 @@ class PreferenceDraft(BaseModel):
     def missing_required_fields(self) -> list[str]:
         """Return the names of mandatory fields missing to form a full Preference."""
         missing: list[str] = []
-        if self.budget_max_try is None:
+        if self.budget_max_try is None and not self.budget_unlimited:
             missing.append("budget_max_try")
         return missing
 
@@ -289,10 +303,23 @@ class Preference(PreferenceDraft):
     All fields; partial fill is valid (missing fields reported separately).
     """
 
-    budget_max_try: _PositiveInt = Field(
-        ...,
-        description="Maximum purchase price in Turkish Lira (TRY). Required.",
+    budget_max_try: _PositiveInt | None = Field(
+        default=None,
+        validate_default=True,
+        description=(
+            "Maximum purchase price in Turkish Lira (TRY). Required unless "
+            "budget_unlimited is true."
+        ),
     )
+
+    @field_validator("budget_max_try")
+    @classmethod
+    def _budget_required_unless_unlimited(
+        cls, value: int | None, info: ValidationInfo
+    ) -> int | None:
+        if value is None and not info.data.get("budget_unlimited"):
+            raise ValueError("budget_max_try is required unless budget_unlimited is true")
+        return value
 
     # --- Convenience helpers ---
     def hard_filter_criteria(self) -> dict:

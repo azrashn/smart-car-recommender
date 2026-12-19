@@ -432,6 +432,21 @@ def _read_budget(norm: str, amounts: list[_Amount]) -> tuple[int | None, int | N
     return low, high
 
 
+# "butce sinirim yok", "sinirsiz butce", "no budget limit". Counts only when no
+# maximum amount is written.
+_UNLIMITED_BUDGET_RE = re.compile(
+    r"\b(?:(?:butce\w*|fiyat)\s+(?:ust\s+)?(?:sinir\w*|limit\w*)\s+(?:yok\w*|olmasin)"
+    r"|butce\w*\s+(?:sinirsiz\w*|limitsiz\w*|sorun\s+degil|fark\s*etmez)"
+    r"|(?:sinirsiz|limitsiz)\s+(?:bir\s+)?butce\w*|para\s+sorun\s+degil"
+    r"|no\s+(?:budget|price)\s+limit|unlimited\s+budget|budget\s+is\s+unlimited)"
+)
+
+
+def is_budget_unlimited(norm: str) -> bool:
+    """Does ``norm`` say there is no budget limit?"""
+    return bool(_UNLIMITED_BUDGET_RE.search(norm)) and parse_budget(norm)[1] is None
+
+
 # ---------------------------------------------------------------------------
 # Transmission parsing
 # ---------------------------------------------------------------------------
@@ -874,6 +889,9 @@ def apply_text_rules(text: str, result: TextExtractionResult) -> TextExtractionR
     if _is_composed_budget(norm):
         updates["budget_min_try"] = parsed.budget_min_try
         updates["budget_max_try"] = parsed.budget_max_try
+    if parsed.budget_unlimited:
+        updates["budget_unlimited"] = True
+        updates["budget_max_try"] = None
 
     levels = _priority_levels(norm)
     if not _says_only(norm):
@@ -912,6 +930,7 @@ def _build_draft(text: str) -> PreferenceDraft:
         "language": language,
         "budget_min_try": budget_min,
         "budget_max_try": budget_max,
+        "budget_unlimited": is_budget_unlimited(norm),
         "transmission": parse_transmission(norm),
         "fuel_types": parse_fuel_types(norm, language),
         "body_types": parse_body_types(norm),

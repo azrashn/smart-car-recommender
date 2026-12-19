@@ -171,6 +171,18 @@
   display: none;
 }
 
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  cursor: pointer;
+}
+
+.form-input:disabled {
+  opacity: 0.5;
+}
+
 /* Cards & Grid Options */
 .option-grid {
   display: grid;

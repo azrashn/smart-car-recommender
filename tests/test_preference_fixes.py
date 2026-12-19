@@ -5,8 +5,11 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
+from pydantic import ValidationError
 
 from app.config import STATIC_DIR
+from app.main import app
 from app.preferences.rule_parser import apply_text_rules, parse_preferences_text
 from app.schemas.preference import (
     Preference,
@@ -234,3 +237,48 @@ def test_composed_budget_is_filled_into_an_ai_result():
 def test_plain_budget_from_ai_is_kept():
     ai = TextExtractionResult(preference=PreferenceDraft(budget_max_try=2_000_000), method="ai")
     assert apply_text_rules("2 milyon civarı", ai).preference.budget_max_try == 2_000_000
+
+
+# ---------------------------------------------------------------------------
+# 5. No budget limit
+# ---------------------------------------------------------------------------
+
+client = TestClient(app)
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["bütçe sınırım yok", "bütçem sınırsız", "sınırsız bütçe", "no budget limit"],
+)
+def test_no_budget_limit_is_read(text):
+    result = parse_preferences_text(text)
+    assert result.preference.budget_unlimited is True
+    assert result.preference.budget_max_try is None
+    assert result.missing_fields == []
+
+
+@pytest.mark.parametrize("text", ["2 milyon, fiyat önemsiz", "otomatik bir araç"])
+def test_budget_is_not_unlimited_by_default(text):
+    assert parsed(text)["budget_unlimited"] is False
+
+
+def test_preference_needs_a_budget_unless_unlimited():
+    with pytest.raises(ValidationError):
+        Preference()
+    pref = Preference(budget_unlimited=True, budget_max_try=1_000_000)
+    assert pref.budget_max_try is None
+    assert pref.hard_filter_criteria()["budget_max"] is None
+
+
+def test_unlimited_budget_reaches_recommendations_without_a_budget_filter():
+    body = {"budget_unlimited": True}
+    assert client.post("/api/preferences/form", json=body).status_code == 200
+    data = client.post("/api/recommendations", json=body).json()
+    assert data["status"] == "success"
+    assert "budget_max" not in data["applied_filters"]
+
+
+def test_unlimited_budget_is_not_asked_again():
+    data = client.post("/api/preferences/text", json={"text": "bütçe sınırım yok"}).json()
+    assert data["missing_fields"] == []
+    assert "budget_max_try" not in [q["field"] for q in data["follow_up_questions"]]

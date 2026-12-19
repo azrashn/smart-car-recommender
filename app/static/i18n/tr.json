@@ -301,6 +301,7 @@
       "hint": "Aşmak istemediğiniz en yüksek tutar.",
       "placeholder": "Örn: 2.500.000",
       "range": "Katalogdaki araçlar yaklaşık {min} – {max} TL aralığında.",
+      "unlimited": "Bütçe sınırım yok",
       "tooLow": "Katalogdaki en ucuz araç {min} TL. Bu bütçeyle sonuç çıkmayabilir."
     },
     "budget_min": {
@@ -427,6 +428,7 @@
       "any": "Fark etmez",
       "min_seats_value": "En az {n} koltuk",
       "km_value": "{n} km",
+      "unlimited": "Sınırsız",
       "prio_none": "Önemsiz (0)",
       "prio_low": "Düşük (1)",
       "prio_medium": "Orta (2)",

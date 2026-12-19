@@ -17,6 +17,7 @@ FORM_URL = "/api/preferences/form"
 FIXTURES_FILE = Path(__file__).parent / "fixtures" / "sample_preferences.json"
 
 CONTRACT_EXAMPLE = {
+    "budget_unlimited": False,
     "budget_max_try": 2000000,
     "budget_min_try": 1500000,
     "usage_type": "family",
