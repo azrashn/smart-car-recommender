@@ -86,6 +86,7 @@ def test_ruled_out_priority_is_none(text, key):
         ("küçük bagaj istemiyorum", "interior_space"),
         ("güvenli araba olsun dizel istemiyorum", "safety"),
         ("güvenli olsun hızlı araba istemiyorum", "safety"),
+        ("güvenli bir şey pahalı istemiyorum", "safety"),
     ],
 )
 def test_negation_about_something_else_keeps_priority_high(text, key):

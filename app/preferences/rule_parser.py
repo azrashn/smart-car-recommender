@@ -781,7 +781,7 @@ _MAX_GAP_WORDS = 3
 # sentence asks FOR the criterion ("guvenlikten odun vermek istemiyorum").
 _GAP_STOP_RE = re.compile(
     r"\b(?:olsun|olmali|istiyorum|ariyorum|lazim|odun|taviz|vazgec\w*|kaybet\w*"
-    r"|kucuk|dar|yavas|zayif|dusuk|yetersiz|benzin\w*|dizel\w*|mazot\w*|hibrit\w*"
+    r"|kucuk|dar|yavas|zayif|dusuk|yetersiz|pahali|benzin\w*|dizel\w*|mazot\w*|hibrit\w*"
     r"|elektrik\w*|suv\w*|sedan\w*|hatchback\w*|wagon\w*|mpv|otomatik\w*|manuel\w*)\b"
 )
 # "kucuk bagaj istemiyorum" rejects a SMALL boot, so the criterion still matters.
