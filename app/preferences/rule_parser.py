@@ -607,6 +607,7 @@ def parse_annual_km(norm: str) -> int | None:
 # Priorities
 # ---------------------------------------------------------------------------
 #
+# "sadece / yalnizca <criterion>" makes every criterion that is not named "none".
 # Each criterion has a list of cue words. A mention makes the criterion "high"; a
 # mention followed (or preceded) by an "indifference" cue ("onemli degil",
 # "istemiyorum", "don't care about") makes it "none" (weight 0). Criteria that are
@@ -623,6 +624,7 @@ def parse_annual_km(norm: str) -> int | None:
 _PRIORITY_TERMS: dict[str, re.Pattern[str]] = {
     "fuel_economy": re.compile(
         r"\b(?:az\s+yak\w*|yakit\s+tasarruf\w*|tasarruflu\w*|dusuk\s+tuketim\w*"
+        r"|yakit\w*\s+az\s+(?:olsun|olan)|yakit\w*\s+(?:cok\s+)?onemli(?!\s+degil)"
         r"|ekonomik\w*|fuel[\s-]+efficien\w*|fuel\s+econom\w*|economical\b"
         r"|low\s+consumption|good\s+mileage|low\s+fuel\s+consumption)"
     ),
@@ -631,7 +633,8 @@ _PRIORITY_TERMS: dict[str, re.Pattern[str]] = {
         r"|boot\s+space|cargo\b|legroom\b|interior\s+space)"
     ),
     "performance": re.compile(
-        r"\b(?:guclu\w*|hizli\w*|hiz\b|performans\w*|powerful\b|performance\b|fast\b)"
+        r"\b(?:guclu\w*|hizli\w*|hiz\b|performans\w*|powerful\b|performance\b|fast\b"
+        r"|sportif\w*|sporty\b|seri\b|motor\s+gucu\w*|beygir\w*)"
     ),
     "safety": re.compile(r"\b(?:guvenli\w*|guvenlik\w*|safe(?:ty|r|st)?\b)"),
     "budget_fit": re.compile(
@@ -690,6 +693,25 @@ def _is_ruled_out(clause: str, start: int, end: int) -> bool:
     return len(words) <= _MAX_GAP_WORDS
 
 
+# Must sit right before a criterion, so "sadece benzinli" or "sadece otomatik"
+# (filters) leave the priorities alone.
+_ONLY_BEFORE_RE = re.compile(r"\b(?:sadece|yalnizca)\s+(?:(?:cok|daha|biraz|en|yakit\w*)\s+){0,2}$")
+
+
+def _says_only(norm: str) -> bool:
+    """Does ``norm`` say that only the named criteria matter?"""
+    for clause in _CLAUSE_SPLIT_RE.split(norm):
+        for pattern in _PRIORITY_TERMS.values():
+            for m in pattern.finditer(clause):
+                if (
+                    _ONLY_BEFORE_RE.search(clause[: m.start()])
+                    and not _is_ruled_out(clause, m.start(), m.end())
+                    and not re.search(r"\bdegil\b", clause[m.end() :])  # "sadece ucuz degil"
+                ):
+                    return True
+    return False
+
+
 def _priority_levels(norm: str) -> dict[str, Priority]:
     """Return only the criteria that ``norm`` says something about."""
     levels: dict[str, Priority] = {}
@@ -701,6 +723,9 @@ def _priority_levels(norm: str) -> dict[str, Priority]:
         for name, pattern in _RULED_OUT_ONLY_TERMS.items():
             if any(_is_ruled_out(clause, m.start(), m.end()) for m in pattern.finditer(clause)):
                 levels[name] = Priority.none
+    if _says_only(norm):
+        for name in _PRIORITY_TERMS:
+            levels.setdefault(name, Priority.none)
     return levels
 
 
@@ -731,14 +756,22 @@ def apply_text_rules(text: str, result: TextExtractionResult) -> TextExtractionR
     """Return ``result`` with what ``text`` states explicitly enforced.
 
     The AI and the rule parser must agree on plain statements, so these are
-    decided in code: ruled-out priorities and rejected or optional filters.
+    decided in code: ruled-out priorities, "sadece ...", and rejected or optional
+    filters. A criterion the text stresses but the extractor left at "medium"
+    becomes "high"; other judgements of the extractor are kept.
     """
     norm = normalize_text(text)
     parsed = parse_preferences_text(text).preference
     draft = result.preference
     updates: dict[str, object] = {}
 
-    levels = {k: v for k, v in _priority_levels(norm).items() if v is Priority.none}
+    levels = _priority_levels(norm)
+    if not _says_only(norm):
+        levels = {
+            name: level
+            for name, level in levels.items()
+            if level is Priority.none or getattr(draft.priorities, name) is Priority.medium
+        }
     if levels:
         updates["priorities"] = draft.priorities.model_copy(update=levels)
     for field, patterns in _FILTER_TERMS.items():

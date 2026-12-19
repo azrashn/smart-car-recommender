@@ -128,3 +128,70 @@ def test_text_rules_leave_an_ai_result_alone_without_explicit_statements():
         method="ai",
     )
     assert apply_text_rules("çocuklarım için bir araç", ai).preference == ai.preference
+
+
+# ---------------------------------------------------------------------------
+# 3. "sadece / yalnızca" and new keywords
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("text", "key"),
+    [("sadece hızlı olsun", "performance"), ("yalnızca yakıt az yaksın", "fuel_economy")],
+)
+def test_only_one_criterion_matters(text, key):
+    priorities = parsed(text)["priorities"]
+    assert priorities.pop(key) == "high"
+    assert set(priorities.values()) == {"none"}
+
+
+def test_only_keeps_every_named_criterion():
+    priorities = parsed("sadece hızlı ve güvenli olsun")["priorities"]
+    assert priorities["performance"] == priorities["safety"] == "high"
+    assert priorities["budget_fit"] == "none"
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["sadece benzinli", "sadece otomatik", "sadece ucuz değil güvenli de olsun"],
+)
+def test_only_before_a_filter_keeps_priorities(text):
+    assert "none" not in parsed(text)["priorities"].values()
+
+
+@pytest.mark.parametrize(
+    ("text", "key"),
+    [
+        ("sportif gözükmesi önemli", "performance"),
+        ("sporty bir araç", "performance"),
+        ("seri bir araba", "performance"),
+        ("motor gücü önemli", "performance"),
+        ("güçlü motor", "performance"),
+        ("beygir yüksek olsun", "performance"),
+        ("yakıtı az olsun", "fuel_economy"),
+        ("az yakan", "fuel_economy"),
+        ("yakıt önemli", "fuel_economy"),
+    ],
+)
+def test_new_keywords(text, key):
+    assert parsed(text)["priorities"][key] == "high"
+
+
+def test_serisi_is_not_a_performance_word():
+    assert parsed("BMW 3 serisi")["priorities"]["performance"] == "medium"
+
+
+def test_only_and_missed_keywords_are_applied_to_an_ai_result():
+    ai = TextExtractionResult(preference=PreferenceDraft(), method="ai")
+    assert apply_text_rules("sadece hızlı olsun", ai).preference.priorities.weights() == {
+        "fuel_economy": 0,
+        "interior_space": 0,
+        "performance": 3,
+        "budget_fit": 0,
+        "safety": 0,
+    }
+    assert apply_text_rules("sportif olsun", ai).preference.priorities.performance.value == "high"
+    low = TextExtractionResult(
+        preference=PreferenceDraft(priorities={"performance": "low"}), method="ai"
+    )
+    assert apply_text_rules("sportif olsun", low).preference.priorities.performance.value == "low"
