@@ -429,3 +429,20 @@ Kural: Euro NCAP derecesi, derece yılından itibaren **6 yıl** geçerlidir (<h
 
 **Bilinçli olarak boş bırakılanlar:** Corsa, 2008 / E-2008, E-208, Rifter, Egea Sedan, Stonic, Picanto, Juke, Kuga, V60, Mercedes A-Serisi, BMW M3 (3 Serisi), Skoda Kamiq / Scala / Karoq, Corolla (derece 2019 veya öncesi, süresi dolmuş); Berlingo, SpaceTourer, Traveller, E-Doblo (binek derecesi yok ya da süresi dolmuş; ticari van ADAS dereceleri kullanılmadı); Boreal, Megane Sedan, ë-C3, ë-C3 Aircross, Grande Panda (Euro NCAP yıldız derecesi bulunamadı); Renault Duster (yalnızca Dacia Duster adıyla test edilmiş, önceki karar korundu); Audi S3 / RS 3 (varyant kapsamı doğrulanamadı).
 
+## Bagaj ölçüm kuralı ve tamamlanan değerler (kontrol 2026-12-19)
+
+**Kural (veri sözlüğüne yazıldı):** `trunk_l` = ikinci sıra yerindeyken VDA (dm³) bagaj hacmi. 3. sıralı (6+ koltuklu) araçlarda **3. sıra katlı** değer yazılır; böylece 5 ve 7 koltuklu sürümler aynı yöntemle ölçülür, fazla koltuklar zaten `seats` alanında sayılıyor. Sıvı litre veya "tavana kadar" değerleri kullanılmaz.
+
+| id | Araç | Önce | Sonra | Kaynak |
+|---|---|---|---|---|
+| 21, 89, 91 | Dacia Jogger 7 koltuk | boş / 160 / 160 | **565** | Dacia resmî teknik tablo: 7 koltuk, 2. sıra yerinde ve 3. sıra katlı **565 dm³ VDA** / 699 L (<https://www.dacia.ie/range/jogger/dimensions.html>). 160, 3. sıra açıkken olan değerdi; 7 koltuklu Jogger'ın iç hacim puanını sıfıra yakın yapıyordu. |
+| 88, 90 | Dacia Jogger 5 koltuk | 607 | **708** | Aynı tablo: 5 koltuk **708 dm³ VDA** / 829 L. 607, ikincil kaynaktaki bagaj örtüsüne kadar olan ölçüydü. |
+| 38 | Peugeot 5008 (7 koltuk) | boş | **748** | Stellantis basın bülteni: 5 koltuk düzeninde (3. sıra katlı) **748 litre VDA**; 7 koltuk açıkken 259 L (<https://www.media.stellantis.com/es-es/peugeot/press/nuevo-peugeot-5008-el-espacio-suv-entra-en-una-nueva-dimension>) |
+| 8 | Peugeot 3008 | boş | **520** | Stellantis Türkiye basın bülteni: "520 litrelik bagaj hacmi her iki seçenekte de" (<https://www.media.stellantis.com/me-tr/peugeot/press/yeni-peugeot-3008-tuerkiye-de>) |
+| 36 | Skoda Octavia Combi | boş | **640** | Skoda: Octavia Combi 640 L (id 70 ile aynı) |
+| 37 | Skoda Superb Combi | boş | **690** | Skoda: Superb Combi 690 L, sedan 645 L (id 57/71/72 ile aynı) |
+| 54, 55, 56 | Skoda Superb Sedan | boş | **645** | Aynı kaynak (id 118–120 ile aynı) |
+| 147 | Skoda Kodiaq (5 koltuk) | boş | **910** | Skoda Storyboard: 5 koltuklu Kodiaq 910 L (id 166–169 ile aynı) |
+
+**Hâlâ boş (21 satır) ve nedeni:** Corsa, Astra, 2008, Mokka, Corolla HB, Corolla Cross, Q4 e-tron, Kuga (resmî sayfada VDA değeri bulunamadı, ikincil kaynaklar birbirini tutmuyor); Togg T10X (Togg kaynakları sürüme göre farklı değer veriyor); Boreal ve Captur (ölçüm türü belli değil / koltuk en önde ölçülmüş); Tesla Model Y (Tesla yalnızca ön bagaj ve alt bölme dahil toplam hacim veriyor); Kangoo (Renault TR broşürü 950 L "litre" veriyor, VDA değil); SpaceTourer, Traveller (9 koltuklu, sabit sıralı, VDA değeri yok); Logan Eco-G (id 126, 127: LPG'li sürüm, tank yedek lastik yuvasında, ayrı değer yayımlanmamış).
+
