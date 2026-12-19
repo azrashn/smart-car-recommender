@@ -58,7 +58,7 @@ official source does not publish the value (NFR-04: missing data is not guessed)
 | 11 | `range_km` | integer | km | No | > 0 and ≤ 1500 | WLTP combined electric range. **Only for `electric`.** |
 | 12 | `power_hp` | integer | PS | No | > 0 and ≤ 2000 | Maximum power in PS (metric horsepower). For hybrids: total system power. |
 | 13 | `seats` | integer | seats | Yes | 2–9 | Number of seats including the driver. |
-| 14 | `trunk_l` | integer | litres | No | > 0 and ≤ 3000 | Boot volume (VDA) with all rear seats up. |
+| 14 | `trunk_l` | integer | litres | No | > 0 and ≤ 3000 | Boot volume (VDA, dm³) with the second row up. For vehicles with a third row (6+ seats), use the value with the **third row folded** so 5- and 7-seat versions are measured the same way; the extra seats are already counted in `seats`. Do not use liquid-litre or "up to the roof" figures. |
 | 15 | `euro_ncap_stars` | integer | stars | No | 0–5 | Latest Euro NCAP rating of the model **if it is still valid** (Euro NCAP ratings expire six years after the rating year; in 2026 a 2019 or older rating is expired). Use the standard-equipment rating, not the safety-pack one. Empty if never tested, expired or not verified. |
 | 16 | `price_try` | integer | TRY | Yes | > 0 | Example list price (turnkey, taxes included) from the official price list. Shown as "example price". |
 | 17 | `price_checked_at` | date | – | Yes | `YYYY-MM-DD` | Date you read the price on the source page. |
