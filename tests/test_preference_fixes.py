@@ -195,3 +195,42 @@ def test_only_and_missed_keywords_are_applied_to_an_ai_result():
         preference=PreferenceDraft(priorities={"performance": "low"}), method="ai"
     )
     assert apply_text_rules("sportif olsun", low).preference.priorities.performance.value == "low"
+
+
+# ---------------------------------------------------------------------------
+# 4. Budget reading
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("text", "low", "high"),
+    [
+        ("3 milyon 500 bin", None, 3_500_000),
+        ("3 milyon ama 500 bin daha çıkabilirim", None, 3_500_000),
+        ("bütçem 3 milyon, 500 bin daha verebilirim", None, 3_500_000),
+        ("en az 2 en fazla 3 milyon", 2_000_000, 3_000_000),
+        ("üç buçuk milyon", None, 3_500_000),
+        ("iki milyon", None, 2_000_000),
+        ("beş yüz bin", None, 500_000),
+        ("yarım milyon", None, 500_000),
+        ("3 milyon ama 500 bin daha çıkamam", None, 3_000_000),
+        ("bir araba, 2 milyon", None, 2_000_000),
+    ],
+)
+def test_budget_reading(text, low, high):
+    result = parsed(text)
+    assert (result["budget_min_try"], result["budget_max_try"]) == (low, high)
+
+
+def test_composed_budget_is_filled_into_an_ai_result():
+    ai = TextExtractionResult(
+        preference=PreferenceDraft(), missing_fields=["budget_max_try"], method="ai"
+    )
+    result = apply_text_rules("3 milyon ama 500 bin daha çıkabilirim", ai)
+    assert result.preference.budget_max_try == 3_500_000
+    assert result.missing_fields == []
+
+
+def test_plain_budget_from_ai_is_kept():
+    ai = TextExtractionResult(preference=PreferenceDraft(budget_max_try=2_000_000), method="ai")
+    assert apply_text_rules("2 milyon civarı", ai).preference.budget_max_try == 2_000_000

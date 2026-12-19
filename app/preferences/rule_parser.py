@@ -139,6 +139,8 @@ def detect_language(text: str) -> str:
 #    with "arasi"/"between") form a range; a unit given only on the second number
 #    ("1-1,5 milyon") is inherited by the first.
 # 4. A single number is the maximum, unless a cue says otherwise ("en az", "at least").
+# Before that, Turkish number words become digits ("uc bucuk milyon"), "3 milyon 500
+# bin" becomes one amount and "500 bin daha" is added to the maximum.
 
 _MILLION = 1_000_000
 _THOUSAND = 1_000
@@ -192,6 +194,46 @@ _WEAK_JOINER_RE = re.compile(r"^\s*(?:tl\s*|try\s*|lira\s*|₺\s*)?(?:ve|and)\s*
 # "arasi" after the second number / "between" before the first one makes "ve"/"and" a range.
 _RANGE_WORD_AFTER_RE = re.compile(r"^\s*(?:(?:tl|try|lira|₺)\s*)?(?:arasi|arasinda|araliginda)\b")
 _RANGE_WORD_BEFORE_RE = re.compile(r"\bbetween\s*[₺$]?\s*$")
+
+
+# Cue-joined range: "en az 2 en fazla 3 milyon".
+_CUE_JOINER_RE = re.compile(
+    r"^\s*(?:(?:tl|try|lira|₺)\s*)?(?:(?:ve|and)\s+|,\s*)?"
+    r"(?:en\s+fazla|en\s+cok|maksimum|maks|max|maximum|at\s+most)\s*[₺$]?\s*$"
+)
+# "500 bin daha" raises the maximum; "daha ucuz" / "daha cikamam" do not.
+_EXTRA_AFTER_RE = re.compile(
+    r"^\s*(?:(?:tl|try|lira|₺)\s*)?daha\b(?!\s+(?:ucuz|az\b|dusuk|uygun|iyi))"
+)
+_EXTRA_REFUSED_RE = re.compile(r"\b(?:cikamam|cikmam|veremem|vermem|odeyemem|olmaz|istemiyorum)\b")
+
+_UNIT_WORDS = {
+    "bir": 1, "iki": 2, "uc": 3, "dort": 4, "bes": 5,
+    "alti": 6, "yedi": 7, "sekiz": 8, "dokuz": 9,
+}  # fmt: skip
+_TEN_WORDS = {
+    "on": 10, "yirmi": 20, "otuz": 30, "kirk": 40, "elli": 50,
+    "altmis": 60, "yetmis": 70, "seksen": 80, "doksan": 90,
+}  # fmt: skip
+_NUMBER_WORD = "|".join([*_UNIT_WORDS, *_TEN_WORDS, "yuz", "bucuk", "yarim"])
+# Only words in front of a unit are numbers: "bir araba" stays as it is.
+_SPELLED_RE = re.compile(
+    rf"\b(?:(?:{_NUMBER_WORD}|\d+)\s+)*(?:{_NUMBER_WORD})(?=\s+(?:milyon|bin))"
+)
+
+
+def _spelled_to_digits(match: re.Match[str]) -> str:
+    total = 0.0
+    for word in match.group().split():
+        if word.isdigit():
+            total += int(word)
+        elif word == "yuz":
+            total = (total or 1) * 100
+        elif word in ("bucuk", "yarim"):
+            total += 0.5
+        else:
+            total += _UNIT_WORDS.get(word) or _TEN_WORDS[word]
+    return f"{total:g}"
 
 
 class _Amount:
@@ -278,6 +320,8 @@ def _try_range(norm: str, a: _Amount, b: _Amount) -> tuple[int, int] | None:
     between = norm[a.end : b.start]
     if _STRONG_JOINER_RE.match(between):
         pass
+    elif a.kind == "min" and _CUE_JOINER_RE.match(between):
+        pass
     elif _WEAK_JOINER_RE.match(between):
         word_after = _RANGE_WORD_AFTER_RE.match(norm[b.end :])
         word_before = _RANGE_WORD_BEFORE_RE.search(norm[max(0, a.start - 20) : a.start])
@@ -301,13 +345,73 @@ def _try_range(norm: str, a: _Amount, b: _Amount) -> tuple[int, int] | None:
     return None
 
 
+def _merge_compounds(norm: str, amounts: list[_Amount]) -> list[_Amount]:
+    """Join "3 milyon 500 bin" into one amount."""
+    merged: list[_Amount] = []
+    for a in amounts:
+        prev = merged[-1] if merged else None
+        if (
+            prev is not None
+            and prev.mult == _MILLION
+            and a.mult == _THOUSAND
+            and norm[prev.end : a.start].strip() in ("", "ve")
+            and not _EXTRA_AFTER_RE.match(norm[a.end :])
+        ):
+            millions = _numeric_value(prev.num, prev.mult)
+            thousands = _numeric_value(a.num, a.mult)
+            if millions is not None and thousands is not None and thousands < _MILLION:
+                merged[-1] = _Amount(
+                    prev.start, a.end, str(millions + thousands), None, True, prev.kind
+                )
+                continue
+        merged.append(a)
+    return merged
+
+
+def _split_extras(norm: str, amounts: list[_Amount]) -> tuple[list[_Amount], int]:
+    """Take the "500 bin daha" amounts out and return their sum."""
+    base: list[_Amount] = []
+    extra = 0
+    for a in amounts:
+        value = _to_int(a.num, a.mult, a.currency)
+        tail = norm[a.end :]
+        if base and value is not None and _EXTRA_AFTER_RE.match(tail):
+            if not _EXTRA_REFUSED_RE.search(re.split(r"[.,]|\bama\b", tail)[0]):
+                extra += value
+            continue
+        base.append(a)
+    return base, extra
+
+
 def parse_budget(norm: str) -> tuple[int | None, int | None]:
     """Return ``(budget_min_try, budget_max_try)`` read from normalised text.
 
     A range gives both; a single number is the maximum unless it carries an
     "at least" cue, in which case only the minimum is set.
     """
+    norm = _SPELLED_RE.sub(_spelled_to_digits, norm)
+    amounts, extra = _split_extras(norm, _merge_compounds(norm, _find_amounts(norm)))
+    low, high = _read_budget(norm, amounts)
+    if high is not None and extra:
+        high = min(high + extra, _BUDGET_CEILING)
+    return low, high
+
+
+def _is_composed_budget(norm: str) -> bool:
+    """Is the budget something an extractor has to calculate, not just copy?"""
+    if _SPELLED_RE.search(norm):
+        return True
     amounts = _find_amounts(norm)
+    merged = _merge_compounds(norm, amounts)
+    if len(merged) != len(amounts) or _split_extras(norm, merged)[1]:
+        return True
+    return any(
+        a.kind == "min" and _CUE_JOINER_RE.match(norm[a.end : b.start])
+        for a, b in zip(amounts, amounts[1:], strict=False)
+    )
+
+
+def _read_budget(norm: str, amounts: list[_Amount]) -> tuple[int | None, int | None]:
     for a, b in zip(amounts, amounts[1:], strict=False):
         found = _try_range(norm, a, b)
         if found is not None:
@@ -765,6 +869,12 @@ def apply_text_rules(text: str, result: TextExtractionResult) -> TextExtractionR
     draft = result.preference
     updates: dict[str, object] = {}
 
+    # Sums and shared units are calculated here: the AI layer drops any number the
+    # user did not literally write.
+    if _is_composed_budget(norm):
+        updates["budget_min_try"] = parsed.budget_min_try
+        updates["budget_max_try"] = parsed.budget_max_try
+
     levels = _priority_levels(norm)
     if not _says_only(norm):
         levels = {
@@ -778,7 +888,13 @@ def apply_text_rules(text: str, result: TextExtractionResult) -> TextExtractionR
         if any(_rules_out_or_waives(norm, pattern) for pattern in patterns):
             updates[field] = getattr(parsed, field)
 
-    return result.model_copy(update={"preference": draft.model_copy(update=updates)})
+    preference = draft.model_copy(update=updates)
+    return result.model_copy(
+        update={
+            "preference": preference,
+            "missing_fields": preference.missing_required_fields(),
+        }
+    )
 
 
 # ---------------------------------------------------------------------------
