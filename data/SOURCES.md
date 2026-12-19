@@ -379,3 +379,53 @@ Kullanıcı 30 sınırının aşılabileceğini söyledi; doğrulanabilen varyan
 | mpv | 217–218 | 2 (BMW 2 Serisi Active Tourer) |
 
 Güncel toplam: 208 satır — suv 67, hatchback 50, sedan 41, wagon 25, mpv 25. Satır bazlı belirsizlikler commit geçmişinde ve ilgili spec sayfalarında izlenebilir; eşleşmesi doğrulanamayan varyantlar eklenmedi.
+
+## Euro NCAP geçerlilik kontrolü (tüm katalog, kontrol 2026-12-19)
+
+Kural: Euro NCAP derecesi, derece yılından itibaren **6 yıl** geçerlidir (<https://www.euroncap.com/en/how-to-read-the-stars/>). 2026'da 2019 ve öncesi dereceler geçersizdir. Çift derece verilen modellerde **standart donanım** derecesi yazıldı. Derece model ailesi içindir; aynı modelin bütün satırlarına aynı değer yazıldı. Sonuç: 115 hücre değişti, 208 satırdan 145'inde geçerli derece var, 63'ü boş.
+
+**Doldurulan / güncellenen (yıldız, derece yılı):**
+
+| Model | Yıldız | Not ve kaynak |
+|---|---|---|
+| Opel Astra | 4 (2022) | Astra/308 2022 testi |
+| Opel Mokka | 4 (2021) | "ALL Mokkas, including Mokka-e" — Euro NCAP 2021 datasheet |
+| Renault 5 E-Tech | 4 (2024) | <https://www.euroncap.com/en/results/renault/5/53416> |
+| Renault Clio (id 34, 137) | **5 → 4** (2025) | Katalogdaki satırlar Clio VI; Clio VI Aralık 2025'te 4 yıldız aldı (<https://www.euroncap.com/en/results/renault/clio/59039>). 5 yıldız Clio V'nin süresi dolmuş 2019 derecesiydi. |
+| Renault Megane E-Tech | 5 (2022) | Renault basın bülteni, 2022 protokolü |
+| Renault Kangoo (Multix, binek) | 4 (2021) | Binek Kangoo 2021 testi; ticari van ADAS derecesi kullanılmadı |
+| Honda CR-V | 4 (2024) | Standart donanım 4, Honda SENSING 360 paketiyle 5. TR Advance donanımında paketin standart olduğu doğrulanamadığı için 4. |
+| Volkswagen Passat Variant | 5 (2024) | Passat/Superb ikizi |
+| Volkswagen Tiguan | 5 (2024) | "all Tiguans" |
+| Volkswagen Taigo | 5 (2021) | Polo ile yapısal olarak aynı |
+| Volkswagen T-Roc | 5 (2025) | Katalogdaki satırlar T-Roc II; Aralık 2025 testi |
+| BMW X1 / iX1 | 5 (2022) | iX1, X1 derecesinin varyantı |
+| BMW 2 Serisi Active Tourer | 5 (2022) | |
+| BMW 5 Serisi / i5 | 5 (2023) | |
+| Audi A3 (Sedan/Sportback) | 5 (2025) | Kasım 2025 yeniden değerlendirme, 2026 model yılı VIN'den itibaren geçerli. S3 ve RS 3 varyant listesinde doğrulanamadı → boş. |
+| Audi A5 / S5 | 5 (2024) | "all Audi A5s" |
+| Audi A6 (C9) | 5 (2024) | Euro NCAP: A6, A5 2024'ün partner modeli |
+| Audi A6 e-tron | 5 (2025) | "all A6 e-trons" |
+| Audi Q4 e-tron | 5 (2025) | Audi basın bülteni (2025 yeniden test) |
+| Tesla Model Y | 5 (2025) | Long Range ve Performance için |
+| Mercedes-Benz C-Serisi | 5 (2022) | |
+| Mercedes-Benz E-Serisi | 5 (2023) | |
+| Ford Puma (id 62, 63) | 4 (2022) | 2022 yeniden değerlendirme "all Ford Pumas"; id 47 zaten 4'tü |
+| Ford Tourneo Courier | 4 (2025) | 2024'te 3 yıldız, arka koltuk güncellemesi sonrası 2025'te 4 |
+| Toyota Yaris | 4 (2025) | Aralık 2025 yeniden test (önceki 2020 derecesi 5'ti) |
+| Toyota Yaris Cross | 4 (2025) | Kasım 2025 yeniden test |
+| Toyota Corolla Cross (id 174, 175) | 5 (2022) | id 33 ile aynı |
+| Toyota Corolla (10 satır; 11. satır zaten boştu) | **5 → boş** | Tek derece 2019 (Euro NCAP datasheet: "Rating Expired"). Yeniden test yok. |
+| Skoda Octavia (id 195–198) | 5 (2025) | id 22/36/70 ile aynı |
+| Skoda Kodiaq | 5 (2024) | |
+| Skoda Elroq | 5 (2025) | |
+| Skoda Enyaq | 5 (2025) | 2021 derecesi 2025'te yenilendi |
+| Skoda Fabia | 5 (2021) | |
+| Kia Sportage | 5 (2022) | |
+| Seat Leon / Cupra Leon | 5 (2020) | Cupra Leon, Seat Leon'un 2020 derecesini paylaşıyor |
+| Hyundai Ioniq 6 | 5 (2022) | |
+| Hyundai Bayon (id 176–178) | 4 (2021) | id 40 ile aynı |
+| Dacia Logan (id 126, 127) | 2 (2021) | id 42 ile aynı |
+
+**Bilinçli olarak boş bırakılanlar:** Corsa, 2008 / E-2008, E-208, Rifter, Egea Sedan, Stonic, Picanto, Juke, Kuga, V60, Mercedes A-Serisi, BMW M3 (3 Serisi), Skoda Kamiq / Scala / Karoq, Corolla (derece 2019 veya öncesi, süresi dolmuş); Berlingo, SpaceTourer, Traveller, E-Doblo (binek derecesi yok ya da süresi dolmuş; ticari van ADAS dereceleri kullanılmadı); Boreal, Megane Sedan, ë-C3, ë-C3 Aircross, Grande Panda (Euro NCAP yıldız derecesi bulunamadı); Renault Duster (yalnızca Dacia Duster adıyla test edilmiş, önceki karar korundu); Audi S3 / RS 3 (varyant kapsamı doğrulanamadı).
+
