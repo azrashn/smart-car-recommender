@@ -82,14 +82,24 @@ def _extract_strengths_and_weaknesses(
     vehicle: Any,
     sub_scores: Dict[str, Optional[float]],
     language: str = "tr",
+    weights: Optional[Dict[str, int]] = None,
 ) -> Tuple[List[str], List[str]]:
-    """Bir aracın alt puanlarına göre güçlü ve zayıf yön etiketlerini üretir."""
+    """Bir aracın alt puanlarına göre güçlü ve zayıf yön etiketlerini üretir.
+
+    Ağırlığı 0 ("Önemsiz") olan kriterler etiketlerde yer almaz; tüm ağırlıklar
+    0 ise eşit ağırlık kuralı gereği tüm kriterler aktif kabul edilir.
+    """
     is_en = language == "en"
+    all_zero = bool(weights) and all(w == 0 for w in weights.values())
+
+    def _active(criterion: str) -> bool:
+        return weights is None or all_zero or weights.get(criterion, 2) > 0
+
     strengths: List[str] = []
     weaknesses: List[str] = []
 
     fuel_score = sub_scores.get("fuel_economy")
-    if fuel_score is not None:
+    if _active("fuel_economy") and fuel_score is not None:
         if fuel_score >= 80.0:
             strengths.append(
                 "High fuel/energy efficiency" if is_en else "Yüksek yakıt/enerji verimliliği"
@@ -102,7 +112,7 @@ def _extract_strengths_and_weaknesses(
             )
 
     budget_score = sub_scores.get("budget_fit")
-    if budget_score is not None:
+    if _active("budget_fit") and budget_score is not None:
         if budget_score >= 80.0:
             strengths.append(
                 "High price advantage within budget"
@@ -115,7 +125,7 @@ def _extract_strengths_and_weaknesses(
             )
 
     space_score = sub_scores.get("interior_space")
-    if space_score is not None:
+    if _active("interior_space") and space_score is not None:
         if space_score >= 80.0:
             strengths.append(
                 "Spacious boot and passenger room" if is_en else "Geniş bagaj ve yaşam alanı"
@@ -124,14 +134,14 @@ def _extract_strengths_and_weaknesses(
             weaknesses.append("Limited boot capacity" if is_en else "Sınırlı bagaj hacmi")
 
     perf_score = sub_scores.get("performance")
-    if perf_score is not None:
+    if _active("performance") and perf_score is not None:
         if perf_score >= 80.0:
             strengths.append("Strong engine performance" if is_en else "Güçlü motor performansı")
         elif perf_score <= 40.0:
             weaknesses.append("Low engine power" if is_en else "Düşük motor gücü")
 
     safety_score = sub_scores.get("safety")
-    if safety_score is not None:
+    if _active("safety") and safety_score is not None:
         if safety_score >= 90.0:
             strengths.append(
                 "5-star Euro NCAP safety rating"
@@ -384,12 +394,13 @@ def generate_recommendations(
     weights = pref.priorities.weights()
 
     # 4. Ağırlıklı puanlama ve sıralama (T22) — sınırlar TAM katalogdan hesaplanır;
-    # bütçe uyumu (budget_fit) üst sınırı kullanıcının bütçesine göre daraltılır
+    # bütçe uyumu (budget_fit) üst sınırı, bütçe sınırındaki araç 0 yerine 50 alacak
+    # şekilde min(p_max, 2 * budget_max_try - p_min) ile ölçeklenir.
     catalogue_bounds = compute_catalogue_bounds(candidate_pool)
     scoring_bounds = dict(catalogue_bounds)
     if pref.budget_max_try is not None:
         p_min, p_max = scoring_bounds["price"]
-        effective_p_max = min(p_max, float(pref.budget_max_try))
+        effective_p_max = min(p_max, 2.0 * float(pref.budget_max_try) - p_min)
         effective_p_min = min(p_min, effective_p_max)
         scoring_bounds["price"] = (effective_p_min, effective_p_max)
 
@@ -402,7 +413,7 @@ def generate_recommendations(
     # 5. Tüm uygun araçları (all_matches) ve model çeşitlilikli ilk 5 öneriyi oluştur
     raw_annual_km = getattr(pref, "annual_km", None)
     annual_km = DEFAULT_ANNUAL_KM if raw_annual_km is None else raw_annual_km
-    total_criteria = 5
+    all_zero_weights = bool(weights) and all(w == 0 for w in weights.values())
 
     all_matches: List[MatchedVehicleSummary] = []
     top_5_items: List[RecommendationItem] = []
@@ -411,7 +422,11 @@ def generate_recommendations(
     for item in ranked_results:
         v = item["vehicle"]
         sub_scores = item["sub_scores"]
-        scored_count = sum(1 for val in sub_scores.values() if val is not None)
+        active_criteria = [c for c in sub_scores if all_zero_weights or weights.get(c, 2) > 0]
+        if not active_criteria:
+            active_criteria = list(sub_scores)
+        total_criteria = len(active_criteria)
+        scored_count = sum(1 for c in active_criteria if sub_scores.get(c) is not None)
 
         brand = str(_get_attr(v, "brand"))
         model = str(_get_attr(v, "model"))
@@ -459,7 +474,9 @@ def generate_recommendations(
         model_key = (brand.strip().lower(), model.strip().lower())
         if len(top_5_items) < 5 and model_key not in seen_models:
             seen_models.add(model_key)
-            strengths, weaknesses = _extract_strengths_and_weaknesses(v, sub_scores, language=lang)
+            strengths, weaknesses = _extract_strengths_and_weaknesses(
+                v, sub_scores, language=lang, weights=weights
+            )
             # NFR-04: Eksik veri 0.0 olarak gösterilmez; None olarak bırakılır
             breakdown = ScoreBreakdown(
                 fuel_economy=sub_scores.get("fuel_economy"),

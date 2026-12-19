@@ -431,7 +431,7 @@ def test_togg_t10x_not_flagged_as_low_engine_power() -> None:
 
 
 def test_budget_fit_uses_user_budget_not_catalogue_max() -> None:
-    """budget_fit must normalize against user's budget_max_try rather than a 15M outlier."""
+    """budget_fit scales against min(p_max, 2 * budget_max_try - p_min) so budget limit scores 50.0."""
     pool = [
         _make_vehicle_dict(id=1, model="Cheap", price_try=1_500_000),
         _make_vehicle_dict(id=2, model="AtBudget", price_try=3_000_000),
@@ -441,7 +441,64 @@ def test_budget_fit_uses_user_budget_not_catalogue_max() -> None:
     assert isinstance(res, RecommendationResult)
     by_model = {r.model: r for r in res.recommendations}
     assert by_model["Cheap"].score_breakdown.budget_fit == 100.0
-    assert by_model["AtBudget"].score_breakdown.budget_fit == 0.0
+    assert by_model["AtBudget"].score_breakdown.budget_fit == 50.0
+
+
+def test_budget_priority_still_shifts_top_5_at_3m_budget() -> None:
+    """With 2 * budget_max_try - p_min scaling, changing budget_fit priority still affects top 5."""
+    vehicles = load_catalog_vehicles()
+    res_high_budget = generate_recommendations(
+        Preference(
+            budget_max_try=3_000_000,
+            priorities={"budget_fit": "high", "performance": "low"},
+        ),
+        vehicles=vehicles,
+    )
+    res_low_budget = generate_recommendations(
+        Preference(
+            budget_max_try=3_000_000,
+            priorities={"budget_fit": "low", "performance": "high"},
+        ),
+        vehicles=vehicles,
+    )
+    assert isinstance(res_high_budget, RecommendationResult)
+    assert isinstance(res_low_budget, RecommendationResult)
+    ids_high = [r.vehicle_id for r in res_high_budget.recommendations]
+    ids_low = [r.vehicle_id for r in res_low_budget.recommendations]
+    assert ids_high != ids_low
+    avg_price_high = sum(r.price_try for r in res_high_budget.recommendations) / len(ids_high)
+    avg_price_low = sum(r.price_try for r in res_low_budget.recommendations) / len(ids_low)
+    assert avg_price_high < avg_price_low
+
+
+def test_weight_zero_omitted_from_strengths_and_weaknesses() -> None:
+    """Criteria with weight 0 ('Önemsiz') must not emit strengths/weaknesses or inflate counts."""
+    from app.engine.service import _extract_strengths_and_weaknesses
+
+    sub_scores = {
+        "fuel_economy": 90.0,
+        "safety": 100.0,
+        "performance": 20.0,
+        "budget_fit": 60.0,
+        "interior_space": 60.0,
+    }
+    weights = {
+        "fuel_economy": 2,
+        "safety": 0,
+        "performance": 0,
+        "budget_fit": 2,
+        "interior_space": 2,
+    }
+    strengths, weaknesses = _extract_strengths_and_weaknesses({}, sub_scores, weights=weights)
+    assert "Yüksek yakıt/enerji verimliliği" in strengths
+    assert "5 yıldızlı Euro NCAP güvenlik derecesi" not in strengths
+    assert "Düşük motor gücü" not in weaknesses
+
+    # All-zero weights fall back to equal weighting, so tags reappear
+    all_zero = dict.fromkeys(weights, 0)
+    s_all_zero, w_all_zero = _extract_strengths_and_weaknesses({}, sub_scores, weights=all_zero)
+    assert "5 yıldızlı Euro NCAP güvenlik derecesi" in s_all_zero
+    assert "Düşük motor gücü" in w_all_zero
 
 
 def test_top_5_deduplicates_same_model_and_returns_all_matches() -> None:

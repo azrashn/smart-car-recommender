@@ -179,7 +179,7 @@ If neither `custom_bounds` nor `catalogue` is given, `vehicles` itself is treate
 
 For `power` (`power_hp`), the upper bound in `compute_catalogue_bounds` is capped at Tukey's extreme-outlier fence ($Q_3 + 3 \times \text{IQR}$ when $n \ge 4$ and $\text{IQR} > 0$). This keeps an extreme outlier (e.g. a 530 HP flagship) at `100.0` without compressing mainstream high-power cars (e.g. 218 HP) below the weakness threshold.
 
-For `budget_fit` (`price_try`), `generate_recommendations` caps the upper price bound at the user's `budget_max_try` (when provided and lower than the catalogue max), so budget differentiation stays meaningful regardless of ultra-expensive catalogue outliers.
+For `budget_fit` (`price_try`), `generate_recommendations` scales the upper price bound using `min(p_max, 2 * budget_max_try - p_min)` (when `budget_max_try` is set), so a vehicle right at the user's budget limit receives a neutral `50.0` instead of `0.0` while budget priority remains meaningful.
 
 ### 6.4 Weights Validation
 
@@ -215,7 +215,7 @@ The recommendation pipeline runs end-to-end via `POST /api/recommendations`:
    - Evaluates targeted relaxations (e.g. minimum budget needed for the cheapest vehicle matching other criteria, relaxing fuel type, transmission, body type, or seats).
    - Returns a structured `ConflictReport` with actionable `RelaxationSuggestion` items.
 4. **Weighted Scoring & Ranking:** If vehicles match:
-   - Normalizes and calculates weighted scores (`app/engine/scoring.py`) using full catalogue bounds (`compute_catalogue_bounds`), with `budget_fit` upper bound capped at `budget_max_try`.
+   - Normalizes and calculates weighted scores (`app/engine/scoring.py`) using full catalogue bounds (`compute_catalogue_bounds`), with `budget_fit` upper bound set to `min(p_max, 2 * budget_max_try - p_min)`.
    - Sorts candidate vehicles in descending score order; ties break deterministically by lower `price_try`, then lower equivalent consumption, then smaller `id`.
    - Builds `all_matches` (all matching vehicles with `score`, `cost_per_100km_try`, `estimated_annual_cost_try`, and `scored_criteria_count`) for expandable lists and UI sort controls.
    - Selects top 5 `recommendations` with **model diversity**: at most one highest-scoring variant per `(brand, model)`.
@@ -228,7 +228,7 @@ The recommendation pipeline runs end-to-end via `POST /api/recommendations`:
 
 ## 8. Thresholds & Deterministic Tagging (T23 / T27)
 
-Thresholds implemented in `app/engine/service.py` (`_extract_strengths_and_weaknesses`):
+Thresholds implemented in `app/engine/service.py` (`_extract_strengths_and_weaknesses`). Criteria with weight `0` ("Önemsiz") are omitted from `strengths` and `weaknesses` (unless all weights are `0`, which falls back to equal weighting):
 
 | Criterion / Parameter | Strength (`strengths`) | Weakness (`weaknesses`) | Behaviour |
 |---|---|---|---|

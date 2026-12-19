@@ -38,7 +38,12 @@ class ScoreBreakdown(BaseModel):
 class RecommendationItem(BaseModel):
     """A single recommended vehicle item with detailed scoring and tags."""
 
-    rank: int = Field(..., ge=1, le=5, description="Ranking position (1-5)")
+    rank: int = Field(
+        ...,
+        ge=1,
+        le=5,
+        description="Ranking position within deduplicated top 5 (1-5); correlate with all_matches via vehicle_id",
+    )
     vehicle_id: int = Field(..., description="Unique vehicle ID from catalog")
     brand: str = Field(..., description="Vehicle brand (e.g. Toyota)")
     model: str = Field(..., description="Vehicle model (e.g. Corolla)")
@@ -80,7 +85,11 @@ class RecommendationItem(BaseModel):
 class MatchedVehicleSummary(BaseModel):
     """Compact summary for every vehicle passing hard constraints (for expandable list & sort UI)."""
 
-    rank: int = Field(..., ge=1, description="Overall ranking position among matched vehicles")
+    rank: int = Field(
+        ...,
+        ge=1,
+        description="Overall ranking position across all matched variants (1..total_matches); may differ from top-5 rank due to model deduplication — correlate via vehicle_id",
+    )
     vehicle_id: int = Field(..., description="Unique vehicle ID from catalog")
     brand: str = Field(..., description="Vehicle brand")
     model: str = Field(..., description="Vehicle model")
