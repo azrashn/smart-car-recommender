@@ -354,14 +354,21 @@ _TRANSMISSION_INDIFFERENT_RE = re.compile(
 )
 
 # Negation right after the term ("olmasin", "istemiyorum", "degil", "haric") — at most
-# one filler word in between, so "otomatik olsun, bagaj onemli degil" is not negated.
+# two filler words in between, so "otomatik olsun, bagaj onemli degil" is not negated.
 _NEGATION_WORD = (
     r"(?:olmasin\w*|olmamali\w*|olmayan|olmayacak|istemiyor\w*|istemem|degil|haric"
     r"|disinda)\b"
 )
-_NEGATED_AFTER_RE = re.compile(
-    r"^\s*(?:(?:vites\w*|arac\w*|araba\w*|motor\w*|yakit\w*|olarak|bir|de|da|ise)\s+)?"
-    + _NEGATION_WORD
+_FILLER = (
+    r"(?:vites\w*|arac\w*|araba\w*|motor\w*|yakit\w*|olarak|bir|de|da|ise"
+    r"|kesinlikle|asla|hic)"
+)
+_NEGATED_AFTER_RE = re.compile(rf"^\s*(?:{_FILLER}\s+){{0,2}}" + _NEGATION_WORD)
+# "otomatik sart degil", "SUV olmasa da olur": neither wanted nor rejected.
+_OPTIONAL_AFTER_RE = re.compile(
+    r"^(?:\s+(?:vites\w*|arac\w*|araba\w*|motor\w*|yakit\w*|olmasi|olmasina|bir|de|da"
+    r"|cok|pek|o\s+kadar))*\s+(?:sart\s+degil|onemli\s+degil|onemsiz|gerek\s+yok"
+    r"|olmasa\s+da\s+olur|umurumda\s+degil)\b"
 )
 # Negation right before the term ("no manual", "not automatic", "non-automatic").
 _NEGATED_BEFORE_RE = re.compile(
@@ -373,7 +380,7 @@ _NEGATED_BEFORE_RE = re.compile(
 _LIST_JOINER = r"(?:ve|veya|ya\s+da|ile|or|and|nor)"
 _NEGATED_AFTER_LIST_RE = re.compile(
     rf"^(?:\s+{_LIST_JOINER}\s+[a-z]+)*"
-    r"\s*(?:(?:arac\w*|araba\w*|motor\w*|yakit\w*|olarak|bir|de|da|ise)\s+)?" + _NEGATION_WORD
+    rf"\s*(?:{_FILLER}\s+){{0,2}}" + _NEGATION_WORD
 )
 _NEGATED_BEFORE_LIST_RE = re.compile(
     r"\b(?:no|not|without|never|avoid|hate|except|excluding)\s+(?:a\s+|an\s+|the\s+)?"
@@ -384,12 +391,17 @@ _NEGATED_BEFORE_LIST_RE = re.compile(
 def _classify_matches(
     norm: str, pattern: re.Pattern[str], *, list_aware: bool = False
 ) -> list[tuple[int, bool]]:
-    """Return ``(position, is_negated)`` for every match of ``pattern`` in ``norm``."""
+    """Return ``(position, is_negated)`` for every match of ``pattern`` in ``norm``.
+
+    Mentions that are only optional ("sart degil") are left out.
+    """
     after_re = _NEGATED_AFTER_LIST_RE if list_aware else _NEGATED_AFTER_RE
     before_re = _NEGATED_BEFORE_LIST_RE if list_aware else _NEGATED_BEFORE_RE
     window = 40 if list_aware else 20
     result: list[tuple[int, bool]] = []
     for m in pattern.finditer(norm):
+        if _OPTIONAL_AFTER_RE.match(norm[m.end() :]):
+            continue
         before = norm[max(0, m.start() - window) : m.start()]
         negated = bool(after_re.match(norm[m.end() :]) or before_re.search(before))
         result.append((m.start(), negated))
@@ -424,8 +436,9 @@ def parse_transmission(norm: str) -> str | None:
 # Fuel types and body types
 # ---------------------------------------------------------------------------
 #
-# Every mention becomes one list entry, in order of first appearance, without
-# duplicates. A negated mention ("dizel olmasin", "no diesel") is simply not added.
+# Every wanted mention becomes one list entry, in order of first appearance, without
+# duplicates. When the text only rejects values ("dizel olmasin", "no diesel"), the
+# list holds every OTHER value, so the rejected ones are really filtered out.
 # Terms use a word-start match plus suffix tolerance (``\w*``) so "benzinliyi" and
 # "SUV'u" are found; very short abbreviations are matched as whole words only.
 
@@ -457,13 +470,22 @@ def _collect_enums(
     terms: dict[_E, re.Pattern[str]],
     extra: list[tuple[_E, re.Pattern[str]]],
 ) -> list[_E]:
-    """Return enum members mentioned positively, ordered by first appearance."""
+    """Return the accepted enum members.
+
+    Wanted members come first-appearance ordered. With rejections only, every
+    member that was not rejected is returned.
+    """
     first_seen: dict[_E, int] = {}
+    rejected: set[_E] = set()
     for member, pattern in [*terms.items(), *extra]:
         for pos, negated in _classify_matches(norm, pattern, list_aware=True):
-            if not negated and pos < first_seen.get(member, pos + 1):
+            if negated:
+                rejected.add(member)
+            elif pos < first_seen.get(member, pos + 1):
                 first_seen[member] = pos
-    return sorted(first_seen, key=first_seen.__getitem__)
+    if first_seen or not rejected:
+        return sorted(first_seen, key=first_seen.__getitem__)
+    return [member for member in type(next(iter(rejected))) if member not in rejected]
 
 
 def parse_fuel_types(norm: str, language: str) -> list[FuelType]:
@@ -586,10 +608,10 @@ def parse_annual_km(norm: str) -> int | None:
 # ---------------------------------------------------------------------------
 #
 # Each criterion has a list of cue words. A mention makes the criterion "high"; a
-# mention followed (or preceded) by an "indifference" cue ("onemli degil", "don't
-# care about") makes it "low". Criteria that are not mentioned stay "medium". When a
-# criterion is mentioned several times, the LAST mention wins ("guclu olsun ama
-# performans onemli degil" -> low).
+# mention followed (or preceded) by an "indifference" cue ("onemli degil",
+# "istemiyorum", "don't care about") makes it "none" (weight 0). Criteria that are
+# not mentioned stay "medium". When a criterion is mentioned several times, the LAST
+# mention wins ("guclu olsun ama performans onemli degil" -> none).
 #
 # Decisions
 # - "ekonomik" / "economical" is ambiguous (fuel or price). It is read as
@@ -620,17 +642,29 @@ _PRIORITY_TERMS: dict[str, re.Pattern[str]] = {
 
 _CLAUSE_SPLIT_RE = re.compile(r"\s*(?:(?<!\d)[.,]|[.,](?!\d)|\b(?:ama|fakat|but|however)\b)\s*")
 _INDIFFERENT_CORE = (
-    r"(?:onemli\s+degil|onemsiz|umurumda\s+degil|umursam\w*|fark\s*etmez|farki\s+yok"
-    r"|(?:gerek|sart)\s+(?:yok|degil)|not\s+important|unimportant|irrelevant"
+    r"(?:onemli\s+degil|onemsiz|umurumda\s+degil|umursam\w*|onemsemiyor\w*|onemsemem"
+    r"|fark\s*etmez|farki\s+yok|(?:gerek|sart)\s+(?:yok|degil)|olmasa\s+da\s+olur"
+    r"|istemiyor\w*|istemem|not\s+important|unimportant|irrelevant"
     r"|doesn\s+t\s+matter|does\s+not\s+matter|not\s+a\s+priority|no\s+priority)"
 )
-# After the term: optional "ve guvenli"-style list items, optional intensifier / "is".
-_INDIFFERENT_AFTER_RE = re.compile(
-    r"^(?:\s+(?:space|room|capacity|alani|hacmi|hacim|kapasitesi))?"
-    r"(?:\s+(?:ve|veya|and|or)\s+\w+)*"
-    r"(?:\s+(?:is|are|cok|pek|o\s+kadar|that|very|so|really))*"
-    rf"\s+{_INDIFFERENT_CORE}"
+_INDIFFERENT_RE = re.compile(rf"\b{_INDIFFERENT_CORE}\b")
+# Words that only count when they are ruled out ("fiyat onemsiz", "yakit onemli degil").
+_RULED_OUT_ONLY_TERMS: dict[str, re.Pattern[str]] = {
+    "fuel_economy": re.compile(r"\byakit\w*(?!\s+(?:tip|tur|fark))"),
+    "budget_fit": re.compile(r"\b(?:fiyat\w*|price\b)"),
+}
+# At most this many words may sit between a term and its indifference cue.
+_MAX_GAP_WORDS = 3
+# Any of these between the two means the cue is about something else, or that the
+# sentence asks FOR the criterion ("guvenlikten odun vermek istemiyorum").
+_GAP_STOP_RE = re.compile(
+    r"\b(?:olsun|olmali|istiyorum|ariyorum|lazim|odun|taviz|vazgec\w*|kaybet\w*"
+    r"|kucuk|dar|yavas|zayif|dusuk|yetersiz|benzin\w*|dizel\w*|mazot\w*|hibrit\w*"
+    r"|elektrik\w*|suv\w*|sedan\w*|hatchback\w*|wagon\w*|mpv|otomatik\w*|manuel\w*)\b"
 )
+# "kucuk bagaj istemiyorum" rejects a SMALL boot, so the criterion still matters.
+_DIMINISHED_BEFORE_RE = re.compile(r"\b(?:kucuk|dar|yavas|zayif|dusuk|yetersiz|az)\s+(?:bir\s+)?$")
+_LIST_WORDS = frozenset({"ve", "veya", "and", "or"})
 _INDIFFERENT_BEFORE_RE = re.compile(
     r"\b(?:don\s+t\s+care|dont\s+care|do\s+not\s+care|no\s+need\s+for"
     r"|not\s+(?:very\s+|that\s+)?(?:worried|concerned))\s+(?:about\s+|for\s+|with\s+)?"
@@ -638,18 +672,80 @@ _INDIFFERENT_BEFORE_RE = re.compile(
 )
 
 
-def parse_priorities(norm: str) -> ScoringPriorities:
-    """Return importance levels read from ``norm``; unmentioned ones stay medium."""
+def _is_ruled_out(clause: str, start: int, end: int) -> bool:
+    """Is the term at ``clause[start:end]`` said to be unimportant or unwanted?"""
+    if _INDIFFERENT_BEFORE_RE.search(clause[:start]):
+        return True
+    cue = _INDIFFERENT_RE.search(clause, end)
+    if cue is None or _DIMINISHED_BEFORE_RE.search(clause[:start]):
+        return False
+    gap = clause[end : cue.start()]
+    if _GAP_STOP_RE.search(gap):
+        return False
+    words = gap.split()
+    # "guclu ve hizli onemli degil": list items share the cue and do not count.
+    while len(words) >= 2 and words[0] in _LIST_WORDS:
+        words = words[2:]
+    # The rest of a two-word term ("yakit tasarrufu", "luggage space") is allowed.
+    return len(words) <= _MAX_GAP_WORDS
+
+
+def _priority_levels(norm: str) -> dict[str, Priority]:
+    """Return only the criteria that ``norm`` says something about."""
     levels: dict[str, Priority] = {}
     for clause in _CLAUSE_SPLIT_RE.split(norm):
         for name, pattern in _PRIORITY_TERMS.items():
             for m in pattern.finditer(clause):
-                low = bool(
-                    _INDIFFERENT_AFTER_RE.match(clause[m.end() :])
-                    or _INDIFFERENT_BEFORE_RE.search(clause[: m.start()])
-                )
-                levels[name] = Priority.low if low else Priority.high
-    return ScoringPriorities(**levels)
+                ruled_out = _is_ruled_out(clause, m.start(), m.end())
+                levels[name] = Priority.none if ruled_out else Priority.high
+        for name, pattern in _RULED_OUT_ONLY_TERMS.items():
+            if any(_is_ruled_out(clause, m.start(), m.end()) for m in pattern.finditer(clause)):
+                levels[name] = Priority.none
+    return levels
+
+
+def parse_priorities(norm: str) -> ScoringPriorities:
+    """Return importance levels read from ``norm``; unmentioned ones stay medium."""
+    return ScoringPriorities(**_priority_levels(norm))
+
+
+# ---------------------------------------------------------------------------
+# Explicit statements, applied on top of any extraction
+# ---------------------------------------------------------------------------
+
+_FILTER_TERMS: dict[str, tuple[re.Pattern[str], ...]] = {
+    "transmission": (_AUTOMATIC_RE, _MANUAL_RE),
+    "fuel_types": tuple(_FUEL_TERMS.values()),
+    "body_types": tuple(_BODY_TERMS.values()),
+}
+
+
+def _rules_out_or_waives(norm: str, pattern: re.Pattern[str]) -> bool:
+    """Is any mention of ``pattern`` rejected or only optional?"""
+    if any(_OPTIONAL_AFTER_RE.match(norm[m.end() :]) for m in pattern.finditer(norm)):
+        return True
+    return any(negated for _, negated in _classify_matches(norm, pattern, list_aware=True))
+
+
+def apply_text_rules(text: str, result: TextExtractionResult) -> TextExtractionResult:
+    """Return ``result`` with what ``text`` states explicitly enforced.
+
+    The AI and the rule parser must agree on plain statements, so these are
+    decided in code: ruled-out priorities and rejected or optional filters.
+    """
+    norm = normalize_text(text)
+    parsed = parse_preferences_text(text).preference
+    draft = result.preference
+    updates: dict[str, object] = {}
+
+    levels = {k: v for k, v in _priority_levels(norm).items() if v is Priority.none}
+    if levels:
+        updates["priorities"] = draft.priorities.model_copy(update=levels)
+    for field, patterns in _FILTER_TERMS.items():
+        if any(_rules_out_or_waives(norm, pattern) for pattern in patterns):
+            updates[field] = getattr(parsed, field)
+
+    return result.model_copy(update={"preference": draft.model_copy(update=updates)})
 
 
 # ---------------------------------------------------------------------------

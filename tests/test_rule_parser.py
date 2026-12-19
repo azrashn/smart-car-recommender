@@ -343,7 +343,9 @@ def test_fuel_types(text, expected):
     ],
 )
 def test_negated_fuel_is_not_added(text):
-    assert fuels(text) == []
+    result = fuels(text)
+    assert result  # the other fuels become the filter
+    assert not {"diesel" if "diesel" in text or "dizel" in text else "hybrid"} & set(result)
 
 
 def test_fuel_negation_keeps_the_other_fuels():
@@ -379,7 +381,7 @@ def test_body_types(text, expected):
 
 
 def test_negated_body_type_is_not_added():
-    assert bodies("SUV olmasın") == []
+    assert bodies("SUV olmasın") == ["hatchback", "sedan", "wagon", "mpv"]
     assert bodies("sedan olsun, SUV istemiyorum") == ["sedan"]
 
 
@@ -552,9 +554,9 @@ def test_priority_high(text, key):
         ("safety is not important", "safety"),
     ],
 )
-def test_priority_low(text, key):
+def test_priority_ruled_out(text, key):
     result = prios(text)
-    assert result.pop(key) == "low"
+    assert result.pop(key) == "none"
     assert set(result.values()) == {"medium"}
 
 
@@ -565,15 +567,15 @@ def test_unmentioned_priorities_stay_medium():
 def test_priority_indifference_does_not_leak_across_clauses():
     result = prios("güvenli olsun, bagaj önemli değil")
     assert result["safety"] == "high"
-    assert result["interior_space"] == "low"
+    assert result["interior_space"] == "none"
 
 
 def test_priority_list_shares_indifference():
-    assert prios("güçlü ve hızlı önemli değil")["performance"] == "low"
+    assert prios("güçlü ve hızlı önemli değil")["performance"] == "none"
 
 
 def test_priority_last_mention_wins():
-    assert prios("güçlü olsun ama performans önemli değil")["performance"] == "low"
+    assert prios("güçlü olsun ama performans önemli değil")["performance"] == "none"
 
 
 def test_ekonomik_is_fuel_economy_not_budget():
@@ -614,7 +616,7 @@ def _check(text, *, budget_max=None, budget_min=None, trans=None, fuel=(), body=
     for k in high:
         assert levels.pop(k) == "high"
     for k in low:
-        assert levels.pop(k) == "low"
+        assert levels.pop(k) == "none"
     assert set(levels.values()) <= {"medium"}
     if lang:
         assert p.language == lang

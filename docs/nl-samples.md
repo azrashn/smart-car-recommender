@@ -27,8 +27,8 @@ Serbest metin çıkarıcılarını (kural tabanlı parser T13, yapay zekâ T31) 
 - Anahtarlar `PreferenceDraft` alanlarıdır (`language` hariç: dil isteğin parçasıdır, çıkarılmaz).
 - `priorities` kısmi olabilir; her kriter ayrı bir alan olarak puanlanır (`priorities.safety` gibi).
 - `"transmission": null` ve `"annual_km": null` "tercih yok / bu bir yıllık km değil" beklentisidir;
-  çıkarıcı bu alanı boş döndürmelidir. `"fuel_types": []` ve `"body_types": []` listenin boş
-  olmasını bekler (olumsuzluk örnekleri).
+  çıkarıcı bu alanı boş döndürmelidir. Yalnızca reddetme içeren cümlelerde
+  `fuel_types` / `body_types` reddedilmeyen tüm seçenekleri bekler (olumsuzluk örnekleri).
 - `fuel_types` ve `body_types` küme olarak karşılaştırılır (sıra önemsiz).
 - Beklentiler cümleye bakılarak elle yazılmıştır, parser çıktısından kopyalanmamıştır.
 - Örnekler bilerek zor karışım içerir: farklı bütçe yazımları (`1,5 milyon`, `800 bin`, `2M`, aralık),
