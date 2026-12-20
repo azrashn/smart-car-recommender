@@ -93,7 +93,7 @@
       },
       "6": {
         "q": "What is Scenario Lab for?",
-        "a": "You can change your annual mileage, fuel and electricity prices and your priorities, and see the result. Only the priorities change the ranking; mileage and prices update the annual energy cost and the cost per 100 km."
+        "a": "You can change your annual mileage, fuel and electricity prices and your priorities, and see the result. Only the priorities change the ranking; mileage and prices update the annual energy cost. The same screen also shows the break-even distance for two cars."
       },
       "7": {
         "q": "Where does the data come from and how current is it?",

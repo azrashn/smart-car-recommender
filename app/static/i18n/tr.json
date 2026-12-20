@@ -93,7 +93,7 @@
       },
       "6": {
         "q": "Scenario Lab ne işe yarıyor?",
-        "a": "Yıllık km, yakıt ve elektrik fiyatı ile önceliklerinizi değiştirip sonucu görürsünüz. Yalnızca öncelikler sıralamayı değiştirir; km ve fiyatlar yıllık enerji maliyetini ve 100 km maliyetini günceller."
+        "a": "Yıllık km, yakıt ve elektrik fiyatı ile önceliklerinizi değiştirip sonucu görürsünüz. Yalnızca öncelikler sıralamayı değiştirir; km ve fiyatlar yıllık enerji maliyetini günceller. Aynı ekranda iki araç için başa baş km noktasını da görebilirsiniz."
       },
       "7": {
         "q": "Veriler nereden geliyor, ne kadar güncel?",
