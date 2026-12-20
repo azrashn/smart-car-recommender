@@ -734,7 +734,8 @@ def parse_annual_km(norm: str) -> int | None:
 # Each criterion has a list of cue words. A mention makes the criterion "high"; a
 # mention followed (or preceded) by an "indifference" cue ("onemli degil",
 # "istemiyorum", "don't care about") makes it "none" (weight 0). Criteria that are
-# not mentioned stay "medium". When a criterion is mentioned several times, the LAST
+# not mentioned stay "medium". "orta / ortalama" keeps it "medium" and "kucuk olsa
+# da olur" makes it "low". When a criterion is mentioned several times, the LAST
 # mention wins ("guclu olsun ama performans onemli degil" -> none).
 #
 # Decisions
@@ -858,11 +859,52 @@ def _says_only(norm: str) -> bool:
             for m in pattern.finditer(clause):
                 if (
                     _ONLY_BEFORE_RE.search(clause[: m.start()])
-                    and not _is_ruled_out(clause, m.start(), m.end())
+                    and _level_of(clause, m.start(), m.end()) is Priority.high
                     and not re.search(r"\bdegil\b", clause[m.end() :])  # "sadece ucuz degil"
                 ):
                     return True
     return False
+
+
+# "performans orta olsun", "guvenligi ortalama olsa da yeterli": medium, not high.
+# Only listed words may sit between, and "orta boy" / "orta segment" do not count.
+_MIDDLING = r"(?:orta|ortalama|normal|makul|standart)"
+_MEDIUM_AFTER_RE = re.compile(
+    r"^(?:\s+(?:ve|veya)\s+\w+)?"
+    r"(?:\s+(?:space|alani|hacmi|seviyesi|duzeyi|da|de|biraz|sadece))*"
+    rf"\s+{_MIDDLING}(?=\s*$|\s+(?:olsun|olsa|olmasi|olabilir|yeter\w*|kalsin|da\b|de\b"
+    r"|bir\s+(?:seviye|duzey|derece)\w*|seviye\w*|duzey\w*|derece\w*))"
+)
+_MEDIUM_BEFORE_RE = re.compile(
+    rf"\b(?:{_MIDDLING}|average|moderate|medium)\s+"
+    r"(?:(?:seviyede|duzeyde|derecede|bir)\s+){0,2}$"
+)
+# "bagaj kucuk olsa da olur": a weak value is acceptable, so the criterion is low.
+_WEAK = r"(?:kucuk|dar|dusuk|zayif|yavas|az)"
+_ACCEPTABLE = (
+    r"(?:(?:olsa\s+)?(?:da|de)\s+(?:olur|olabilir|yeter\w*|idare\s+eder)"
+    r"|olsa\s+(?:da\s+)?(?:sorun|dert)\s+(?:degil|olmaz|yok)|olabilir)\b"
+)
+_LOW_AFTER_RE = re.compile(
+    r"^(?:\s+(?:space|alani|hacmi|seviyesi|duzeyi|biraz|cok|daha))*"
+    rf"\s+{_WEAK}\s+{_ACCEPTABLE}"
+)
+_LOW_BEFORE_RE = re.compile(rf"\b{_WEAK}\s+(?:bir\s+)?$")
+_ACCEPTABLE_AFTER_RE = re.compile(rf"^\s+{_ACCEPTABLE}")
+
+
+def _level_of(clause: str, start: int, end: int) -> Priority:
+    """How much does the text say the term at ``clause[start:end]`` matters?"""
+    if _is_ruled_out(clause, start, end):
+        return Priority.none
+    before, after = clause[:start], clause[end:]
+    if _LOW_AFTER_RE.match(after) or (
+        _LOW_BEFORE_RE.search(before) and _ACCEPTABLE_AFTER_RE.match(after)
+    ):
+        return Priority.low
+    if _MEDIUM_AFTER_RE.match(after) or _MEDIUM_BEFORE_RE.search(before):
+        return Priority.medium
+    return Priority.high
 
 
 def _priority_levels(norm: str) -> dict[str, Priority]:
@@ -871,8 +913,7 @@ def _priority_levels(norm: str) -> dict[str, Priority]:
     for clause in _CLAUSE_SPLIT_RE.split(norm):
         for name, pattern in _PRIORITY_TERMS.items():
             for m in pattern.finditer(clause):
-                ruled_out = _is_ruled_out(clause, m.start(), m.end())
-                levels[name] = Priority.none if ruled_out else Priority.high
+                levels[name] = _level_of(clause, m.start(), m.end())
         for name, pattern in _RULED_OUT_ONLY_TERMS.items():
             if any(_is_ruled_out(clause, m.start(), m.end()) for m in pattern.finditer(clause)):
                 levels[name] = Priority.none
@@ -909,9 +950,9 @@ def apply_text_rules(text: str, result: TextExtractionResult) -> TextExtractionR
     """Return ``result`` with what ``text`` states explicitly enforced.
 
     The AI and the rule parser must agree on plain statements, so these are
-    decided in code: ruled-out priorities, "sadece ...", and rejected or optional
-    filters. A criterion the text stresses but the extractor left at "medium"
-    becomes "high"; other judgements of the extractor are kept.
+    decided in code: ruled-out, "low" and "medium" priorities, "sadece ...", and
+    rejected or optional filters. A criterion the text stresses but the extractor
+    left at "medium" becomes "high"; other judgements of the extractor are kept.
     """
     norm = normalize_text(text)
     parsed = parse_preferences_text(text).preference
@@ -932,7 +973,7 @@ def apply_text_rules(text: str, result: TextExtractionResult) -> TextExtractionR
         levels = {
             name: level
             for name, level in levels.items()
-            if level is Priority.none or getattr(draft.priorities, name) is Priority.medium
+            if level is not Priority.high or getattr(draft.priorities, name) is Priority.medium
         }
     if levels:
         updates["priorities"] = draft.priorities.model_copy(update=levels)

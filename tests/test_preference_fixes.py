@@ -360,3 +360,47 @@ def test_rejection_wordings_filter_the_fuel(text):
 def test_must_have_is_not_a_rejection():
     assert parsed("otomatik olmazsa olmaz")["transmission"] == "automatic"
     assert parsed("dizel de sorun değil")["fuel_types"] == []
+
+
+# ---------------------------------------------------------------------------
+# "orta / ortalama" stays medium, "küçük olsa da olur" is low
+# ---------------------------------------------------------------------------
+
+MIDDLE_AND_LOW = [
+    ("performans orta olsun", "performance", "medium"),
+    ("güvenliği ortalama olsa da yeterli", "safety", "medium"),
+    ("bagaj küçük olsa da olur", "interior_space", "low"),
+    ("ortalama bir güvenlik yeter", "safety", "medium"),
+    ("orta seviyede performans", "performance", "medium"),
+    ("bagaj hacmi normal olsun", "interior_space", "medium"),
+    ("performans düşük olsa da olur", "performance", "low"),
+    ("küçük bir bagaj da olur", "interior_space", "low"),
+]
+
+
+@pytest.mark.parametrize(("text", "key", "level"), MIDDLE_AND_LOW)
+def test_middle_and_low_wordings(text, key, level):
+    assert parsed(text)["priorities"][key] == level
+
+
+@pytest.mark.parametrize(("text", "key", "level"), MIDDLE_AND_LOW)
+def test_text_rules_do_not_raise_an_ai_answer(text, key, level):
+    for guess in (level, "high"):
+        ai = TextExtractionResult(
+            preference=PreferenceDraft(priorities={key: guess}), method="ai"
+        )
+        priorities = apply_text_rules(text, ai).preference.priorities
+        assert getattr(priorities, key).value == level
+
+
+@pytest.mark.parametrize(
+    ("text", "key"),
+    [
+        ("güvenli orta boy bir araç", "safety"),
+        ("orta segment hızlı bir araba", "performance"),
+        ("bagaj küçük olmasın", "interior_space"),
+        ("küçük bagaj istemiyorum", "interior_space"),
+    ],
+)
+def test_size_words_do_not_lower_a_priority(text, key):
+    assert parsed(text)["priorities"][key] == "high"
