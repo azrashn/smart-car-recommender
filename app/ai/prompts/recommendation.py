@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-PROMPT_VERSION = "recommendation-v2"
+PROMPT_VERSION = "recommendation-v3"
 
 LANGUAGE_NAMES = {"tr": "Turkish", "en": "English"}
 
@@ -33,5 +33,7 @@ def build_recommendation_prompt(facts: dict[str, Any], language: str) -> str:
         "its strongest sub-scores, strengths and weaknesses.\n"
         "Numbers are already formatted for the user: copy them exactly as written "
         '(for example "76,4" stays "76,4").\n'
+        "If not_important_to_user is present, the user does not care about those "
+        "criteria: do not mention them, even when a strength or weakness is about them.\n"
         f"FACTS (JSON):\n{facts_json}"
     )

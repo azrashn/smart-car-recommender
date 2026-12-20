@@ -3,11 +3,18 @@
 from __future__ import annotations
 
 import logging
+import time
 from typing import Any
 
 from app.ai.provider import LLMProvider, LLMProviderError
 
 logger = logging.getLogger(__name__)
+
+# Gemini often answers "503 overloaded" and works a moment later, so a server error is
+# retried once. Only quick failures are retried: the user must not wait for two timeouts.
+RETRY_STATUS_CODES = frozenset({500, 502, 503, 504})
+RETRY_DELAY_SECONDS = 0.5
+RETRY_MAX_ELAPSED_SECONDS = 3.0
 
 
 class GeminiProvider(LLMProvider):
@@ -64,6 +71,11 @@ class GeminiProvider(LLMProvider):
             return options
         return self._types.GenerateContentConfig(**options)
 
+    def _request(self, prompt: str, config: Any) -> Any:
+        return self._client.models.generate_content(
+            model=self.model, contents=prompt, config=config
+        )
+
     def generate(
         self,
         prompt: str,
@@ -71,12 +83,19 @@ class GeminiProvider(LLMProvider):
         system_instruction: str | None = None,
         json_output: bool = False,
     ) -> str:
+        config = self._build_config(system_instruction, json_output)
+        started = time.monotonic()
         try:
-            response = self._client.models.generate_content(
-                model=self.model,
-                contents=prompt,
-                config=self._build_config(system_instruction, json_output),
-            )
+            try:
+                response = self._request(prompt, config)
+            except Exception as exc:
+                elapsed = time.monotonic() - started
+                code = getattr(exc, "code", None)
+                if code not in RETRY_STATUS_CODES or elapsed > RETRY_MAX_ELAPSED_SECONDS:
+                    raise
+                logger.info("Gemini server error %s, retrying once.", code)
+                time.sleep(RETRY_DELAY_SECONDS)
+                response = self._request(prompt, config)
         except Exception as exc:  # SDK, network and timeout errors
             # Log only the error type: messages may echo request details.
             logger.warning("Gemini request failed: %s", type(exc).__name__)

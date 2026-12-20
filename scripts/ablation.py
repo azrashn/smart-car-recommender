@@ -15,7 +15,8 @@ Three systems are compared on the same samples:
 - ``ai``: ``extract_preference`` alone; a rejected/failed AI answer counts as an
   empty draft, so its errors are visible.
 - ``ai+fallback``: what ``POST /api/preferences/text`` actually returns
-  (``extract_text_preferences``: AI first, rule parser when AI gives ``None``).
+  (``extract_text_preferences``: AI first, rule parser when AI gives ``None``; then
+  ``apply_text_rules`` enforces what the text states explicitly).
 
 Metrics: field accuracy (only fields each sample states, see ``tests/nl_samples.py``),
 valid-Preference rate (draft has every required field, so M3 can run on it),
@@ -39,8 +40,8 @@ sys.path.insert(0, str(ROOT))
 from app.ai import get_provider, load_ai_settings  # noqa: E402
 from app.ai.cache import ResponseCache  # noqa: E402
 from app.ai.extraction import extract_preference  # noqa: E402
-from app.preferences.rule_parser import parse_preferences_text  # noqa: E402
-from app.schemas.preference import PreferenceDraft  # noqa: E402
+from app.preferences.rule_parser import apply_text_rules, parse_preferences_text  # noqa: E402
+from app.schemas.preference import PreferenceDraft, TextExtractionResult  # noqa: E402
 from tests.nl_samples import Report, evaluate, load_nl_samples  # noqa: E402
 
 
@@ -101,13 +102,19 @@ def run_ai(samples: list[dict], delay: float) -> tuple[Run, Run]:
     ai = _timed_run("ai", samples, ai_only, delay)
 
     def with_fallback(sample: dict) -> tuple[PreferenceDraft, bool]:
-        # Same logic as extract_text_preferences, reusing the AI answer above
-        # instead of paying for a second request.
+        # Same steps as the endpoint, reusing the AI answer above instead of paying
+        # for a second request.
         draft = ai_drafts[sample["text"]]
-        if draft is not None:
-            return draft, False
-        rule = parse_preferences_text(sample["text"]).preference
-        return rule.model_copy(update={"language": sample["language"]}), True
+        fell_back = draft is None
+        if draft is None:
+            rule = parse_preferences_text(sample["text"]).preference
+            draft = rule.model_copy(update={"language": sample["language"]})
+        result = TextExtractionResult(
+            preference=draft,
+            missing_fields=draft.missing_required_fields(),
+            method="rule" if fell_back else "ai",
+        )
+        return apply_text_rules(sample["text"], result).preference, fell_back
 
     combined = _timed_run("ai+fallback", samples, with_fallback)
     # Latency of the combined system is the AI latency (the rule parser adds ~0 ms).
