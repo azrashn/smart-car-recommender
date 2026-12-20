@@ -104,7 +104,10 @@ def run_scenario(
     for rec in scenario.recommendations:
         base_rank = base_ranks.get(rec.vehicle_id)
         data = rec.model_dump()
-        data["estimated_annual_cost_try"] = _cost_for(by_id[rec.vehicle_id], annual_km, prices)
+        vehicle = by_id[rec.vehicle_id]
+        data["estimated_annual_cost_try"] = _cost_for(vehicle, annual_km, prices)
+        # The engine fills this with the default prices; recompute it with the scenario's prices.
+        data["cost_per_100km_try"] = _cost_for(vehicle, 100, prices)
         data["base_rank"] = base_rank
         data["rank_change"] = None if base_rank is None else base_rank - rec.rank
         items.append(ScenarioItem(**data))
