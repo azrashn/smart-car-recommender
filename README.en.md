@@ -40,14 +40,16 @@ Buying a car means weighing budget, fuel consumption, usage, space and safety at
 
 **In scope:**
 
-- A catalog of 40 vehicle variants, each with a source link and check date
+- A catalog of 202 new-car variants (84 models from 24 brands), each with a source link and check date
 - Preference input via survey and free text (TR/EN)
 - Rule-based filtering and weighted scoring (0–100)
 - Recommendation explanations and explanations of conflicting preferences
 - Side-by-side comparison of 2–3 vehicles with annual fuel/energy cost
 - Scenario Lab: instant re-ranking when mileage, fuel price or priorities change
+- Results show the top 5 recommendations and, below them, all matching cars (sortable by price and cost per 100 km)
+- Vehicle photos: taken from manufacturers' press sites; source and credit are in `app/static/img/cars/manifest.json`; cars without a photo get a drawn illustration. The usage terms of the photos have not been verified individually; this is an educational project.
 
-**Deliberately out of scope:** user accounts, live listing scraping, used-car price prediction, maintenance/insurance costs, vehicle photos, deployment.
+**Deliberately out of scope:** user accounts, live listing scraping, used-car price prediction, maintenance/insurance costs, brand preference, LPG/CNG/PHEV vehicles, deployment.
 
 ## Features
 
@@ -107,7 +109,7 @@ uvicorn app.main:app --reload
 
 Open <http://127.0.0.1:8000> — API docs: <http://127.0.0.1:8000/docs>
 
-On success, `python -m app.db.seed` prints `Seeded 40 vehicles from …/data/vehicles.csv into sqlite:///…/automatch.db`. To check the setup, <http://127.0.0.1:8000/health> should return `{"status":"ok", …, "ai_provider":"none"}`.
+On success, `python -m app.db.seed` prints `Seeded 202 vehicles from …/data/vehicles.csv into sqlite:///…/automatch.db`. To check the setup, <http://127.0.0.1:8000/health> should return `{"status":"ok", …, "ai_provider":"none"}`.
 
 > **Note (`app.db.seed`):** Validates `data/vehicles.csv` against `app.schemas.vehicle.Vehicle` before seeding the `vehicles` table (`app/db/models.py`). Fails fast without writing if the header is invalid, duplicate IDs exist, required source/date fields are empty, or enum values are invalid; safe to re-run idempotently. The app also reloads the catalog from the CSV on every start; if the CSV is invalid, the previous catalog is kept and the error is logged.
 
@@ -227,7 +229,7 @@ AI reads wording the rules miss ("bir buçuk milyon", "yüz elli bin"); for the 
 
 ## Data sources
 
-The catalog has 40 vehicles (`data/vehicles.csv`). Specifications and prices come from the manufacturers' official Turkish websites; each row has links to its technical and price sources and the price check date (`price_checked_at`). Sources and decisions per vehicle: [data/SOURCES.md](data/SOURCES.md)
+The catalog has 202 vehicle variants (`data/vehicles.csv`). Specifications and prices come from the manufacturers' official Turkish websites; each row has links to its technical and price sources and the price check date (`price_checked_at`). Sources and decisions per vehicle: [data/SOURCES.md](data/SOURCES.md)
 
 Data rules ([docs/data-dictionary.md](docs/data-dictionary.md)):
 

@@ -40,14 +40,16 @@ Araç alırken bütçe, yakıt tüketimi, kullanım amacı, iç hacim ve güvenl
 
 **Kapsamda:**
 
-- 40 araç varyantından oluşan, kaynaklı ve tarihli araç kataloğu
+- 24 markadan 84 modeli kapsayan 202 araç varyantlı, kaynaklı ve tarihli sıfır araç kataloğu
 - Anket ve serbest metinle (TR/EN) tercih girişi
 - Kural tabanlı filtreleme ve ağırlıklı puanlama (0–100)
 - Öneri açıklamaları ve çelişen tercihlerin açıklanması
 - 2–3 aracı yan yana karşılaştırma ve yıllık yakıt/enerji maliyeti
 - Scenario Lab: km, yakıt fiyatı ve öncelik değişince anlık yeniden sıralama
+- Sonuçlarda ilk 5 öneri ve altında tüm uygun araçlar (fiyat ve 100 km maliyetine göre sıralanabilir)
+- Araç fotoğrafları: üreticilerin basın sitelerinden alınır, kaynak ve kredi `app/static/img/cars/manifest.json` içindedir; fotoğrafı olmayan araçlar çizimle gösterilir. Fotoğrafların kullanım koşulları her görsel için ayrıca doğrulanmamıştır; proje eğitim amaçlıdır.
 
-**Bilinçli olarak kapsam dışı:** kullanıcı hesapları, canlı ilan toplama, ikinci el fiyat tahmini, bakım/sigorta maliyeti, araç fotoğrafları, canlı yayına alma (deploy).
+**Bilinçli olarak kapsam dışı:** kullanıcı hesapları, canlı ilan toplama, ikinci el fiyat tahmini, bakım/sigorta maliyeti, marka tercihi, LPG/CNG/PHEV araçlar, canlı yayına alma (deploy).
 
 ## Özellikler
 
@@ -107,7 +109,7 @@ uvicorn app.main:app --reload
 
 Tarayıcıda: <http://127.0.0.1:8000> — API dokümanı: <http://127.0.0.1:8000/docs>
 
-`python -m app.db.seed` başarılı olunca `Seeded 40 vehicles from …/data/vehicles.csv into sqlite:///…/automatch.db` yazar. Kurulum kontrolü: <http://127.0.0.1:8000/health> `{"status":"ok", …, "ai_provider":"none"}` döndürmelidir.
+`python -m app.db.seed` başarılı olunca `Seeded 202 vehicles from …/data/vehicles.csv into sqlite:///…/automatch.db` yazar. Kurulum kontrolü: <http://127.0.0.1:8000/health> `{"status":"ok", …, "ai_provider":"none"}` döndürmelidir.
 
 > **Not (`app.db.seed`):** `data/vehicles.csv` dosyasını `app.schemas.vehicle.Vehicle` şemasına göre doğrular (`vehicles` tablosu, `app/db/models.py`). Başlık uyuşmazlığı, tekrarlanan `id`, boş zorunlu kaynak/tarih alanları veya geçersiz enum değerleri varsa hata verir ve veritabanına yazmaz; tekrar çalıştırıldığında idempotent olarak günceller. Uygulama her açılışta da kataloğu CSV'den yeniler; CSV geçersizse eski katalog korunur ve hata loglanır.
 
@@ -227,7 +229,7 @@ AI, kuralların kaçırdığı ifadeleri ("2 milyonum var", "like 2 mil") okur; 
 
 ## Veri kaynakları
 
-Katalogda 40 araç var (`data/vehicles.csv`). Teknik bilgiler ve fiyatlar üreticilerin resmî Türkiye sitelerinden alındı; her satırda teknik veri ve fiyat kaynağı bağlantısı ile fiyatın kontrol tarihi (`price_checked_at`) bulunur. Araç bazında kaynaklar ve verilen kararlar: [data/SOURCES.md](data/SOURCES.md)
+Katalogda 202 araç varyantı var (`data/vehicles.csv`). Teknik bilgiler ve fiyatlar üreticilerin resmî Türkiye sitelerinden alındı; her satırda teknik veri ve fiyat kaynağı bağlantısı ile fiyatın kontrol tarihi (`price_checked_at`) bulunur. Araç bazında kaynaklar ve verilen kararlar: [data/SOURCES.md](data/SOURCES.md)
 
 Veri kuralları ([docs/data-dictionary.md](docs/data-dictionary.md)):
 
