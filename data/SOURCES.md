@@ -447,3 +447,13 @@ Kural: Euro NCAP derecesi, derece yılından itibaren **6 yıl** geçerlidir (<h
 
 **Hâlâ boş (16 satır) ve nedeni:** Corsa id 3 (aynı motorlu kardeş satır yok — id 139/140 hibrit; ayrıca `test_missing_data_is_none_not_zero_in_score_breakdown` bu satıra bağlı), 2008, Mokka, Q4 e-tron, Kuga (resmî sayfada VDA değeri bulunamadı, ikincil kaynaklar birbirini tutmuyor); Togg T10X (Togg kaynakları sürüme göre farklı değer veriyor); Boreal ve Captur (ölçüm türü belli değil / koltuk en önde ölçülmüş); Tesla Model Y (Tesla yalnızca ön bagaj ve alt bölme dahil toplam hacim veriyor); Kangoo ×5 (Renault TR broşürü 950 L "litre" veriyor, VDA değil); SpaceTourer, Traveller (9 koltuklu, sabit sıralı, VDA değeri yok).
 
+
+## Egea Cross (id 219, kontrol 2026-12-21)
+
+### 219 · Fiat Egea Cross Street 1.6 MultiJet 130 HP DCT
+
+- **Teknik:** <https://www.fiat.com.tr/modeller/egea/cross> → Dizel 1.6, 96 kW (**130 HP**), otomatik vites, bagaj **Cross 440 l** (aynı değer <https://www.fiat.com.tr/modeller/egea/technical-data> sayfasında da var).
+- **Fiyat:** <https://talep.fiat.com.tr/fiyat-listesi/Binek-Ara%C3%A7-Fiyat-Listesi/Egea-Cross> → 2026 Model "Street 1.6 Otomatik MultiJet 130 HP DCT GSR Traction+", tavsiye edilen anahtar teslim **1.990.900 TL** (nakit kampanyalı 1.890.900 TL, kullanılmadı). Egea Cross listesinde yalnızca otomatik dizel sürümler var; en düşük donanım Street seçildi.
+- **Gövde:** Fiat Egea Cross'u crossover olarak tanıtıyor; sözlükteki karşılığı `suv` olduğu için `suv` yazıldı (M1 onayı bekleniyor). Koltuk sayısı sayfada yazmıyor; 5 varsayıldı.
+- **Boş alan — tüketim:** Fiat Türkiye dizel Egea için WLTP tüketimi yayımlamıyor (`technical-data` sayfasında yalnızca 1.5 hibrit motor var). `consumption_l_100km` boş: araç yakıt ekonomisi puanı ve yıllık maliyet almaz. Egea Sedan satırlarındaki (id 109, 110) 4,5 değeri resmî kaynaktan gelmiyor; bu satırda kullanılmadı.
+- **Boş alan — Euro NCAP:** Egea Cross için geçerli bir Euro NCAP derecesi doğrulanamadı (Avrupa ikizi Fiat Tipo'nun yalnızca 2016 derecesi var, süresi doldu).
