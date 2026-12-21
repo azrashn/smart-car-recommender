@@ -44,7 +44,7 @@ The three boxes below summarise the idea: explained recommendations, Scenario La
 
 ![Survey, step 1](img/user-guide/02-survey-step1-budget.png)
 
-1. Fill in **Maximum budget (TL)**. It is required (\*): the highest amount you do not want to exceed, e.g. `2.500.000`.
+1. Fill in **Maximum budget (TL)**: the highest amount you do not want to exceed, e.g. `2.500.000`. If you have no upper limit, tick **I have no budget limit** instead; cars are then not filtered by price. One of the two is required (\*).
 2. Optionally enter **Minimum budget (TL)**. It removes cars below that price.
 3. Press **Next**.
 
@@ -69,7 +69,7 @@ These are **hard constraints**: cars that do not match are removed. Anything you
 
 ![Survey, step 4](img/user-guide/04-survey-step4-priorities.png)
 
-Set the importance of five criteria: **Low, Medium, High** (default Medium).
+Set the importance of five criteria: **Not important, Low, Medium, High** (default Medium). A criterion marked **Not important** does not count towards the score; if you mark all five Not important, the criteria count equally.
 
 | Criterion | Meaning |
 | --- | --- |
@@ -97,7 +97,7 @@ With the **Free text** tab at the top of the survey page you can also describe y
 
 1. **Write:** type what you are looking for in the text box (up to 2000 characters).
 2. Press **Extract preferences**. The "What we understood" card shows the values found in your text and the method used.
-3. **Answer the missing questions:** questions appear for information the text lacks (e.g. budget, usage, fuel). You can pick "No preference" if you like. **The budget is required.**
+3. **Answer the missing questions:** questions appear for information the text lacks (e.g. budget, usage, fuel). You can pick "No preference" if you like. **The budget is required:** type the amount or add "no budget limit" to the text. The "What we understood" card shows all five priorities; a criterion you called unimportant shows as "Not important (0)".
 4. **Confirm:** **Confirm and show recommendations** opens the results. To adjust every field yourself, press **Edit in form**; the values arrive filled in the 5-step form.
 
 > **Note:** When AI is turned off or unavailable, extraction is **rule-based**; the card says "Method: Rule-based". It understands only known phrases and leaves anything unclear empty, then asks you.
@@ -188,7 +188,7 @@ The page shows:
 > Scenario Lab uses the preferences from your survey. If you open it without taking the survey, you are redirected to the survey with a "Please complete the survey first" message.
 
 1. Under **Assumptions**, adjust **Annual km**, **Petrol price** and **Electricity price**. These only change the **annual cost estimate**.
-2. Under **Priority weights**, set each of the five criteria to Low (1), Medium (2) or High (3). The percentage beside it is that criterion's share of the total. **These change the ranking.**
+2. Under **Priority weights**, set each of the five criteria to Not important (0), Low (1), Medium (2) or High (3). A criterion set to Not important has a 0% share; if all five are, the shares are equal. The percentage beside it is that criterion's share of the total. **These change the ranking.**
 3. Under **Ranking: before / after**, the left list is the starting point (BEFORE) and the right one the new result (AFTER). Badges say what happened using both symbol and text: ▲ moved up, ▼ moved down, "=" unchanged, "new" entered the top 5, "✕" left the top 5. The sentence above summarises it (e.g. "1 moved up, 1 moved down.").
 4. **Reset** returns everything to the starting values.
 5. At the bottom is the **Break-even km** card: pick two cars to see after how many km the pricier one pays back its price difference through lower energy costs. If it never does, the card says so ("No break-even").
