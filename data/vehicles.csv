@@ -217,3 +217,4 @@ id,brand,model,variant,year,body_type,fuel_type,transmission,consumption_l_100km
 232,Jeep,Compass,e-Hybrid 145 Summit,2026,suv,hybrid,automatic,5.9,,,145,5,550,,3460000,2026-12-22,https://www.jeep.com.tr/jeep-compass/e-hybrid,https://arjfiyat.tofas.com.tr/pricelists?brand=jeep
 233,Omoda,5,Ultima 1.6 Turbo 145 HP 7DCT,2026,suv,petrol,automatic,7.0,,,145,5,442,,2150000,2026-12-22,https://www.omodajaecoo.com.tr/omoda-5/,https://www.omodajaecoo.com.tr/fiyat-listesi/
 234,Jaecoo,7,Revive 4x2 1.6 Turbo 145 HP 7DCT,2026,suv,petrol,automatic,7.0,,,145,5,584,,2150000,2026-12-22,https://www.omodajaecoo.com.tr/jaecoo-7/revive/,https://www.omodajaecoo.com.tr/fiyat-listesi/
+235,Alfa Romeo,Tonale,Diesel 130 Ti DCT,2026,suv,diesel,automatic,5.4,,,130,5,500,,3725700,2026-12-22,https://www.alfaromeo.com.tr/arac-modelleri/yeni-tonale,https://arjfiyat.tofas.com.tr/pricelists?brand=alfa-romeo
