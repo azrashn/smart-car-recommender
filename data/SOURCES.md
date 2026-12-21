@@ -457,3 +457,12 @@ Kural: Euro NCAP derecesi, derece yılından itibaren **6 yıl** geçerlidir (<h
 - **Gövde:** Fiat Egea Cross'u crossover olarak tanıtıyor; sözlükteki karşılığı `suv` olduğu için `suv` yazıldı (M1 ile teyit edildi). Koltuk sayısı sayfada yazmıyor; 5 varsayıldı.
 - **Tüketim:** `consumption_l_100km` = **4,5** (Egea Sedan id 109 ve 110 ile aynı değer). Fiat Türkiye dizel Egea için WLTP tüketimini kendi sayfasında yayımlamıyor.
 - **Boş alan — Euro NCAP:** Egea Cross için geçerli bir Euro NCAP derecesi doğrulanamadı (Avrupa ikizi Fiat Tipo'nun yalnızca 2016 derecesi var, süresi doldu).
+
+
+## Omoda 5 ve Jaecoo 7 (id 233-234, kontrol 2026-12-22)
+
+Ortak notlar: fiyat = resmî Türkiye sayfasındaki tavsiye edilen anahtar teslim **liste** fiyatı (kampanyalı fiyatlar kullanılmadı); tüketim = WLTP birleşik, aralık varsa üst değer; hibritte güç = sistem gücü; bagaj = arka koltuklar dikken. Koltuk sayısı hiçbir sayfada yazmıyor, 5 varsayıldı. Euro NCAP derecesi euroncap.com'da doğrulanmadığı için tüm satırlarda **boş** (Omoda 5 sayfası "5 yıldız" diyor, bağımsız doğrulanmadı). Hafif hibrit (MHEV) araçlar `hybrid` yazıldı (id 36 ile aynı).
+
+### 233-234 · Omoda 5 ve Jaecoo 7
+- **Teknik:** <https://www.omodajaecoo.com.tr/omoda-5/> → **145 HP**, WLTP **7,0 l/100 km**, bagaj **442 l**. <https://www.omodajaecoo.com.tr/jaecoo-7/revive/> → **145 HP**, WLTP **7,0 l/100 km**, bagaj **584 l** (Revive).
+- **Fiyat:** <https://www.omodajaecoo.com.tr/fiyat-listesi/> → Omoda 5 Ultima **2.150.000**, Jaecoo 7 Revive 4x2 **2.150.000** TL (31.12.2026'ya kadar geçerli).

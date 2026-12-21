@@ -227,8 +227,16 @@
   async function loadBrands(selected) {
     var select = byId("filterBrand");
     try {
-      var data = await getJson(API_VEHICLES + "?limit=" + BRAND_SCAN_LIMIT);
-      var brands = Array.from(new Set(data.items.map(function (v) { return v.brand; })))
+      // The API caps one page at BRAND_SCAN_LIMIT, so walk every page to see all brands.
+      var items = [];
+      var total = 0;
+      do {
+        var data = await getJson(API_VEHICLES + "?limit=" + BRAND_SCAN_LIMIT + "&offset=" + items.length);
+        items = items.concat(data.items);
+        total = data.total;
+        if (!data.items.length) break;
+      } while (items.length < total);
+      var brands = Array.from(new Set(items.map(function (v) { return v.brand; })))
         .filter(hasText)
         .sort(function (a, b) { return a.localeCompare(b, locale()); });
       brands.forEach(function (brand) {
