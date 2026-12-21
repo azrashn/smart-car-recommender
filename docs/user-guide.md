@@ -104,20 +104,32 @@ Anket sayfasının üstündeki **Serbest metin** sekmesiyle tercihlerinizi kendi
 
 ## 4. Sonuçlar
 
-**Ne işe yarar?** Tercihlerinize en uygun **ilk 5 aracı** gösterir. Sayfanın üstünde "Kriterlerinize uyan araç sayısı" yazar (kısıtlara uyan tüm araçlar; ilk 5'ten fazla olabilir).
+**Ne işe yarar?** Tercihlerinize en uygun **ilk 5 aracı** gösterir. Sayfanın üstünde "Kriterlerinize uyan araç sayısı" yazar (kısıtlara uyan tüm araçlar; ilk 5'ten fazla olabilir ve hepsi aşağıdaki [listede](#tüm-uygun-araçlar-listesi) yer alır).
 
 ![Sonuçlar](img/user-guide/06-results.png)
+
+> **Not:** Anket yapmadan Sonuçlar sayfasını açarsanız "Önce anketi doldurun" uyarısı çıkar ve yaklaşık 2 saniye sonra anket sayfasına yönlendirilirsiniz. Beklemek istemezseniz **Ankete git**'e basın.
 
 Her kart şunları içerir:
 
 - **Sıra ve araç adı** (marka, model, versiyon, yıl).
 - **Fiyat**: yanındaki "örnek fiyat" etiketi, fiyatın bağlayıcı olmadığını hatırlatır.
 - **Skor (0–100)** ve ilerleme çubuğu. Skor, beş kriterin ağırlıklı ortalamasıdır. Altındaki liste her kriterin 0–100 arası puanını gösterir.
+- **Kriter sayısı**: skorun altındaki "Puan 5 kriterden 5 tanesiyle hesaplandı" satırı, skorun kaç kriterin verisiyle hesaplandığını gösterir. Verisi olmayan kriter listede "veri yok" yazar ve sayı düşer (ör. "5 kriterden 3 tanesiyle").
 - **Yıllık tahmini enerji maliyeti**: yakıt ya da elektrik gideridir.
 - **Güçlü yönler** ve **Zayıf yönler**.
 - **Açıklama**: aracın neden o sırada olduğunu anlatan kısa metin.
 
 **Karşılaştırmak için:** kartlardaki **Karşılaştır** kutusunu 2 ya da 3 araçta işaretleyin ve alttaki **Seçilenleri karşılaştır** düğmesine basın. 3'ten fazla seçemezsiniz. **Senaryo dene** düğmesi Scenario Lab'a götürür.
+
+### Tüm uygun araçlar listesi
+
+Kartların altında **Tüm uygun araçlar (N)** başlığı vardır; tıklayınca açılır. İlk 5'e girmeyenler dahil kısıtlarınıza uyan **bütün versiyonları** satır satır listeler: sıra numarası, araç adı, skor, fiyat ve 100 km maliyeti. İlk 5'teki araçların satırında **İlk 5'te** rozeti bulunur. Baştaki `#` numarası aracın skor sıralamasındaki yeridir; listeyi yeniden sıralasanız da değişmez.
+
+- **Sırala** menüsüyle listeyi **Önerilen** (skor sırası), **Fiyat (artan)** ya da **100 km maliyeti (artan)** olarak sıralayabilirsiniz. Menü yalnızca bu listeyi değiştirir; yukarıdaki ilk 5 kart aynı kalır.
+- 100 km maliyeti olmayan araçlar ("veri yok") bu maliyete göre sıralarken en sona gider ve 0 sayılmaz.
+- Listedeki sıra ilk 5'ten farklı görünebilir: ilk 5'te her modelden yalnızca en yüksek puanlı versiyon gösterilir, listede ise bir modelin tüm versiyonları bulunur.
+- 100 km maliyeti uygulamanın örnek yakıt ve elektrik fiyatlarıyla hesaplanır.
 
 ### Hiç araç çıkmazsa (çelişki raporu)
 
@@ -202,7 +214,7 @@ Hayır, **fiyatlar örnektir**. Üreticinin resmî Türkiye fiyat listesinden al
 Hiçbir şey bozulmaz. Filtreleme, puanlama ve maliyet hesabı zaten yapay zekâ kullanmadan, aynı kurallarla çalışır; sıralama AI'a bağlı değildir. AI kapalıyken "Açıklama" metinleri hazır bir şablondan üretilir ("… puanla 1. sırada. En güçlü yönleri: …"). AI yalnızca ayarlarda açılırsa (bkz. README, "AI'ı açmak") açıklama metnini yazar.
 
 **Sonuçlar veya Scenario Lab beni ankete geri gönderdi.**
-Tercihleriniz bu tarayıcı sekmesinde saklanır. Yeni sekmede ya da sekmeyi kapattıktan sonra anketi yeniden doldurmanız gerekir.
+Tercihleriniz bu tarayıcı sekmesinde saklanır. Yeni sekmede ya da sekmeyi kapattıktan sonra anketi yeniden doldurmanız gerekir. Sonuçlar sayfası önce "Önce anketi doldurun" uyarısını gösterir; **Ankete git** düğmesiyle hemen geçebilirsiniz.
 
 **"Öneriler alınamadı" ya da "Katalog yüklenemedi" görüyorum.**
 Sunucuya ulaşılamıyor. Sunucunun çalıştığını kontrol edip **Tekrar dene**'ye basın.

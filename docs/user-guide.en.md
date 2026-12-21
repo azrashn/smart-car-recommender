@@ -104,20 +104,32 @@ With the **Free text** tab at the top of the survey page you can also describe y
 
 ## 4. Results
 
-**What it is for:** shows the **top 5 cars** for your preferences. At the top it says how many cars match your criteria in total (this can be more than 5).
+**What it is for:** shows the **top 5 cars** for your preferences. At the top it says how many cars match your criteria in total (this can be more than 5, and they are all in the [list](#all-matching-cars-list) below).
 
 ![Results](img/user-guide/06-results.png)
+
+> **Note:** If you open Results without taking the survey, a "Please fill in the survey first" warning appears and after about 2 seconds you are redirected to the survey. Press **Go to the survey** if you do not want to wait.
 
 Each card contains:
 
 - **Rank and car name** (brand, model, variant, year).
 - **Price**, with a "sample price" tag as a reminder that it is not binding.
 - **Score (0–100)** with a progress bar. The score is a weighted average of five criteria; the list below it gives each criterion's 0–100 score.
+- **Criteria count**: the line "Score based on 5 of 5 criteria" under the score shows how many criteria the score was calculated from. A criterion without data shows "no data" in the list and lowers the count (e.g. "3 of 5").
 - **Estimated annual energy cost** (fuel or electricity).
 - **Strengths** and **Weaknesses**.
 - **Explanation**: a short text on why the car ranks where it does.
 
 **To compare:** tick **Compare** on 2 or 3 cars and press **Compare selected** at the bottom. You cannot select more than 3. **Try a scenario** opens Scenario Lab.
+
+### All matching cars list
+
+Below the cards is **All matching cars (N)**; click it to open. It lists **every version** that fits your constraints, including those outside the top 5, one row per car: rank number, car name, score, price and cost per 100 km. Rows for cars that are in the top 5 carry an **In top 5** badge. The `#` number is the car's place in the score ranking and does not change when you re-sort.
+
+- The **Sort by** menu offers **Recommended** (score order), **Price (low to high)** and **Cost per 100 km (low to high)**. It changes only this list; the top 5 cards above stay as they are.
+- Cars without a cost per 100 km ("no data") go to the end when sorting by that cost and are never counted as 0.
+- The order can differ from the top 5: the top 5 shows only the highest-scoring version of each model, while the list contains all versions of a model.
+- The cost per 100 km uses the app's sample fuel and electricity prices.
 
 ### When no car matches (conflict report)
 
@@ -204,7 +216,7 @@ No, **prices are samples**. They come from the manufacturer's official Turkish p
 Nothing breaks. Filtering, scoring and cost calculation never use AI and follow the same rules, so the ranking does not depend on it. With AI off, the "Explanation" texts are generated from a fixed template ("… ranks 1st with a score of …"). Only if AI is enabled in the settings (see the README, "Enabling AI") does it write the explanation text.
 
 **Results or Scenario Lab sent me back to the survey.**
-Your preferences live in this browser tab. In a new tab, or after closing it, you need to fill in the survey again.
+Your preferences live in this browser tab. In a new tab, or after closing it, you need to fill in the survey again. The Results page shows a "Please fill in the survey first" warning first; use **Go to the survey** to continue at once.
 
 **I see "Recommendations could not be loaded" or "The catalog could not be loaded".**
 The server cannot be reached. Check that it is running and press **Try again**.

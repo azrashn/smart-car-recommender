@@ -149,6 +149,21 @@
       },
       "applyBudget": "Set budget to {value} TL and retry"
     },
+    "needSurvey": "Please fill in the survey first. Redirecting you to the survey...",
+    "goToSurvey": "Go to the survey",
+    "scoredCriteria": "Score based on {scored} of {total} criteria",
+    "cost100": "Cost per 100 km:",
+    "allMatches": {
+      "title": "All matching cars",
+      "note": "Every version that matches your criteria. The top 5 shows only the highest-scoring version of each model, so the order can differ.",
+      "inTop5": "In top 5"
+    },
+    "sort": {
+      "label": "Sort by",
+      "rank": "Recommended",
+      "price": "Price (low to high)",
+      "cost100": "Cost per 100 km (low to high)"
+    },
     "eyebrow": "Your matches"
   },
   "compare": {

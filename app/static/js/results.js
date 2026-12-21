@@ -18,6 +18,14 @@
     ["safety", "results.breakdown.safety", "Güvenlik"]
   ];
   var views = {};
+  var SURVEY_REDIRECT_DELAY_MS = 1800; // same delay as Scenario Lab
+  var SORTERS = {
+    rank: function (a, b) { return a.rank - b.rank; },
+    price: function (a, b) { return compareNullsLast(a.price_try, b.price_try) || a.rank - b.rank; },
+    cost: function (a, b) { return compareNullsLast(a.cost_per_100km_try, b.cost_per_100km_try) || a.rank - b.rank; }
+  };
+  var allMatches = [];
+  var topIds = {};
 
   function byId(id) { return document.getElementById(id); }
   function isNumber(value) { return typeof value === "number" && isFinite(value); }
@@ -47,6 +55,15 @@
   };
 
   function noData() { return el("span", "result-no-data", "veri yok", "results.noData"); }
+
+  // Numbers first (ascending); missing values go last and never count as 0.
+  function compareNullsLast(x, y) {
+    var xOk = isNumber(x), yOk = isNumber(y);
+    if (xOk && yOk) return x - y;
+    if (xOk) return -1;
+    if (yOk) return 1;
+    return 0;
+  }
 
   function readPreference() {
     var parsed = null;
@@ -146,6 +163,18 @@
     return box;
   }
 
+  // "Score based on N of M criteria". Hidden when the API does not send both counts.
+  function criteriaNote(item) {
+    if (!isNumber(item.scored_criteria_count) || !isNumber(item.total_criteria_count)) return null;
+    var scored = item.scored_criteria_count;
+    var total = item.total_criteria_count;
+    var partial = scored < total;
+    var note = el("p", "result-criteria" + (partial ? " is-partial" : ""),
+      "Puan " + total + " kriterden " + scored + " tanesiyle hesaplandı", "results.scoredCriteria");
+    note.setAttribute("data-i18n-params", JSON.stringify({ scored: scored, total: total }));
+    return note;
+  }
+
   function renderCard(item) {
     var card = el("article", "card result-card" + (item.rank === 1 ? " is-top" : ""));
     var header = el("div", "result-header");
@@ -176,7 +205,10 @@
     var art = el("div", "result-art");
     art.appendChild(window.AutoMatchCarArt.create(item));
     window.AutoMatchCarArt.attachPhoto(art, item);
-    card.append(art, header, score, facts, breakdownList(item.score_breakdown));
+    card.append(art, header, score);
+    var note = criteriaNote(item);
+    if (note) card.appendChild(note);
+    card.append(facts, breakdownList(item.score_breakdown));
 
     var hasPros = Array.isArray(item.strengths) && item.strengths.length;
     var hasCons = Array.isArray(item.weaknesses) && item.weaknesses.length;
@@ -212,11 +244,59 @@
     updateCompare(overLimit ? LIMIT : HINT, overLimit);
   }
 
+  function metaItem(i18nKey, fallback, valueNode) {
+    var item = el("span", "all-matches-meta-item");
+    item.append(el("span", "result-label", fallback, i18nKey), " ", valueNode);
+    return item;
+  }
+
+  function matchRow(match) {
+    var inTop = topIds[match.vehicle_id] === true;
+    var li = el("li", "all-matches-item" + (inTop ? " is-top5" : ""));
+    var head = el("p", "all-matches-name");
+    head.append(el("span", "all-matches-rank", "#" + match.rank),
+      el("strong", null, match.brand + " " + match.model),
+      el("span", "all-matches-variant", match.variant + " \u00b7 " + match.year));
+    if (inTop) head.appendChild(el("span", "result-tag", "İlk 5'te", "results.allMatches.inTop5"));
+    var score = isNumber(match.score) ? el("strong", null, formatNumber(match.score, 1)) : noData();
+    var price = isNumber(match.price_try) ? el("span", null, formatNumber(match.price_try) + " TL") : noData();
+    var cost = isNumber(match.cost_per_100km_try) ? el("span", null, formatNumber(match.cost_per_100km_try) + " TL") : noData();
+    var meta = el("p", "all-matches-meta");
+    meta.append(metaItem("results.score", "Skor:", score),
+      metaItem("results.price", "Fiyat:", price),
+      metaItem("results.cost100", "100 km maliyeti:", cost));
+    li.append(head, meta);
+    return li;
+  }
+
+  function renderAllMatchesList() {
+    var list = byId("allMatchesList");
+    var sorter = SORTERS[byId("allMatchesSort").value] || SORTERS.rank;
+    list.replaceChildren();
+    allMatches.slice().sort(sorter).forEach(function (match) { list.appendChild(matchRow(match)); });
+  }
+
+  // Top-5 membership is matched by vehicle_id: the list holds every version, the top 5 one per model.
+  function renderAllMatches(data) {
+    var block = byId("allMatches");
+    allMatches = (Array.isArray(data.all_matches) ? data.all_matches : []).filter(function (match) {
+      return match && isNumber(match.vehicle_id) && isNumber(match.rank);
+    });
+    topIds = {};
+    data.recommendations.forEach(function (item) { topIds[item.vehicle_id] = true; });
+    block.hidden = allMatches.length === 0;
+    if (!allMatches.length) return;
+    byId("allMatchesCount").textContent = "(" + formatNumber(allMatches.length) + ")";
+    byId("allMatchesSort").value = "rank";
+    renderAllMatchesList();
+  }
+
   function renderSuccess(data) {
     var list = byId("resultsList");
     byId("totalMatches").textContent = isNumber(data.total_matches) ? formatNumber(data.total_matches) : "";
     list.replaceChildren();
     data.recommendations.forEach(function (item) { list.appendChild(renderCard(item)); });
+    renderAllMatches(data);
     updateCompare(HINT, false);
   }
 
@@ -277,7 +357,11 @@
 
   async function load() {
     var preference = readPreference();
-    if (!preference) { window.location.replace("survey.html"); return; }
+    if (!preference) {
+      showView("needSurvey");
+      window.setTimeout(function () { window.location.replace("survey.html"); }, SURVEY_REDIRECT_DELAY_MS);
+      return;
+    }
     showView("loading");
     try {
       var data = await getRecommendations(preference);
@@ -295,9 +379,10 @@
   }
 
   function init() {
-    views = { loading: byId("resultsLoading"), error: byId("resultsError"),
-      success: byId("resultsSuccess"), conflict: byId("resultsConflict") };
+    views = { loading: byId("resultsLoading"), needSurvey: byId("resultsNeedSurvey"),
+      error: byId("resultsError"), success: byId("resultsSuccess"), conflict: byId("resultsConflict") };
     byId("retryButton").addEventListener("click", load);
+    byId("allMatchesSort").addEventListener("change", renderAllMatchesList);
     byId("compareButton").addEventListener("click", function () {
       var ids = selectedIds();
       if (ids.length >= COMPARE_MIN && ids.length <= COMPARE_MAX) {
