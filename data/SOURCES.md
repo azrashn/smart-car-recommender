@@ -457,3 +457,38 @@ Kural: Euro NCAP derecesi, derece yılından itibaren **6 yıl** geçerlidir (<h
 - **Gövde:** Fiat Egea Cross'u crossover olarak tanıtıyor; sözlükteki karşılığı `suv` olduğu için `suv` yazıldı (M1 ile teyit edildi). Koltuk sayısı sayfada yazmıyor; 5 varsayıldı.
 - **Tüketim:** `consumption_l_100km` = **4,5** (Egea Sedan id 109 ve 110 ile aynı değer). Fiat Türkiye dizel Egea için WLTP tüketimini kendi sayfasında yayımlamıyor.
 - **Boş alan — Euro NCAP:** Egea Cross için geçerli bir Euro NCAP derecesi doğrulanamadı (Avrupa ikizi Fiat Tipo'nun yalnızca 2016 derecesi var, süresi doldu).
+
+
+## Yeni markalar ve modeller (id 220-234, kontrol 2026-12-22)
+
+Ortak notlar: fiyat = resmî Türkiye sayfasındaki tavsiye edilen anahtar teslim **liste** fiyatı (kampanyalı fiyatlar kullanılmadı); tüketim = WLTP birleşik, aralık varsa üst değer; hibritte güç = sistem gücü; bagaj = arka koltuklar dikken. Koltuk sayısı hiçbir sayfada yazmıyor, 5 varsayıldı. Euro NCAP derecesi euroncap.com'da doğrulanmadığı için tüm satırlarda **boş** (Omoda 5 sayfası "5 yıldız" diyor, bağımsız doğrulanmadı). Hafif hibrit (MHEV) araçlar `hybrid` yazıldı (id 36 ile aynı).
+
+### 220-223 · Opel Frontera
+- **Teknik:** <https://data-ipl-live.opelhub.com/?lang=tr-tr&model=frontera> → Hybrid 1.2 145 e-DCT6: sistem gücü **145 HP**, WLTP birleşik **5,3 l/100 km**, bagaj **460 l**. Elektrik 44 kWh: **18,1 kWh/100 km**, menzil **306 km**; 54 kWh: **16,1 kWh/100 km**, **399 km** (tablo değerleri; sayfa başlığında 301/408 km yazıyor, tablo kullanıldı).
+- **Fiyat:** <https://fiyatlisteleri.opel.com.tr/arac/yeni-frontera-hybrid> → Edition **2.190.000**, GS **2.290.000** TL. <https://fiyatlisteleri.opel.com.tr/arac/frontera-elektrik> → 44 kWh **1.935.000**, 54 kWh **2.050.000** TL.
+- **Boş alan:** Elektrikli sürümlerin motor gücü sayfada yok.
+
+### 224-225 · Opel Grandland
+- **Teknik:** <https://data-ipl-live.opelhub.com/?lang=tr-tr&model=grandland> → Hybrid 1.2 145 e-DCT6: **145 HP**, WLTP birleşik **5,4 l/100 km**, bagaj **550 l**.
+- **Fiyat:** <https://fiyatlisteleri.opel.com.tr/arac/yeni-grandland> → Edition **2.875.000**, GS **3.050.000** TL. Elektrikli Grandland sürümleri eklenmedi.
+
+### 226-227 · Citroën C5 Aircross
+- **Teknik:** <https://talep.citroen.com.tr/dijital-katalog/yeni-c5-aircross-hibrit> → 1.2 Hybrid, kombine **145 HP**, WLTP birleşik **5,5 l/100 km**, bagaj **565 l (VDA)**.
+- **Fiyat:** <https://talep.citroen.com.tr/fiyat-listesi/arac/yeni-c5-aircross-hibrit> → Plus **2.865.000**, Max **3.050.000** TL.
+- **Marka yazımı:** "Citroën" (id 43, 44 ile aynı); Berlingo ve SpaceTourer satırlarında "Citroen" yazılı, birleştirme M1'e bırakıldı.
+
+### 228-229 · Suzuki Vitara ve S-Cross
+- **Teknik:** <https://www.suzuki.com.tr/tr/otomobil/vitara-hibrit.html> → 1.4 Boosterjet 48V mild hybrid **109 PS**, karma **5,7 l/100 km** (4x2), bagaj **362 l** (koltuklar dik). <https://www.suzuki.com.tr/tr/otomobil/s-cross.html> → **109 PS**, karma **5,9 l/100 km** (4x2), bagaj **430 l**.
+- **Fiyat:** <https://www.suzuki.com.tr/tr/otomobil/fiyat-listesi.html> → Vitara GL Elegance (tek renk) **2.178.000**, S-Cross GL Elegance **2.365.000** TL (nakit alım fiyatları kullanılmadı). 4x4 ve Black Edition sürümleri eklenmedi.
+
+### 230-232 · Jeep Avenger ve Compass
+- **Teknik:** <https://www.jeep.com.tr/yeni-jeep-avenger/e-hybrid/teknik-ozellikler> → Hybrid **110 BG** (sistem), tüketim **4,9–5,0 l/100 km** (üst değer 5,0), bagaj **380 l**. <https://www.jeep.com.tr/jeep-compass/e-hybrid> → **145 HP**, **5,9 l/100 km**, bagaj **550 l**.
+- **Fiyat:** <https://arjfiyat.tofas.com.tr/pricelists?brand=jeep> (03.11.2026 tarihli liste) → Yeni Avenger e-Hybrid Summit **2.589.000**, Compass Limited **3.083.000**, Compass Summit **3.460.000** TL. Aynı sayfada eski "Avenger E-Hybrid" satırı 2.359.000 TL; yeni model olan 2.589.000 kullanıldı. Aralık kampanyalı fiyatlar kullanılmadı.
+
+### 233-234 · Omoda 5 ve Jaecoo 7
+- **Teknik:** <https://www.omodajaecoo.com.tr/omoda-5/> → **145 HP**, WLTP **7,0 l/100 km**, bagaj **442 l**. <https://www.omodajaecoo.com.tr/jaecoo-7/revive/> → **145 HP**, WLTP **7,0 l/100 km**, bagaj **584 l** (Revive).
+- **Fiyat:** <https://www.omodajaecoo.com.tr/fiyat-listesi/> → Omoda 5 Ultima **2.150.000**, Jaecoo 7 Revive 4x2 **2.150.000** TL (31.12.2026'ya kadar geçerli).
+
+### Eklenmeyenler
+- **Alfa Romeo Tonale (Dizel 130, 3.725.700 TL):** sürüm bazlı tüketim yalnızca indirilebilir PDF'te, indirilmediği için eklenmedi. Resmî liste 02.09.2026 tarihli.
+- **Mini, Porsche, Land Rover, Lexus, Mitsubishi, MG, Mazda:** kullanılabilir resmî liste bulunamadı ya da fiyat aralığı katalogla uyumsuz (ayrıntı PR açıklamasında).
