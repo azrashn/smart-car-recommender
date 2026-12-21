@@ -114,17 +114,17 @@ and Scenario Lab all import from it.
 | Name | Value | Meaning |
 |---|---|---|
 | `DEFAULT_ANNUAL_KM` | 15,000 | Used when the user gives no yearly distance |
-| `DEFAULT_ENERGY_PRICES.petrol_per_l` | 68.43 TRY/L | Petrol, also used for hybrids |
-| `DEFAULT_ENERGY_PRICES.diesel_per_l` | 84.60 TRY/L | Diesel |
+| `DEFAULT_ENERGY_PRICES.petrol_per_l` | 74.90 TRY/L | Petrol, also used for hybrids |
+| `DEFAULT_ENERGY_PRICES.diesel_per_l` | 85.90 TRY/L | Diesel |
 | `DEFAULT_ENERGY_PRICES.electricity_per_kwh` | 9.95 TRY/kWh | Public AC charging |
-| `PRICES_CHECKED_AT` | 2026-11-27 | Date the prices were checked |
+| `PRICES_CHECKED_AT` | 2026-12-15 | Date the prices were checked |
 
 **These are example values only.** Energy prices change within days, so the UI shows them as
 "example price, checked on `<date>`".
 
 **Sources**
 
-- **Petrol and diesel:** Istanbul (European side) pump prices on 2026-11-27, taken from news reports.
+- **Petrol and diesel:** Istanbul (European side) pump prices on 2026-12-15, taken from news reports and Petrol Ofisi lists.
   Prices vary by distributor and city.
 - **Electricity:** Trugo public **AC** charging. This is neither a home tariff nor DC fast charging
   (Trugo DC is about 14.98 TRY/kWh). Public AC was chosen because not every user can charge at home.
@@ -137,8 +137,8 @@ Compare and in Scenario Lab (FR-12).
 
 **Diesel in Scenario Lab.** Scenario Lab has one fuel-price slider, which sets the petrol price. The
 diesel price is not a separate input: `build_prices` in `app/scenarios/service.py` scales it by the
-default diesel/petrol ratio (84.60 / 68.43), so diesel moves together with petrol. With the slider
-untouched, diesel is exactly the default 84.60 TRY/L and matches Compare. The electricity slider is
+default diesel/petrol ratio (85.90 / 74.90), so diesel moves together with petrol. With the slider
+untouched, diesel is exactly the default 85.90 TRY/L and matches Compare. The electricity slider is
 independent. In Compare, the three prices are separate query parameters.
 
 ---
@@ -182,15 +182,15 @@ All results use `annual_cost = annual_km / 100 * consumption * price`.
 **Electric car:** 12,000 km, 16 kWh/100 km, 5 TRY/kWh.
 `12,000 / 100 * 16 * 5 = 9,600` TRY.
 
-**Hybrid with default prices:** Toyota Corolla 1.8 Hybrid Dream, 15,000 km, 4.5 L/100 km, 68.43 TRY/L.
-`15,000 / 100 * 4.5 * 68.43 = 46,190.25` TRY (46,190 in Compare).
+**Hybrid with default prices:** Toyota Corolla 1.8 Hybrid Dream, 15,000 km, 4.5 L/100 km, 74.90 TRY/L.
+`15,000 / 100 * 4.5 * 74.90 = 50,557.5` TRY (50,558 in Compare).
 
-**Petrol car with default prices:** Hyundai i20, 15,000 km, 6.3 L/100 km, 68.43 TRY/L.
-`15,000 / 100 * 6.3 * 68.43 = 64,666.35` TRY (64,666 in Compare).
+**Petrol car with default prices:** Hyundai i20, 15,000 km, 6.3 L/100 km, 74.90 TRY/L.
+`15,000 / 100 * 6.3 * 74.90 = 70,780.5` TRY (70,781 in Compare).
 
 **Diesel car with default prices:** Opel Astra 1.5 130 HP Diesel AT8 Edition, 15,000 km,
-4.9 L/100 km, 84.60 TRY/L.
-`15,000 / 100 * 4.9 * 84.60 = 62,181` TRY. Compare, recommendations and Scenario Lab show this same
+4.9 L/100 km, 85.90 TRY/L.
+`15,000 / 100 * 4.9 * 85.90 = 63,136.5` TRY (63,137 in Compare). Compare, recommendations and Scenario Lab show this same
 value.
 
 **Electric car with default prices:** 15,000 km, 16 kWh/100 km, 9.95 TRY/kWh.
@@ -210,7 +210,7 @@ Status on 7 December 2026. Remove an item here when it is fixed.
 - **Duplicated default prices** (fixed in #111 for `app/engine/service.py` and in #112 for
   `app/scenarios/service.py`). Both modules now import `DEFAULT_ANNUAL_KM` and the default prices
   from `app/cost/defaults.py`, so Compare, recommendations and Scenario Lab use the same values
-  (68.43 / 84.60 / 9.95) and show the same yearly cost for the same car.
+  (74.90 / 85.90 / 9.95) and show the same yearly cost for the same car.
 - **`or` fallback for annual km** (fixed in #111 and #112). Both modules now use an `is None` check,
   so `0` is no longer replaced by 15,000. This was not reachable before, because the schema requires
   at least 1,000 km.

@@ -704,10 +704,10 @@ There is **no silent truncation**: extra IDs are an error, never dropped.
   },
   "assumptions": {
     "annual_km": 15000,
-    "petrol_price_try": 68.43,
-    "diesel_price_try": 84.6,
+    "petrol_price_try": 74.9,
+    "diesel_price_try": 85.9,
     "electricity_price_try": 9.95,
-    "prices_checked_at": "2026-11-27"
+    "prices_checked_at": "2026-12-15"
   }
 }
 ```
@@ -822,8 +822,8 @@ Designed for Scenario Lab live sliders (T50, T51).
 
 All `overrides` fields are optional. `annual_km` is 1 000 – 200 000. If neither
 `overrides.annual_km` nor `preference.annual_km` is given, 15 000 km is assumed.
-Defaults: petrol 68.43, diesel 84.60 TRY/L, electricity 9.95 TRY/kWh, checked on
-27 Nov 2026 (single source: `app/cost/defaults.py`, shared with `/api/compare` and
+Defaults: petrol 74.90, diesel 85.90 TRY/L, electricity 9.95 TRY/kWh, checked on
+15 Dec 2026 (single source: `app/cost/defaults.py`, shared with `/api/compare` and
 `/api/recommendations`; sources in `docs/cost-model.md`). The `*_used` response fields return
 the values that were applied, so a client can initialise its controls from a call with
 empty `overrides`.
@@ -962,8 +962,8 @@ break_even_years      = break_even_km / annual_km
   "break_even_km": 60617,
   "break_even_years": 4.0,
   "annual_km_used": 15000,
-  "fuel_price_try_used": 68.43,
-  "diesel_price_try_used": 84.6,
+  "fuel_price_try_used": 74.9,
+  "diesel_price_try_used": 85.9,
   "electricity_price_try_used": 9.95
 }
 ```
