@@ -24,6 +24,13 @@
       <div class="skeleton-card" aria-hidden="true"></div>
     </div>
 
+    <div id="resultsNeedSurvey" class="alert-box alert-warning" role="alert" hidden>
+      <p class="results-alert-text" data-i18n="results.needSurvey">Önce anketi doldurun. Anket sayfasına yönlendiriliyorsunuz...</p>
+      <div class="alert-actions">
+        <a href="survey.html" class="btn btn-primary" data-i18n="results.goToSurvey">Ankete git</a>
+      </div>
+    </div>
+
     <div id="resultsError" class="alert-box alert-danger" role="alert" hidden>
       <p class="results-alert-text" data-i18n="results.error">Öneriler alınamadı. Lütfen tekrar deneyin.</p>
       <div class="alert-actions">
@@ -34,6 +41,22 @@
     <section id="resultsSuccess" aria-labelledby="resultsTitle" hidden>
       <p class="match-stat"><span class="match-stat-label" data-i18n="results.totalMatches">Kriterlerinize uyan araç sayısı:</span> <strong id="totalMatches" class="match-stat-num"></strong></p>
       <div id="resultsList" class="results-list"></div>
+      <details id="allMatches" class="all-matches" hidden>
+        <summary>
+          <span data-i18n="results.allMatches.title">Tüm uygun araçlar</span>
+          <span id="allMatchesCount" class="all-matches-count"></span>
+        </summary>
+        <p class="results-muted all-matches-note" data-i18n="results.allMatches.note">Kriterlerinize uyan tüm versiyonlar burada. İlk 5'te her modelden yalnızca en yüksek puanlı versiyon gösterilir; bu yüzden sıra farklı olabilir.</p>
+        <div class="all-matches-tools">
+          <label for="allMatchesSort" class="form-label" data-i18n="results.sort.label">Sırala</label>
+          <select id="allMatchesSort" class="form-select">
+            <option value="rank" data-i18n="results.sort.rank">Önerilen</option>
+            <option value="price" data-i18n="results.sort.price">Fiyat (artan)</option>
+            <option value="cost" data-i18n="results.sort.cost100">100 km maliyeti (artan)</option>
+          </select>
+        </div>
+        <ul id="allMatchesList" class="all-matches-list"></ul>
+      </details>
       <div class="results-bar">
         <p id="compareMessage" class="compare-message" role="status" aria-live="polite" data-i18n="results.compareHint">Karşılaştırmak için 2 veya 3 araç seçin.</p>
         <div class="results-bar-actions">

@@ -149,6 +149,21 @@
       },
       "applyBudget": "Bütçeyi {value} TL yap ve yeniden dene"
     },
+    "needSurvey": "Önce anketi doldurun. Anket sayfasına yönlendiriliyorsunuz...",
+    "goToSurvey": "Ankete git",
+    "scoredCriteria": "Puan {total} kriterden {scored} tanesiyle hesaplandı",
+    "cost100": "100 km maliyeti:",
+    "allMatches": {
+      "title": "Tüm uygun araçlar",
+      "note": "Kriterlerinize uyan tüm versiyonlar burada. İlk 5'te her modelden yalnızca en yüksek puanlı versiyon gösterilir; bu yüzden sıra farklı olabilir.",
+      "inTop5": "İlk 5'te"
+    },
+    "sort": {
+      "label": "Sırala",
+      "rank": "Önerilen",
+      "price": "Fiyat (artan)",
+      "cost100": "100 km maliyeti (artan)"
+    },
     "eyebrow": "Sizin için eşleşenler"
   },
   "compare": {
