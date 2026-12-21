@@ -454,6 +454,6 @@ Kural: Euro NCAP derecesi, derece yılından itibaren **6 yıl** geçerlidir (<h
 
 - **Teknik:** <https://www.fiat.com.tr/modeller/egea/cross> → Dizel 1.6, 96 kW (**130 HP**), otomatik vites, bagaj **Cross 440 l** (aynı değer <https://www.fiat.com.tr/modeller/egea/technical-data> sayfasında da var).
 - **Fiyat:** <https://talep.fiat.com.tr/fiyat-listesi/Binek-Ara%C3%A7-Fiyat-Listesi/Egea-Cross> → 2026 Model "Street 1.6 Otomatik MultiJet 130 HP DCT GSR Traction+", tavsiye edilen anahtar teslim **1.990.900 TL** (nakit kampanyalı 1.890.900 TL, kullanılmadı). Egea Cross listesinde yalnızca otomatik dizel sürümler var; en düşük donanım Street seçildi.
-- **Gövde:** Fiat Egea Cross'u crossover olarak tanıtıyor; sözlükteki karşılığı `suv` olduğu için `suv` yazıldı (M1 onayı bekleniyor). Koltuk sayısı sayfada yazmıyor; 5 varsayıldı.
+- **Gövde:** Fiat Egea Cross'u crossover olarak tanıtıyor; sözlükteki karşılığı `suv` olduğu için `suv` yazıldı (M1 ile teyit edildi). Koltuk sayısı sayfada yazmıyor; 5 varsayıldı.
 - **Boş alan — tüketim:** Fiat Türkiye dizel Egea için WLTP tüketimi yayımlamıyor (`technical-data` sayfasında yalnızca 1.5 hibrit motor var). `consumption_l_100km` boş: araç yakıt ekonomisi puanı ve yıllık maliyet almaz. Egea Sedan satırlarındaki (id 109, 110) 4,5 değeri resmî kaynaktan gelmiyor; bu satırda kullanılmadı.
 - **Boş alan — Euro NCAP:** Egea Cross için geçerli bir Euro NCAP derecesi doğrulanamadı (Avrupa ikizi Fiat Tipo'nun yalnızca 2016 derecesi var, süresi doldu).
