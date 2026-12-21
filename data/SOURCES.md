@@ -466,6 +466,3 @@ Ortak notlar: fiyat = resmî Türkiye sayfasındaki tavsiye edilen anahtar tesli
 ### 233-234 · Omoda 5 ve Jaecoo 7
 - **Teknik:** <https://www.omodajaecoo.com.tr/omoda-5/> → **145 HP**, WLTP **7,0 l/100 km**, bagaj **442 l**. <https://www.omodajaecoo.com.tr/jaecoo-7/revive/> → **145 HP**, WLTP **7,0 l/100 km**, bagaj **584 l** (Revive).
 - **Fiyat:** <https://www.omodajaecoo.com.tr/fiyat-listesi/> → Omoda 5 Ultima **2.150.000**, Jaecoo 7 Revive 4x2 **2.150.000** TL (31.12.2026'ya kadar geçerli).
-
-### Şimdilik eklenmeyenler
-Opel Frontera/Grandland, Citroën C5 Aircross, Suzuki Vitara/S-Cross, Jeep Avenger/Compass ve Alfa Romeo Tonale için resmî sayfalardan veri toplandı ama basın fotoğrafı alınamadığı için kataloğa eklenmedi; fotoğraf bulununca ayrı PR ile eklenecek.
