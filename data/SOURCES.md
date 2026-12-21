@@ -490,5 +490,9 @@ Ortak notlar: fiyat = resmî Türkiye sayfasındaki tavsiye edilen anahtar tesli
 - **Fiyat:** <https://www.omodajaecoo.com.tr/fiyat-listesi/> → Omoda 5 Ultima **2.150.000**, Jaecoo 7 Revive 4x2 **2.150.000** TL (31.12.2026'ya kadar geçerli).
 
 ### Eklenmeyenler
-- **Alfa Romeo Tonale (Dizel 130, 3.725.700 TL):** sürüm bazlı tüketim yalnızca indirilebilir PDF'te, indirilmediği için eklenmedi. Resmî liste 02.09.2026 tarihli.
 - **Mini, Porsche, Land Rover, Lexus, Mitsubishi, MG, Mazda:** kullanılabilir resmî liste bulunamadı ya da fiyat aralığı katalogla uyumsuz (ayrıntı PR açıklamasında).
+
+### 235 · Alfa Romeo Tonale
+- **Teknik:** <https://www.alfaromeo.com.tr/content/dam/alfa/tr/yakit-ekonomisi-ve-co2-emisyonu/2026/haziran/tonale-ti-emisyon-foyu.pdf> (resmî yakıt ekonomisi föyü, "Tonale Diesel Ti 1.6 130") → WLTP birleşik **5,4 l/100 km**, CO2 142 g/km. Güç **130 HP** (sürüm adından), bagaj <https://www.alfaromeo.com.tr/arac-modelleri/yeni-tonale> sayfasında "500 litreye kadar" → **500 l** (model geneli üst değer; VDA olduğu yazmıyor).
+- **Fiyat:** <https://arjfiyat.tofas.com.tr/pricelists?brand=alfa-romeo> (02.09.2026 tarihli liste) → Tonale Diesel 130 Ti DCT **3.725.700 TL**. Liste Aralık ayından eski olabilir.
+- **Boş alan:** Euro NCAP doğrulanmadı. Koltuk sayısı 5 varsayıldı.
