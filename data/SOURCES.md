@@ -20,12 +20,12 @@
 | --- | --- | --- | --- | --- |
 | 2 | Hyundai i20 1.0 T-GDI 90 PS 7DCT Jump | hatchback / petrol / automatic | 1.759.000 | 4 (2021) |
 | 3 | Opel Corsa 1.2 100 HP MT6 Edition | hatchback / petrol / manual | 1.535.000 | boş |
-| 4 | Opel Astra 1.5 130 HP Dizel AT8 Edition | hatchback / diesel / automatic | 2.350.000 | boş |
+| 4 | Opel Astra 1.5 130 HP Dizel AT8 Edition | hatchback / diesel / automatic | 2.350.000 | 4 (2022) |
 | 5 | Renault Megane Sedan Touch 1.3 TCe EDC 140 | sedan / petrol / automatic | 2.199.000 | boş |
-| 6 | Renault 5 E-Tech Techno EV52 150 hp | hatchback / electric / automatic | 2.101.000 | boş |
+| 6 | Renault 5 E-Tech Techno EV52 150 hp | hatchback / electric / automatic | 2.101.000 | 4 (2024) |
 | 7 | Peugeot 2008 Allure 1.2 Hybrid 145 eDCS6 | suv / hybrid / automatic | 2.353.000 | boş (2019 derecesi sona erdi) |
 | 8 | Peugeot 3008 Allure 1.2 Hybrid 145 eDCS6 | suv / hybrid / automatic | 2.967.000 | 4 (2025) |
-| 9 | Opel Mokka 1.2 136 HP MT6 Edition | suv / petrol / manual | 1.990.000 | boş |
+| 9 | Opel Mokka 1.2 136 HP MT6 Edition | suv / petrol / manual | 1.990.000 | 4 (2021) |
 | 10 | Togg T10X V1 RWD Uzun Menzil | suv / electric / automatic | 2.219.668 | 5 (2025) |
 | 11 | BYD Seal 390 kW AWD Excellence | sedan / electric / automatic | 4.077.000 | 5 (2023) |
 | 21 | Dacia Jogger Extreme TCe 110 7 Koltuk | mpv / petrol / manual | 1.550.000 | 1 (2021) |
@@ -34,11 +34,11 @@
 | 24 | Renault Duster evolution Turbo TCe EDC 145 hp | suv / petrol / automatic | 2.050.000 | boş (Renault Duster adıyla test yok) |
 | 25 | Honda Jazz e:HEV 1.5L Hibrit Crosstar | hatchback / hybrid / automatic | 2.665.000 | 5 (2020) |
 | 26 | Honda HR-V e:HEV 1.5L Hibrit Elegance | suv / hybrid / automatic | 2.820.000 | 4 (2022) |
-| 27 | Honda CR-V e:HEV 2.0L Hibrit Advance | suv / hybrid / automatic | 6.345.000 | boş |
+| 27 | Honda CR-V e:HEV 2.0L Hibrit Advance | suv / hybrid / automatic | 6.345.000 | 4 (2024, standart donanım) |
 | 28 | Peugeot 308 Allure 1.5 BlueHDi 130hp EAT8 | hatchback / diesel / automatic | 2.360.000 | 4 (2022) |
 | 29 | Peugeot E-208 GT 100kW | hatchback / electric / automatic | 2.080.000 | boş (2019 derecesi sona erdi) |
 | 30 | Peugeot E-2008 Allure 115kW | suv / electric / automatic | 2.245.000 | boş (2019 derecesi sona erdi) |
-| 31–35 | Toyota Corolla ×2, Corolla Cross, Renault Clio, Dacia Sandero | — | — | T57 (PR #70) |
+| 31–35 | Toyota Corolla ×2, Corolla Cross, Renault Clio, Dacia Sandero | — | — | T57 (PR #70); Euro NCAP: Corolla boş (2019 sona erdi), Corolla Cross 5 (2022), Clio 4 (2025), Sandero 2 (2021) |
 | 36 | Skoda Octavia Combi Sportline 1.5 TSI mHEV 150 PS DSG | wagon / hybrid / automatic | 3.560.000 | 5 (2025) |
 | 37 | Skoda Superb Combi Laurin & Klement Crystal 2.0 TDI SCR 193 PS DSG 4x4 | wagon / diesel / automatic | 7.360.000 | 5 (2024) |
 | 38 | Peugeot 5008 Allure 1.2 Hybrid 145 eDCS6 | suv / hybrid / automatic | 3.426.000 | 4 (2025) |
@@ -363,7 +363,7 @@ Hedef: her gövde tipinde ≥ 30 araç. **İstisna notu (tüm bölüm):** fiyatl
 
 **Bilinen notlar / belirsizlikler**
 - Eklenmeyenler: plug-in hibritler (M5 Touring, RS 5 Avant, A6 allroad e-hybrid — tüketim değeri şarj korumalı/belirsiz); Mercedes A 200 AMG Sedan ve CLA 200+ (TR listesinde gövde/batarya belirtilmemiş, eşleşme varsayıma dayanıyordu); Volvo ES90 (auto-data liftback; sedan sayılmadı); BMW 3/5/i4/i5 (motor eşleşmedi); Zafira Life ve Sorento/EV9 (koltuk sayısı belirsiz / SUV); Nissan Townstar Combi (auto-data yalnız Van).
-- Dacia Jogger/Logan Eco-G satırlarında tüketim **LPG** WLTP üst değeridir (mevcut Jogger satırı benzin değeri kullanıyor); `fuel_type=petrol`.
+- ~~Dacia Jogger/Logan Eco-G satırları~~ (id 88–91, 126–127): LPG'li oldukları için veri sözlüğündeki MVP kapsamı kuralına göre #157 ile silindi (Azra kararı, 2026-12-20).
 - Golf/Corolla/Clio Euro NCAP 5, mevcut aynı model satırlarıyla uyumlu; Yaris ve Mégane E-Tech için doğrulanamadığından boş.
 - Bazı Superb/Passat/Corolla satırlarında auto-data tüketimi, aynı modelin önceki satırındaki üretici föyü değerinden farklıdır (ör. Superb mHEV 5,3 vs 5,9). Kaynaklar karışık; marka siteleriyle doğrulama sırasında hizalanmalı.
 - Tourneo Courier 2025 model yılı satırları aynı Aralık listesinde ayrıca fiyatlı olduğu için `year=2025` ile eklendi; Volvo V60 "-2027" satırı 2027 model yılı fiyatıdır.
@@ -378,4 +378,72 @@ Kullanıcı 30 sınırının aşılabileceğini söyledi; doğrulanabilen varyan
 | sedan | 206–216 | 11 (C 400 EV, BMW 5 Serisi/i5, Mégane Sedan, Ioniq 6, A6 TDI, S3, RS 3) |
 | mpv | 217–218 | 2 (BMW 2 Serisi Active Tourer) |
 
-Güncel toplam: 208 satır — suv 67, hatchback 50, sedan 41, wagon 25, mpv 25. Satır bazlı belirsizlikler commit geçmişinde ve ilgili spec sayfalarında izlenebilir; eşleşmesi doğrulanamayan varyantlar eklenmedi.
+Güncel toplam (Eco-G silindikten sonra): 202 satır — suv 67, hatchback 50, sedan 39, wagon 25, mpv 21. Satır bazlı belirsizlikler commit geçmişinde ve ilgili spec sayfalarında izlenebilir; eşleşmesi doğrulanamayan varyantlar eklenmedi.
+
+## Euro NCAP geçerlilik kontrolü (tüm katalog, kontrol 2026-12-19)
+
+Kural: Euro NCAP derecesi, derece yılından itibaren **6 yıl** geçerlidir (<https://www.euroncap.com/en/how-to-read-the-stars/>). 2026'da 2019 ve öncesi dereceler geçersizdir. Çift derece verilen modellerde **standart donanım** derecesi yazıldı. Derece model ailesi içindir; aynı modelin bütün satırlarına aynı değer yazıldı. Sonuç: Eco-G satırları silindikten sonra 202 satırdan 139'unda geçerli derece var, 63'ü boş.
+
+**Doldurulan / güncellenen (yıldız, derece yılı):**
+
+| Model | Yıldız | Not ve kaynak |
+|---|---|---|
+| Opel Astra | 4 (2022) | Astra/308 2022 testi: <https://www.euroncap.com/assessments/opel/astra/0915/> |
+| Opel Mokka | 4 (2021) | "ALL Mokkas, including Mokka-e": <https://www.euroncap.com/assessments/opel/mokka/0859/> |
+| Renault 5 E-Tech | 4 (2024) | <https://www.euroncap.com/en/results/renault/5/53416> |
+| Renault Clio (id 34, 137) | **5 → 4** (2025) | Katalogdaki satırlar Clio VI; Clio VI Aralık 2025'te 4 yıldız aldı (<https://www.euroncap.com/en/results/renault/clio/59039>). 5 yıldız Clio V'nin süresi dolmuş 2019 derecesiydi. |
+| Renault Megane E-Tech | 5 (2022) | Renault basın bülteni (2022 protokolü); Euro NCAP sonuç sayfası bağlantısı bulunamadı |
+| Renault Kangoo (Multix, binek) | 4 (2021) | Binek Kangoo 2021 testi: <https://www.euroncap.com/press-media/kangoo-and-mokka-return-with-four-stars-in-euro-ncap-safety-tests/>; ticari van ADAS derecesi kullanılmadı |
+| Honda CR-V | 4 (2024) | <https://euroncap.com/en/results/honda/cr-v/51119>. Standart donanım 4, Honda SENSING 360 paketiyle 5. TR Advance donanımında paketin standart olduğu doğrulanamadığı için 4. |
+| Volkswagen Passat Variant | 5 (2024) | <https://www.euroncap.com/assessments/volkswagen/passat/1021/> (Passat/Superb ikizi) |
+| Volkswagen Tiguan | 5 (2024) | "all Tiguans": <https://www.euroncap.com/assessments/vw/tiguan/1033/> |
+| Volkswagen Taigo | 5 (2021) | Polo ile yapısal olarak aynı (VW basın bülteni, Mart 2022) |
+| Volkswagen T-Roc | 5 (2025) | Katalogdaki satırlar T-Roc II; Aralık 2025 testi: <https://www.euroncap.com/assessments/volkswagen/t-roc/1114/> |
+| BMW X1 / iX1 | 5 (2022) | <https://www.euroncap.com/assessments/bmw/x1/0997/> (iX1, X1 derecesinin varyantı) |
+| BMW 2 Serisi Active Tourer | 5 (2022) | <https://www.euroncap.com/assessments/bmw/2+series+active+tourer/0996/> |
+| BMW 5 Serisi / i5 | 5 (2023) | BMW basın bülteni (2023 testi, i5 dahil); Euro NCAP sonuç sayfası bağlantısı bulunamadı |
+| Audi A3 (Sedan/Sportback) | 5 (2025) | Kasım 2025 yeniden değerlendirme, 2026 model yılı VIN'den itibaren geçerli. S3 ve RS 3 varyant listesinde doğrulanamadı → boş. |
+| Audi A5 / S5 | 5 (2024) | "all Audi A5s" |
+| Audi A6 (C9) | 5 (2024) | Euro NCAP: A6, A5 2024'ün partner modeli |
+| Audi A6 e-tron | 5 (2025) | "all A6 e-trons": <https://www.euroncap.com/assessments/audi/a6+e-tron/1105/> |
+| Audi Q4 e-tron | 5 (2025) | 2025 yeniden test: <https://euroncap.com/en/results/audi/q4+e-tron/56157> |
+| Tesla Model Y | 5 (2025) | <https://www.euroncap.com/assessments/tesla/model+y/1181/> |
+| Mercedes-Benz C-Serisi | 5 (2022) | <https://www.euroncap.com/assessments/mercedes-benz/c-class/0920/> |
+| Mercedes-Benz E-Serisi | 5 (2023) | <https://www.euroncap.com/assessments/mercedes-benz/e-class/1064/> |
+| Ford Puma (id 62, 63) | 4 (2022) | 2022 derecesi, Puma Gen-E de bu dereceyi taşıyor: <https://www.euroncap.com/press-media/euro-ncap-highlights-safety-flaws-in-new-models-as-five-cars-secure-top-ratings/>; id 47 zaten 4'tü |
+| Ford Tourneo Courier | 4 (2025) | 2024'te 3 yıldız, arka koltuk güncellemesi sonrası 2025'te 4 (aynı Euro NCAP bülteni) |
+| Toyota Yaris | 4 (2025) | <https://www.euroncap.com/en/results/toyota/yaris/57084> (önceki 2020 derecesi 5'ti) |
+| Toyota Yaris Cross | 4 (2025) | Kasım 2025 yeniden test (Yaris ile birlikte duyuruldu); 2025 sonuç sayfası bağlantısı bulunamadı |
+| Toyota Corolla Cross (id 174, 175) | 5 (2022) | id 33 ile aynı (Euro NCAP 2022 testi) |
+| Toyota Corolla (10 satır; 11. satır zaten boştu) | **5 → boş** | Tek derece 2019 (Euro NCAP datasheet: "Rating Expired"). Yeniden test yok. |
+| Skoda Octavia (id 195–198) | 5 (2025) | <https://www.euroncap.com/assessments/skoda/octavia/1143/>; id 22/36/70 ile aynı |
+| Skoda Kodiaq | 5 (2024) | <https://www.euroncap.com/assessments/skoda/kodiaq/1074/> |
+| Skoda Elroq | 5 (2025) | Enyaq ile aynı test: <https://www.euroncap.com/en/results/skoda/enyaq/57984> |
+| Skoda Enyaq | 5 (2025) | 2021 derecesi 2025'te yenilendi: <https://www.euroncap.com/en/results/skoda/enyaq/57984> |
+| Skoda Fabia | 5 (2021) | Euro NCAP 2021 testi; sonuç sayfası bağlantısı bulunamadı |
+| Kia Sportage | 5 (2022) | <https://www.euroncap.com/assessments/kia/sportage/0951/> |
+| Seat Leon / Cupra Leon | 5 (2025) | 2020 derecesi 2025'te yeniden değerlendirildi, yine 5: <https://www.euroncap.com/assessments/cupra/leon/1122/>, <https://www.euroncap.com/press-media/euro-ncap-announces-test-results-for-23-new-cars/> |
+| Hyundai Ioniq 6 | 5 (2022) | <https://www.euroncap.com/assessments/hyundai/ioniq+6/0952/> |
+| Hyundai Bayon (id 176–178) | 4 (2021) | <https://www.euroncap.com/assessments/hyundai/bayon/0891/>; id 40 ile aynı |
+
+**Bilinçli olarak boş bırakılanlar:** Corsa, 2008 / E-2008, E-208, Rifter, Egea Sedan, Stonic, Picanto, Juke, Kuga, V60, Mercedes A-Serisi, BMW M3 (3 Serisi), Skoda Kamiq / Scala / Karoq, Corolla (derece 2019 veya öncesi, süresi dolmuş); Berlingo, SpaceTourer, Traveller, E-Doblo (binek derecesi yok ya da süresi dolmuş; ticari van ADAS dereceleri kullanılmadı); Boreal, Megane Sedan, ë-C3, ë-C3 Aircross, Grande Panda (Euro NCAP yıldız derecesi bulunamadı); Renault Duster (yalnızca Dacia Duster adıyla test edilmiş, önceki karar korundu); Audi S3 / RS 3 (varyant kapsamı doğrulanamadı).
+
+## Bagaj ölçüm kuralı ve tamamlanan değerler (kontrol 2026-12-19)
+
+**Kural (veri sözlüğüne yazıldı):** `trunk_l` = ikinci sıra yerindeyken VDA (dm³) bagaj hacmi. 3. sıralı (6+ koltuklu) araçlarda **3. sıra katlı** değer yazılır; böylece 5 ve 7 koltuklu sürümler aynı yöntemle ölçülür, fazla koltuklar zaten `seats` alanında sayılıyor. Sıvı litre veya "tavana kadar" değerleri kullanılmaz.
+
+| id | Araç | Önce | Sonra | Kaynak |
+|---|---|---|---|---|
+| 21 | Dacia Jogger 7 koltuk | boş | **565** | Dacia resmî teknik tablo: 7 koltuk, 2. sıra yerinde ve 3. sıra katlı **565 dm³ VDA** / 699 L (<https://www.dacia.ie/range/jogger/dimensions.html>). 160, 3. sıra açıkken olan değerdi; 7 koltuklu Jogger'ın iç hacim puanını sıfıra yakın yapıyordu. |
+| 38 | Peugeot 5008 (7 koltuk) | boş | **748** | Stellantis basın bülteni: 5 koltuk düzeninde (3. sıra katlı) **748 litre VDA**; 7 koltuk açıkken 259 L (<https://www.media.stellantis.com/es-es/peugeot/press/nuevo-peugeot-5008-el-espacio-suv-entra-en-una-nueva-dimension>) |
+| 8 | Peugeot 3008 | boş | **520** | Stellantis Türkiye basın bülteni: "520 litrelik bagaj hacmi her iki seçenekte de" (<https://www.media.stellantis.com/me-tr/peugeot/press/yeni-peugeot-3008-tuerkiye-de>) |
+| 36 | Skoda Octavia Combi | boş | **640** | Skoda: Octavia Combi 640 L (id 70 ile aynı) |
+| 37 | Skoda Superb Combi | boş | **690** | Skoda: Superb Combi 690 L, sedan 645 L (id 57/71/72 ile aynı) |
+| 54, 55, 56 | Skoda Superb Sedan | boş | **645** | Aynı kaynak (id 118–120 ile aynı) |
+| 147 | Skoda Kodiaq (5 koltuk) | boş | **910** | Skoda Storyboard: 5 koltuklu Kodiaq 910 L (id 166–169 ile aynı) |
+| 4 | Opel Astra 1.5 Dizel AT8 | boş | **422** | Aynı motor/gövdeli id 142 ile aynı (o satırın teknik kaynağı) |
+| 31 | Toyota Corolla 1.8 Hybrid HB | boş | **361** | Aynı motor/gövdeli id 136/199 ile aynı |
+| 33 | Toyota Corolla Cross 1.8 Hybrid 140 | boş | **473** | Aynı motor/gövdeli id 174/175 ile aynı |
+
+**Hâlâ boş (16 satır) ve nedeni:** Corsa id 3 (aynı motorlu kardeş satır yok — id 139/140 hibrit; ayrıca `test_missing_data_is_none_not_zero_in_score_breakdown` bu satıra bağlı), 2008, Mokka, Q4 e-tron, Kuga (resmî sayfada VDA değeri bulunamadı, ikincil kaynaklar birbirini tutmuyor); Togg T10X (Togg kaynakları sürüme göre farklı değer veriyor); Boreal ve Captur (ölçüm türü belli değil / koltuk en önde ölçülmüş); Tesla Model Y (Tesla yalnızca ön bagaj ve alt bölme dahil toplam hacim veriyor); Kangoo ×5 (Renault TR broşürü 950 L "litre" veriyor, VDA değil); SpaceTourer, Traveller (9 koltuklu, sabit sıralı, VDA değeri yok).
+
