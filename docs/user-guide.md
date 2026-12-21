@@ -44,7 +44,7 @@ Altındaki üç kutu uygulamanın temel fikrini özetler: gerekçeli öneriler, 
 
 ![Anket, adım 1](img/user-guide/02-survey-step1-budget.png)
 
-1. **Maksimum bütçe (TL)** alanını doldurun. Bu alan zorunludur (\*); aşmak istemediğiniz en yüksek tutardır. Örnek: `2.500.000`.
+1. **Maksimum bütçe (TL)** alanını doldurun; aşmak istemediğiniz en yüksek tutardır. Örnek: `2.500.000`. Üst sınırınız yoksa bunun yerine **Bütçe sınırım yok** kutusunu işaretleyin; bu durumda araçlar fiyata göre elenmez. Biri zorunludur (\*).
 2. İsterseniz **Minimum bütçe (TL)** girin. Belirli bir fiyatın altındaki araçları eler.
 3. **İleri**'ye basın.
 
@@ -69,7 +69,7 @@ Bu adımdaki seçimler **kesin kısıttır**: uymayan araçlar listeden çıkar�
 
 ![Anket, adım 4](img/user-guide/04-survey-step4-priorities.png)
 
-Beş kriter için önem derecesini seçin: **Düşük, Orta, Yüksek** (varsayılan Orta).
+Beş kriter için önem derecesini seçin: **Önemsiz, Düşük, Orta, Yüksek** (varsayılan Orta). **Önemsiz** seçtiğiniz kriter puana hiç katılmaz; beşini de Önemsiz seçerseniz kriterler eşit ağırlıkla sayılır.
 
 | Kriter | Anlamı |
 | --- | --- |
@@ -97,7 +97,7 @@ Anket sayfasının üstündeki **Serbest metin** sekmesiyle tercihlerinizi kendi
 
 1. **Yazın:** ne aradığınızı metin alanına yazın (en fazla 2000 karakter).
 2. **Tercihleri çıkar**'a basın. "Anladığımız tercihler" kartında metinden çıkarılan değerler ve çıkarma yöntemi görünür.
-3. **Eksik soruları cevaplayın:** metinde olmayan bilgiler (ör. bütçe, kullanım, yakıt) için sorular çıkar. İsterseniz "Fark etmez" seçebilirsiniz. **Bütçe zorunludur.**
+3. **Eksik soruları cevaplayın:** metinde olmayan bilgiler (ör. bütçe, kullanım, yakıt) için sorular çıkar. İsterseniz "Fark etmez" seçebilirsiniz. **Bütçe zorunludur:** tutarı yazın ya da metne "bütçe sınırım yok" ekleyin. "Anladığımız tercihler" kartı beş önceliğin hepsini gösterir; "Önemsiz" dediğiniz kriter "Önemsiz (0)" olarak görünür.
 4. **Onaylayın:** **Onayla ve önerileri göster** sonuçlar sayfasını açar. Her alanı kendiniz ayarlamak isterseniz **Formda düzenle**'ye basın; değerler 5 adımlı forma dolu gelir.
 
 > **Not:** Yapay zekâ kapalıyken ya da ulaşılamazken çıkarma **kural tabanlı** çalışır; kartta "Yöntem: Kural tabanlı" yazar. Yalnızca bilinen ifadeleri tanır, anlaşılmayan bilgiyi boş bırakıp size sorar.
@@ -186,7 +186,7 @@ Sayfada şunlar görünür:
 > Scenario Lab, anketteki tercihlerinizi kullanır. Anket yapmadan açarsanız "Önce anket yapın" mesajıyla ankete yönlendirilirsiniz.
 
 1. **Varsayımlar** bölümünde **Yıllık km**, **Benzin fiyatı** ve **Elektrik fiyatı** sürgülerini ayarlayın. Bunlar yalnızca **yıllık maliyet tahminini** değiştirir.
-2. **Öncelik ağırlıkları** bölümünde beş kriteri Düşük (1), Orta (2) veya Yüksek (3) yapın. Yanındaki yüzde, o kriterin toplam içindeki payıdır. **Sıralamayı bunlar değiştirir.**
+2. **Öncelik ağırlıkları** bölümünde beş kriteri Önemsiz (0), Düşük (1), Orta (2) veya Yüksek (3) yapın. Önemsiz yaptığınız kriterin payı %0 olur; beşi de Önemsiz ise paylar eşittir. Yanındaki yüzde, o kriterin toplam içindeki payıdır. **Sıralamayı bunlar değiştirir.**
 3. **Sıralama: önce / sonra** bölümünde solda ilk durumu (ÖNCE), sağda yeni durumu (SONRA) görürsünüz. Rozetler ne olduğunu hem işaret hem yazıyla söyler: ▲ yükseldi, ▼ düştü, "=" değişmedi, "yeni" ilk 5'e girdi, "✕ ilk 5 dışında" listeden çıktı. Üstteki cümle özetler (ör. "1 araç yükseldi, 1 araç düştü.").
 4. **Sıfırla** her şeyi başlangıç değerlerine döndürür.
 5. En altta **Başa baş km** kartı vardır: iki araç seçin, daha pahalı olanın düşük enerji maliyetiyle fiyat farkını kaç km sonra kapatacağını görürsünüz. Kapanmıyorsa kart bunu "Kapanmaz" diye açıkça yazar.
