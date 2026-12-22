@@ -105,16 +105,30 @@ The route is registered in `app/preferences/router.py` (agreed with M2); the log
    - Turkish suffixes and capitals: "1,5 milyona", "800 binlik", "MİLYON"
    - spelled-out amounts: "bir buçuk milyon", "yüz elli bin", "one and a half
      million", "yedi kişilik", "seven seats"
+   - colloquial amounts: "2 buçuk milyonum", "2 milyon 750 binim"
    - "2 mil" and a unit shared by a range: "1 and 1.5 million", "1-1,5 milyon"
 
    A lone "bir"/"one" ("bir araba") and short units inside words ("5 kişilik",
    "2 metre") are not read as amounts. Sums of the user's own amounts ("3 milyon 500
-   bin", "3 milyon ama 500 bin daha") are added up by M2's parser and accepted.
+   bin", "3 milyon ama 500 bin daha") are added up by M2's parser and accepted. So is the
+   sum of two amounts when the text says they are added ("1 milyona sattım, üstüne 2
+   milyon koyacağım"). For `min_seats`, counted children plus one or two adults are
+   accepted too ("eşim ve üç çocuğum" → 5).
 4. `language` always comes from the request, never from the model. `budget_unlimited` is
    also ignored in the model's reply: it turns the budget filter off, so only M2's text
    rules set it.
 
-After validation the endpoint runs M2's `apply_text_rules` on both the AI and the rule
+A number the model quotes ("2000000") is checked like any other number. A value that is
+not a whole number (`NaN`, `true`, "2 milyon") is dropped.
+
+`extract_text_preferences` then cross-checks the AI draft with M2's parser: a budget the
+model missed is filled in (unless the text holds two separate amounts, then it is asked),
+and one single fuel or body type that the text does not name
+is replaced by the named one ("benzinli olsun" → `["diesel"]` becomes `["petrol"]`), as
+is a swapped city/highway use. Anything less clear stays with the model ("dizelden
+bıktım"), because it understands indirect wording better than the rules.
+
+After that the endpoint runs M2's `apply_text_rules` on both the AI and the rule
 result, so plain statements ("dizel olmasın", "sadece hızlı olsun") always win.
 
 Priorities have four levels: `none` (does not matter or not wanted), `low`, `medium`
@@ -135,7 +149,9 @@ the engine has finished:
 
 - `explain_recommendations(result, language)` fills `RecommendationItem.explanation`
   for every item and returns a copy; rank, score and all other fields are unchanged
-  (covered by tests).
+  (covered by tests). All cars are explained by **one** model call that returns a JSON
+  object of texts by rank (`recommendation-batch-v1`). Each text is checked against its
+  own car's facts; only a missing or invalid text is replaced by the template.
 - `explain_conflict_report(report, language)` fills `ConflictReport.explanation`.
   Which constraints conflict and how many vehicles a relaxation unlocks are taken only
   from the report (M3, T24).
@@ -165,9 +181,10 @@ Example (real engine data, real Gemini, 2026-12-10):
 | Number guard | AI text that mentions a number not present in the facts sent to the model is rejected; the template is used |
 | Length limits | Explanation ≤ 600 characters, conflict explanation ≤ 800, prompt ≤ 8000, user text ≤ 2000 |
 | Prompt injection | User text is wrapped in `<user_text>` tags the model is told not to obey; the tags are stripped from the text itself |
-| Cache | In memory, thread-safe LRU, 256 entries, 24 h TTL. Key = operation + prompt version + language + provider/model + system instruction + prompt. Only validated AI answers are cached |
+| Cache | In memory, thread-safe LRU, 256 entries, 24 h TTL. Key = operation + prompt version + language + provider/model + system instruction + prompt. Only validated AI answers are cached. Identical requests that arrive at the same time share one call |
 | Timeout | `AI_TIMEOUT_SECONDS` (default 10) via the SDK's HTTP options |
 | Retry | A Gemini server error (500, 502, 503, 504) is retried once after 0.5 s, only if it came within 3 s. Timeouts and the rate limit (429) are not retried |
+| Quota pause | After a 429 no request is sent for 30 s; the rule parser and templates answer meanwhile |
 | Logging | Only error types and counts are logged, never the API key or the user's text |
 
 **Limitation:** the number guard only catches invented numbers. A made-up feature

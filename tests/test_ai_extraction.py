@@ -8,7 +8,11 @@ import pytest
 
 from app.ai import LLMProviderError, NoneProvider, reset_provider
 from app.ai.cache import ResponseCache, get_default_cache
-from app.ai.extraction import extract_preference, numbers_mentioned
+from app.ai.extraction import (
+    extract_preference,
+    extract_text_preferences,
+    numbers_mentioned,
+)
 from app.ai.safeguards import MAX_USER_TEXT_CHARS, InputTooLongError
 from app.schemas.preference import Preference, PreferenceDraft, TextExtractionResult
 
@@ -382,3 +386,100 @@ def test_model_cannot_switch_the_budget_filter_off():
     result, _ = extract("bütçem 2 milyon", reply)
     assert result.preference.budget_unlimited is False
     assert result.preference.budget_max_try == 2_000_000
+
+
+# --- Number types and the cross-check with the rule parser -------------------
+
+
+@pytest.mark.parametrize(
+    "value", ['"9000000"', "true", "NaN", "Infinity", "1e400", "2000000.5", '"2 milyon"', "[2]"]
+)
+def test_quoted_or_invalid_budget_never_replaces_the_users_budget(value):
+    reply = f'{{"budget_max_try": {value}, "transmission": "automatic"}}'
+    result, _ = extract("bütçem 2 milyon, otomatik", reply)
+    assert result.preference.budget_max_try is None
+    result = extract_text_preferences(
+        "bütçem 2 milyon, otomatik", "tr", FakeProvider(reply), ResponseCache()
+    )
+    assert result.method == "ai"
+    assert result.preference.budget_max_try == 2_000_000
+    assert result.preference.transmission == "automatic"
+
+
+def test_quoted_number_from_the_text_is_accepted():
+    result, _ = extract("bütçem 2 milyon", '{"budget_max_try": "2000000"}')
+    assert result.preference.budget_max_try == 2_000_000
+
+
+@pytest.mark.parametrize("reply", ['{"budget_max_try": ' + "9" * 5000 + "}", "[" * 100_000])
+def test_extreme_json_uses_the_rule_parser(reply):
+    result = extract_text_preferences("bütçem 2 milyon", "tr", FakeProvider(reply), ResponseCache())
+    assert result.method == "rule"
+    assert result.preference.budget_max_try == 2_000_000
+
+
+def cross_checked(text, reply):
+    return extract_text_preferences(text, "tr", FakeProvider(reply), ResponseCache()).preference
+
+
+def test_rule_parser_fills_a_budget_the_model_missed():
+    result = extract_text_preferences("bütçem 2 milyon", "tr", FakeProvider("{}"), ResponseCache())
+    assert result.method == "ai"
+    assert result.preference.budget_max_try == 2_000_000
+    assert result.missing_fields == []
+    # A budget the model did find is kept.
+    draft = cross_checked("2 milyon ya da 3 milyon", {"budget_max_try": 3_000_000})
+    assert draft.budget_max_try == 3_000_000
+
+
+def test_single_value_that_contradicts_the_text_is_replaced():
+    assert cross_checked("benzinli olsun", {"fuel_types": ["diesel"]}).fuel_types == ["petrol"]
+    assert cross_checked("SUV olsun", {"body_types": ["sedan"]}).body_types == ["suv"]
+    assert cross_checked("şehir içi kullanım", {"usage_type": "highway"}).usage_type == "city"
+
+
+def test_indirect_wording_stays_with_the_model():
+    others = ["petrol", "hybrid", "electric"]
+    assert cross_checked("dizelden bıktım", {"fuel_types": others}).fuel_types == others
+    assert cross_checked("sessiz olsun", {"fuel_types": ["electric"]}).fuel_types == ["electric"]
+    draft = cross_checked("şehirden uzağa gidiyorum", {"usage_type": "highway"})
+    assert draft.usage_type == "highway"
+    assert cross_checked("aile için, şehir içi", {"usage_type": "city"}).usage_type == "city"
+
+
+@pytest.mark.parametrize(
+    ("text", "budget"),
+    [
+        ("abi 2 buçuk milyonum var", 2_500_000),
+        ("2 milyon 750 binim var", 2_750_000),
+        ("arabamı 1 milyona sattım, üstüne 2 milyon koyacağım", 3_000_000),
+    ],
+)
+def test_colloquial_budget_is_grounded(text, budget):
+    assert cross_checked(text, {"budget_max_try": budget}).budget_max_try == budget
+    # The same words do not let an invented amount through.
+    assert cross_checked(text, {"budget_max_try": 9_000_000}).budget_max_try != 9_000_000
+
+
+def test_sum_needs_words_that_add():
+    text = "2 milyon ya da 3 milyon"
+    assert cross_checked(text, {"budget_max_try": 5_000_000}).budget_max_try is None
+
+
+@pytest.mark.parametrize(
+    ("text", "seats"),
+    [
+        ("eşim ve üç çocuğumla kullanacağız", 5),
+        ("eşim ben ve iki çocuk", 4),
+        ("we are a couple with three kids", 5),
+        ("4 çocuğum var", 6),
+    ],
+)
+def test_seats_counted_from_the_family_are_grounded(text, seats):
+    assert cross_checked(text, {"min_seats": seats}).min_seats == seats
+    assert cross_checked(text, {"min_seats": 9}).min_seats is None
+
+
+def test_two_separate_amounts_are_asked_instead_of_guessed():
+    text = "arabamı 1 milyona sattım, 2 milyon kredi çekeceğim"
+    assert cross_checked(text, {}).budget_max_try is None

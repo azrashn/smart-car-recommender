@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import json
-import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -39,7 +40,7 @@ from app.ai.explanation import (
     normalize_language,
     recommendation_facts,
 )
-from app.ai.gemini import GeminiProvider
+from app.ai.gemini import QUOTA_COOLDOWN_SECONDS, GeminiProvider
 from app.ai.safeguards import (
     MAX_PROMPT_CHARS,
     MAX_USER_TEXT_CHARS,
@@ -876,39 +877,20 @@ def test_ai_text_with_escape_sequence_uses_template(first_item):
     assert result.method == "template"
 
 
-# --- Parallel explanations ----------------------------------------------------
+# --- One call for the whole list ----------------------------------------------
 
 
-class SlowProvider(FakeProvider):
-    """Answers with the car's own name after a delay, to show calls overlap."""
-
-    def __init__(self, delay=0.2):
-        super().__init__()
-        self.delay = delay
-        self.active = 0
-        self.max_active = 0
-        self._lock = threading.Lock()
-
-    def generate(self, prompt, *, system_instruction=None, json_output=False):
-        with self._lock:
-            self.active += 1
-            self.max_active = max(self.max_active, self.active)
-        time.sleep(self.delay)
-        with self._lock:
-            self.active -= 1
-        model = json.loads(prompt.split("FACTS (JSON):\n", 1)[1])["model"]
-        return f"Explanation for {model}."
+def batch_reply(result, **changes):
+    texts = {str(i.rank): f"Explanation for {i.model}." for i in result.recommendations}
+    return json.dumps(texts | changes)
 
 
-def test_explanations_are_requested_in_parallel_and_keep_the_order(sample_result):
-    provider = SlowProvider(delay=0.2)
-    count = len(sample_result.recommendations)
-    started = time.perf_counter()
-    result = explain_recommendations(sample_result, "en", provider, ResponseCache())
-    elapsed = time.perf_counter() - started
-
-    assert count > 1 and provider.max_active > 1
-    assert elapsed < 0.2 * count
+def test_whole_list_is_explained_by_one_call_and_cached(sample_result):
+    provider, cache = FakeProvider(reply=batch_reply(sample_result)), ResponseCache()
+    for _ in range(2):
+        result = explain_recommendations(sample_result, "en", provider, cache)
+    assert len(sample_result.recommendations) > 1
+    assert len(provider.prompts) == 1 and provider.prompts[0]["json"] is True
     for before, after in zip(sample_result.recommendations, result.recommendations, strict=True):
         assert after.explanation == f"Explanation for {before.model}."
         assert after.model_dump(exclude={"explanation"}) == before.model_dump(
@@ -916,11 +898,87 @@ def test_explanations_are_requested_in_parallel_and_keep_the_order(sample_result
         )
 
 
-def test_parallel_explanations_fall_back_per_item(sample_result):
+def test_failed_batch_uses_templates_after_one_call(sample_result):
     provider = FakeProvider(error=LLMProviderError("quota"))
     result = explain_recommendations(sample_result, "tr", provider, ResponseCache())
-    assert all(item.explanation for item in result.recommendations)
-    assert len(provider.prompts) == len(sample_result.recommendations)
+    assert len(provider.prompts) == 1
+    for item in result.recommendations:
+        assert item.explanation == build_template_explanation(item, "tr")
+
+
+@pytest.mark.parametrize("reply", ["not json", "[]", "{}", '{"1": 5}', '{"9": "x"}', "}{"])
+def test_unusable_batch_reply_uses_templates(sample_result, reply):
+    result = explain_recommendations(
+        sample_result, "tr", FakeProvider(reply=reply), ResponseCache()
+    )
+    for item in result.recommendations:
+        assert item.explanation == build_template_explanation(item, "tr")
+
+
+def test_only_the_invalid_text_of_a_batch_is_replaced(sample_result):
+    first, second, third = sample_result.recommendations[:3]
+    # An invented number, and the text of another car.
+    reply = batch_reply(sample_result, **{"1": "It has 987654 hp.", "3": f"{second.model} is fine."})
+    result = explain_recommendations(
+        sample_result, "en", FakeProvider(reply=reply), ResponseCache()
+    )
+    texts = [item.explanation for item in result.recommendations]
+    assert texts[0] == build_template_explanation(first, "en")
+    assert texts[1] == f"Explanation for {second.model}."
+    assert texts[2] == build_template_explanation(third, "en")
+
+
+# --- Quota protection ---------------------------------------------------------
+
+
+def test_identical_simultaneous_requests_share_one_call():
+    cache, calls = ResponseCache(), []
+
+    def create():
+        calls.append(1)
+        time.sleep(0.2)
+        return "answer"
+
+    with ThreadPoolExecutor(5) as pool:
+        futures = [pool.submit(cache.get_or_create, "key", create) for _ in range(5)]
+        assert [f.result() for f in futures] == ["answer"] * 5
+    assert len(calls) == 1
+
+
+def test_failed_result_is_not_cached():
+    cache = ResponseCache()
+    assert cache.get_or_create("key", lambda: None) is None
+    assert cache.get_or_create("key", lambda: "answer") == "answer"
+
+    def crash():
+        raise RuntimeError
+
+    with pytest.raises(RuntimeError):
+        cache.get_or_create("other", crash)
+    assert cache.get_or_create("other", lambda: "answer") == "answer"
+
+
+def test_quota_error_pauses_requests(monkeypatch):
+    class QuotaError(Exception):
+        code = 429
+
+    calls, now = [], [100.0]
+
+    def generate_content(**_):
+        calls.append(1)
+        raise QuotaError
+
+    monkeypatch.setattr("app.ai.gemini.time.monotonic", lambda: now[0])
+    client = SimpleNamespace(models=SimpleNamespace(generate_content=generate_content))
+    provider = GeminiProvider(api_key="x", model="m", timeout_seconds=1, client=client)
+    for _ in range(3):
+        with pytest.raises(LLMProviderError):
+            provider.generate("prompt")
+    assert len(calls) == 1
+    now[0] += QUOTA_COOLDOWN_SECONDS
+    with pytest.raises(LLMProviderError):
+        provider.generate("prompt")
+    assert len(calls) == 2
 
 
 # --- Criteria marked "not important" (weight 0) ------------------------------
