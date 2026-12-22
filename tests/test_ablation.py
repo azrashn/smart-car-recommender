@@ -49,7 +49,7 @@ def test_without_ai_only_the_rule_parser_is_reported(ablation, capsys, tmp_path)
     assert ablation.main(["--output", str(out)]) == 0
     report = out.read_text(encoding="utf-8")
     assert "AI was **not run**" in report
-    assert "| rule | 99/102" in report
+    assert "| rule | 100/102" in report
     assert "| ai |" not in report
     assert report in capsys.readouterr().out
 
