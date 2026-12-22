@@ -10,7 +10,11 @@ Validation steps for AI output:
 2. Must pass ``PreferenceDraft`` validation (``extra="forbid"``: unknown keys
    or invalid enum values reject the whole answer).
 3. Numeric fields (budget, km, seats) must be mentioned in the user's text;
-   otherwise that single field is dropped and reported as missing.
+   otherwise that single field is dropped and reported as missing. The same goes for
+   a value that is not a whole number (``NaN``, ``true``, "about 2 million").
+
+``extract_text_preferences`` then fills a budget the model missed, and replaces a fuel,
+body or usage value that contradicts the text, with what M2's parser read.
 """
 
 from __future__ import annotations
@@ -31,8 +35,8 @@ from app.ai.prompts.extraction import (
 )
 from app.ai.provider import LLMError, LLMProvider, get_provider
 from app.ai.safeguards import MAX_USER_TEXT_CHARS, sanitize_user_text, wrap_untrusted
-from app.preferences.rule_parser import detect_language, parse_preferences_text
-from app.schemas.preference import PreferenceDraft, TextExtractionResult
+from app.preferences.rule_parser import detect_language, normalize_text, parse_preferences_text
+from app.schemas.preference import PreferenceDraft, TextExtractionResult, UsageType
 
 logger = logging.getLogger(__name__)
 
@@ -61,6 +65,9 @@ _AMOUNT_RE = re.compile(_NUMBER + r"\s*" + _UNIT + "?", re.IGNORECASE)
 _RANGE_RE = re.compile(
     _NUMBER + r"\s*(?:-|–|and|to|or|ile|ila|veya)\s*" + _NUMBER + r"\s*" + _UNIT,
     re.IGNORECASE,
+)
+_MILLION_THOUSAND_RE = re.compile(
+    r"(?<![\d.,])(\d{1,3})\s*(?:milyon|million)\s+(\d{1,3})\s*(?:bin|thousand)", re.IGNORECASE
 )
 # Small numbers written as words ("yedi kişilik", "seven seats"). "bir"/"one"
 # are left out: they usually mean "a" ("bir araba", "one car").
@@ -189,6 +196,8 @@ def numbers_mentioned(text: str) -> set[int]:
     amounts: set[int] = set()
     for match in _NUMBER_WORD_RE.finditer(text):
         amounts.add(_NUMBER_WORDS[match.group(1)])
+    # "2 buçuk milyon": a digit followed by the word for a half.
+    text = re.sub(r"(?<![\d.,])(\d+)\s*bu[çc]uk(?![a-zçğıöşü])", r"\1.5", text)
     text = _spelled_amounts_to_digits(text)
     # Typing "milyon" without the dot ("mılyon", "bın") is common on phones.
     text = text.replace("ı", "i")
@@ -197,6 +206,9 @@ def numbers_mentioned(text: str) -> set[int]:
     for match in _RANGE_RE.finditer(text):
         # The first number of a range shares the unit of the second one.
         _add_amounts(amounts, match.group(1), match.group(3) or match.group(4))
+    for match in _MILLION_THOUSAND_RE.finditer(text):
+        # "2 milyon 750 binim var" is one amount.
+        amounts.add(int(match.group(1)) * 1_000_000 + int(match.group(2)) * 1_000)
     return amounts
 
 
@@ -221,6 +233,33 @@ def _km_periods(text: str) -> set[int]:
     return {factor for pattern, factor in _PERIOD_FACTORS if pattern.search(lowered)}
 
 
+# "arabamı 1 milyona sattım, üstüne 2 milyon koyacağım": the user adds two amounts up.
+_ADDS_MONEY_RE = re.compile(r"\büst[üu]ne\b|\bdaha\b|\bekle|\bart[ıi]\b|\bplus\b|\badd\b|\bmore\b")
+MIN_MONEY = 100_000
+_CHILDREN_RE = re.compile(
+    r"(?<![\w.,])(\d|bir|one|" + "|".join(_NUMBER_WORDS) + r")\s+(?:tane\s+)?"
+    r"(?:çocu|cocu|evlat|evlad|kids?\b|child)"
+)
+
+
+def _money_sums(text: str, amounts: set[int]) -> set[int]:
+    """Sums of two of the user's amounts, when the text says they are added up."""
+    if not _ADDS_MONEY_RE.search(text.replace("İ", "i").lower()):
+        return set()
+    money = [n for n in amounts if n >= MIN_MONEY]
+    return {a + b for a in money for b in money if a != b}
+
+
+def _family_seats(text: str) -> set[int]:
+    """Seats for the children the text counts plus one or two adults."""
+    seats: set[int] = set()
+    for match in _CHILDREN_RE.finditer(text.replace("İ", "i").lower()):
+        word = match.group(1)
+        children = int(word) if word.isdigit() else _NUMBER_WORDS.get(word, 1)
+        seats |= {children + 1, children + 2}
+    return seats
+
+
 # --- Parsing and validation --------------------------------------------------
 
 
@@ -228,9 +267,26 @@ def _parse_json_object(raw: str) -> dict[str, Any] | None:
     text = _CODE_FENCE_RE.sub("", raw.strip())
     try:
         data = json.loads(text)
-    except json.JSONDecodeError:
+    except (ValueError, RecursionError):  # invalid JSON, a huge number, deep nesting
         return None
     return data if isinstance(data, dict) else None
+
+
+def _whole_number(value: Any) -> int | None:
+    """``value`` as an int, or ``None`` when it is not a whole number.
+
+    Models sometimes quote numbers ("2000000"). They are converted here, before the
+    grounding check, because Pydantic would convert them after it.
+    """
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
+        return int(value) if value.is_integer() else None  # False for NaN and Infinity
+    if isinstance(value, str) and re.fullmatch(r"[0-9]{1,12}", value.strip()):
+        return int(value)
+    return None
 
 
 def _validate_draft(raw: str, user_text: str, language: str) -> PreferenceDraft | None:
@@ -250,19 +306,22 @@ def _validate_draft(raw: str, user_text: str, language: str) -> PreferenceDraft 
     yearly = {n * factor for n in mentioned for factor in _km_periods(user_text)}
     # "3 milyon 500 bin", "500 bin daha": sums of the user's own amounts, added up by M2.
     parsed = parse_preferences_text(user_text).preference
-    budgets = mentioned | {n for n in (parsed.budget_min_try, parsed.budget_max_try) if n}
+    budgets = mentioned | _money_sums(user_text, mentioned)
+    budgets |= {n for n in (parsed.budget_min_try, parsed.budget_max_try) if n}
     allowed_numbers = {
         "budget_max_try": budgets,
         "budget_min_try": budgets,
         "annual_km": mentioned | yearly,
-        "min_seats": mentioned,
+        "min_seats": mentioned | _family_seats(user_text),
     }
     for field in GROUNDED_NUMERIC_FIELDS:
-        value = data.get(field)
-        is_number = isinstance(value, (int, float)) and not isinstance(value, bool)
-        if is_number and int(value) not in allowed_numbers[field]:
-            logger.info("AI extraction: dropped ungrounded %s.", field)
-            data[field] = None
+        if data.get(field) is None:
+            continue
+        number = _whole_number(data[field])
+        if number not in allowed_numbers[field]:
+            logger.info("AI extraction: dropped ungrounded or invalid %s.", field)
+            number = None
+        data[field] = number
 
     try:
         return PreferenceDraft.model_validate({**data, "language": language})
@@ -303,19 +362,19 @@ def extract_preference(
         prompt=prompt,
     )
 
-    cached = cache.get(key)
-    if cached is not None:
-        draft = PreferenceDraft.model_validate_json(cached)
-    else:
+    def ask_model() -> str | None:
         try:
             raw = provider.generate(prompt, system_instruction=SYSTEM_INSTRUCTION, json_output=True)
         except LLMError as exc:
             logger.info("AI extraction unavailable, using rule parser: %s", exc)
             return None
         draft = _validate_draft(raw, clean_text, lang)
-        if draft is None:
-            return None
-        cache.set(key, draft.model_dump_json())
+        return draft.model_dump_json() if draft else None
+
+    answer = cache.get_or_create(key, ask_model)
+    if answer is None:
+        return None
+    draft = PreferenceDraft.model_validate_json(answer)
 
     return TextExtractionResult(
         preference=draft,
@@ -323,6 +382,61 @@ def extract_preference(
         missing_fields=draft.missing_required_fields(),
         method="ai",
     )
+
+
+# --- Cross-check with the rule parser ----------------------------------------
+
+# Only the explicit phrase counts: "şehirden uzağa gidiyorum" is not city use.
+_CITY_USE_RE = re.compile(r"\bsehir\s*ici|\bcity\b|\burban\b")
+
+
+def _money_mentions(text: str) -> int:
+    """How many separate money amounts the text holds."""
+    count = 0
+    lowered = _spelled_amounts_to_digits(text.replace("İ", "i").lower()).replace("ı", "i")
+    for match in _AMOUNT_RE.finditer(lowered):
+        amounts: set[int] = set()
+        _add_amounts(amounts, match.group(1), match.group(2) or match.group(3))
+        count += any(n >= MIN_MONEY for n in amounts)
+    return count
+
+
+def _cross_check(text: str, draft: PreferenceDraft) -> PreferenceDraft:
+    """Use M2's reading where the AI left the budget empty or contradicts the text.
+
+    Kept narrow on purpose, because the AI understands indirect wording better:
+    a filter is replaced only when the AI chose one single value the text does not
+    name ("benzinli" -> diesel). "Dizelden bıktım" -> every other fuel is kept.
+    """
+    parsed = parse_preferences_text(text).preference
+    updates: dict[str, Any] = {}
+
+    # With two separate amounts ("1 milyona sattım, 2 milyon ekleyeceğim") the parser takes
+    # the first one, which may be wrong: then the budget is asked instead.
+    clear = parsed.budget_min_try is not None or _money_mentions(text) <= 1
+    if draft.budget_max_try is None and parsed.budget_max_try is not None and clear:
+        budget_min = draft.budget_min_try
+        if budget_min is None:
+            budget_min = parsed.budget_min_try
+        if budget_min is None or budget_min <= parsed.budget_max_try:
+            updates["budget_max_try"] = parsed.budget_max_try
+            updates["budget_min_try"] = budget_min
+
+    for field in ("fuel_types", "body_types"):
+        chosen, named = getattr(draft, field), getattr(parsed, field)
+        if len(chosen) == 1 and named and chosen[0] not in named:
+            updates[field] = named
+
+    swapped = {draft.usage_type, parsed.usage_type} == {UsageType.city, UsageType.highway}
+    if swapped and (
+        parsed.usage_type is UsageType.highway or _CITY_USE_RE.search(normalize_text(text))
+    ):
+        updates["usage_type"] = parsed.usage_type
+
+    if updates:
+        # Field names only: the values are the user's own data.
+        logger.info("AI extraction: rule parser supplied %s.", ", ".join(updates))
+    return draft.model_copy(update=updates)
 
 
 # --- POST /api/preferences/text (T32) ----------------------------------------
@@ -365,7 +479,10 @@ def extract_text_preferences(
 
     ai_result = extract_preference(text, lang, provider, cache)
     if ai_result is not None:
-        return ai_result
+        draft = _cross_check(text, ai_result.preference)
+        return ai_result.model_copy(
+            update={"preference": draft, "missing_fields": draft.missing_required_fields()}
+        )
 
     rule_result = parse_preferences_text(text)
     draft = rule_result.preference.model_copy(update={"language": lang})

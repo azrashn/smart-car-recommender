@@ -7,18 +7,21 @@ When AI is disabled or fails, a deterministic TR/EN template is used.
 
 from __future__ import annotations
 
+import json
 import logging
 import re
 from collections.abc import Collection
-from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Literal
 
 from pydantic import BaseModel
 
 from app.ai.cache import ResponseCache, get_default_cache, make_cache_key
 from app.ai.prompts.recommendation import (
+    BATCH_PROMPT_VERSION,
+    BATCH_SYSTEM_INSTRUCTION,
     PROMPT_VERSION,
     SYSTEM_INSTRUCTION,
+    build_batch_prompt,
     build_recommendation_prompt,
 )
 from app.ai.provider import LLMError, LLMProvider, get_provider
@@ -119,10 +122,6 @@ def build_template_explanation(
         if item.weaknesses:
             parts.append(f"Watch out: {item.weaknesses[0]}.")
     return " ".join(parts)
-
-
-# Upper bound on simultaneous model calls for one recommendation list.
-MAX_PARALLEL_EXPLANATIONS = 5
 
 
 def format_number(value: float | int, language: str, decimals: int = 1) -> str:
@@ -264,23 +263,83 @@ def generate_or_fallback(
         system_instruction=system_instruction,
         prompt=prompt,
     )
-    cached = cache.get(key)
-    if cached is not None:
-        return Explanation(text=cached, method="ai")
 
-    try:
-        raw = provider.generate(prompt, system_instruction=system_instruction)
-    except LLMError as exc:
-        logger.info("AI explanation unavailable, using template: %s", exc)
-        return Explanation(text=fallback_text, method="template")
+    def ask_model() -> str | None:
+        try:
+            raw = provider.generate(prompt, system_instruction=system_instruction)
+        except LLMError as exc:
+            logger.info("AI explanation unavailable, using template: %s", exc)
+            return None
+        text = _clean_ai_text(raw, max_chars, facts, language)
+        if text is None:
+            logger.info("AI explanation rejected by validation, using template.")
+        return text
 
-    text = _clean_ai_text(raw, max_chars, facts, language)
+    text = cache.get_or_create(key, ask_model)
     if text is None:
-        logger.info("AI explanation rejected by validation, using template.")
         return Explanation(text=fallback_text, method="template")
-
-    cache.set(key, text)
     return Explanation(text=text, method="ai")
+
+
+def _clean_batch_reply(raw: str, cars: list[dict[str, Any]], language: str) -> dict[str, str]:
+    """Accepted texts by rank; each one is checked against its own car's facts only."""
+    try:
+        # Tolerate a code fence around the object.
+        data = json.loads(raw[raw.find("{") : raw.rfind("}") + 1])
+    except (ValueError, RecursionError):
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    models = {car["model"] for car in cars}
+    texts: dict[str, str] = {}
+    for car in cars:
+        rank, reply = str(car["rank"]), data.get(str(car["rank"]))
+        text = _clean_ai_text(reply, facts=car, language=language) if isinstance(reply, str) else None
+        if text is None:
+            continue
+        # Texts of two cars may be swapped: another car's name without this one's.
+        if car["model"] not in text and any(name in text for name in models):
+            continue
+        texts[rank] = text
+    return texts
+
+
+def _batch_texts(
+    cars: list[dict[str, Any]],
+    language: str,
+    provider: LLMProvider,
+    cache: ResponseCache | None,
+) -> dict[str, str]:
+    """AI explanations of all ``cars`` by rank, from a single model call."""
+    prompt = build_batch_prompt(cars, language)
+    if len(prompt) > MAX_PROMPT_CHARS:
+        logger.info("Prompt too long for AI (%d chars), using templates.", len(prompt))
+        return {}
+    cache = cache if cache is not None else get_default_cache()
+    key = make_cache_key(
+        operation="recommendation_explanations",
+        prompt_version=BATCH_PROMPT_VERSION,
+        language=language,
+        provider=provider.name,
+        model=str(getattr(provider, "model", "")),
+        system_instruction=BATCH_SYSTEM_INSTRUCTION,
+        prompt=prompt,
+    )
+
+    def ask_model() -> str | None:
+        try:
+            raw = provider.generate(
+                prompt, system_instruction=BATCH_SYSTEM_INSTRUCTION, json_output=True
+            )
+        except LLMError as exc:
+            logger.info("AI explanations unavailable, using templates: %s", exc)
+            return None
+        texts = _clean_batch_reply(raw, cars, language)
+        logger.info("AI explanations accepted: %d of %d.", len(texts), len(cars))
+        return json.dumps(texts, ensure_ascii=False) if texts else None
+
+    answer = cache.get_or_create(key, ask_model)
+    return json.loads(answer) if answer else {}
 
 
 def explain_recommendations(
@@ -291,23 +350,28 @@ def explain_recommendations(
 ) -> RecommendationResult:
     """Return a copy of ``result`` with every ``explanation`` filled in.
 
-    Only the ``explanation`` field changes; order, scores and all other
-    fields are kept exactly as produced by the engine.
+    All cars are explained by one model call, so a search costs one request of the
+    quota. A car whose text is missing or invalid gets its template. Only the
+    ``explanation`` field changes; order, scores and all other fields are kept
+    exactly as produced by the engine.
     """
     provider = provider or get_provider()
-    recommendations = result.recommendations
+    lang = normalize_language(language)
     ignored = ignored_criteria(result.weights_used)
+    recommendations = result.recommendations
 
-    def explain(item: RecommendationItem) -> RecommendationItem:
-        text = explain_recommendation(item, language, provider, cache, ignored).text
-        return item.model_copy(update={"explanation": text})
+    texts: dict[str, str] = {}
+    if provider.is_available and recommendations:
+        cars = [recommendation_facts(item, lang, ignored) for item in recommendations]
+        texts = _batch_texts(cars, lang, provider, cache)
 
-    if provider.is_available and len(recommendations) > 1:
-        # One model call per item: run them at the same time instead of one after
-        # another (5 sequential Gemini calls took about 20 s). map() keeps the order.
-        workers = min(MAX_PARALLEL_EXPLANATIONS, len(recommendations))
-        with ThreadPoolExecutor(max_workers=workers) as pool:
-            items = list(pool.map(explain, recommendations))
-    else:
-        items = [explain(item) for item in recommendations]
+    items = [
+        item.model_copy(
+            update={
+                "explanation": texts.get(str(item.rank))
+                or build_template_explanation(item, lang, ignored)
+            }
+        )
+        for item in recommendations
+    ]
     return result.model_copy(update={"recommendations": items})

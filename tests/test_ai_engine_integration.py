@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -65,7 +67,7 @@ def test_ai_explanation_is_used_when_available(client, monkeypatch):
         is_available = True
 
         def generate(self, prompt, *, system_instruction=None, json_output=False):
-            return "Dengeli ve güvenli bir seçim."
+            return json.dumps({str(n): "Dengeli ve güvenli bir seçim." for n in range(1, 6)})
 
     monkeypatch.setattr(explanation, "get_provider", lambda: FakeProvider())
     body = client.post(URL, json=PAYLOAD).json()

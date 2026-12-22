@@ -16,6 +16,7 @@ import threading
 import time
 from collections import OrderedDict
 from collections.abc import Callable
+from concurrent.futures import Future
 
 DEFAULT_MAX_ENTRIES = 256
 DEFAULT_TTL_SECONDS = 24 * 60 * 60
@@ -45,18 +46,54 @@ class ResponseCache:
         self._clock = clock
         self._entries: OrderedDict[str, tuple[float, str]] = OrderedDict()
         self._lock = threading.Lock()
+        self._pending: dict[str, Future[str | None]] = {}
+
+    def _lookup(self, key: str) -> str | None:
+        """Read an entry; the caller holds the lock."""
+        entry = self._entries.get(key)
+        if entry is None:
+            return None
+        stored_at, value = entry
+        if self._clock() - stored_at > self.ttl_seconds:
+            del self._entries[key]
+            return None
+        self._entries.move_to_end(key)
+        return value
 
     def get(self, key: str) -> str | None:
         with self._lock:
-            entry = self._entries.get(key)
-            if entry is None:
-                return None
-            stored_at, value = entry
-            if self._clock() - stored_at > self.ttl_seconds:
-                del self._entries[key]
-                return None
-            self._entries.move_to_end(key)
+            return self._lookup(key)
+
+    def get_or_create(self, key: str, create: Callable[[], str | None]) -> str | None:
+        """Cached value, or the result of ``create``; ``None`` is never stored.
+
+        Identical requests that arrive while ``create`` runs wait for its result
+        (also when it is ``None``) instead of calling the model again.
+        """
+        with self._lock:
+            value = self._lookup(key)
+            if value is not None:
+                return value
+            pending = self._pending.get(key)
+            owner = pending is None
+            if pending is None:
+                pending = self._pending[key] = Future()
+        if not owner:
+            return pending.result()
+
+        try:
+            value = create()
+            if value is not None:
+                self.set(key, value)
+        except BaseException as exc:
+            pending.set_exception(exc)
+            raise
+        else:
+            pending.set_result(value)
             return value
+        finally:
+            with self._lock:
+                self._pending.pop(key, None)
 
     def set(self, key: str, value: str) -> None:
         with self._lock:
