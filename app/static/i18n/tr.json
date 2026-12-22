@@ -142,6 +142,7 @@
       "editPreferences": "Tercihleri düzenle",
       "constraintNames": {
         "budgetMax": "Maksimum bütçe",
+        "budgetMin": "Minimum bütçe",
         "transmission": "Vites tipi",
         "fuelTypes": "Yakıt tipi",
         "bodyTypes": "Kasa tipi",

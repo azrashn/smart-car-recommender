@@ -142,6 +142,7 @@
       "editPreferences": "Edit preferences",
       "constraintNames": {
         "budgetMax": "Maximum budget",
+        "budgetMin": "Minimum budget",
         "transmission": "Transmission type",
         "fuelTypes": "Fuel type",
         "bodyTypes": "Body type",

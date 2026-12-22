@@ -47,6 +47,7 @@
   // Backend constraint name -> [i18n key, Turkish fallback]. Never show raw names such as "budget_max".
   var CONSTRAINT_LABELS = {
     budget_max: ["budgetMax", "Maksimum bütçe"],
+    budget_min: ["budgetMin", "Minimum bütçe"],
     transmission: ["transmission", "Vites tipi"],
     fuel_types: ["fuelTypes", "Yakıt tipi"],
     fuel_type: ["fuelTypes", "Yakıt tipi"],

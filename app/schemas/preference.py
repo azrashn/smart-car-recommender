@@ -332,6 +332,7 @@ class Preference(PreferenceDraft):
         """
         return {
             "budget_max": self.budget_max_try,
+            "budget_min": self.budget_min_try,
             "transmission": self.transmission,
             "fuel_types": [ft.value for ft in self.fuel_types],
             "seats_min": self.min_seats,

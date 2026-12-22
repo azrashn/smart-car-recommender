@@ -2,6 +2,7 @@
 
 Filters vehicles by deterministic criteria:
 - Maximum budget (price_try <= budget_max)
+- Minimum budget (price_try >= budget_min)
 - Transmission (manual, automatic)
 - Fuel types (petrol, diesel, hybrid, electric)
 - Minimum seats (seats >= seats_min)
@@ -46,6 +47,27 @@ def filter_by_budget(vehicles: Sequence[Any], budget_max: Optional[int]) -> List
         if price is not None:
             try:
                 if int(price) <= budget_max:
+                    matched.append(vehicle)
+            except (ValueError, TypeError):
+                continue
+    return matched
+
+
+def filter_by_budget_min(vehicles: Sequence[Any], budget_min: Optional[int]) -> List[Any]:
+    """Filters out vehicles priced below the minimum budget.
+
+    If budget_min is None or <= 0, no filter is applied. A vehicle without a
+    valid price cannot be compared and is dropped, like in ``filter_by_budget``.
+    """
+    if budget_min is None or budget_min <= 0:
+        return list(vehicles)
+
+    matched: List[Any] = []
+    for vehicle in vehicles:
+        price = _get_value(vehicle, "price_try")
+        if price is not None:
+            try:
+                if int(price) >= budget_min:
                     matched.append(vehicle)
             except (ValueError, TypeError):
                 continue
@@ -129,6 +151,7 @@ def apply_hard_filters(vehicles: Sequence[Any], criteria: Dict[str, Any]) -> Lis
     
     Supported criteria keys:
     - budget_max (int)
+    - budget_min (int, optional)
     - transmission (str)
     - fuel_types (str or list of str)
     - seats_min (int)
@@ -138,6 +161,9 @@ def apply_hard_filters(vehicles: Sequence[Any], criteria: Dict[str, Any]) -> Lis
 
     if "budget_max" in criteria and criteria["budget_max"] is not None:
         result = filter_by_budget(result, criteria["budget_max"])
+
+    if "budget_min" in criteria and criteria["budget_min"] is not None:
+        result = filter_by_budget_min(result, criteria["budget_min"])
 
     if "transmission" in criteria and criteria["transmission"] is not None:
         result = filter_by_transmission(result, criteria["transmission"])
@@ -176,6 +202,10 @@ def evaluate_hard_filters(
     if criteria.get("budget_max") is not None:
         passed = filter_by_budget(vehicles, criteria["budget_max"])
         eliminated_counts["budget_max"] = total - len(passed)
+
+    if criteria.get("budget_min") is not None:
+        passed = filter_by_budget_min(vehicles, criteria["budget_min"])
+        eliminated_counts["budget_min"] = total - len(passed)
 
     if criteria.get("transmission") not in (None, "", "any"):
         passed = filter_by_transmission(vehicles, criteria["transmission"])

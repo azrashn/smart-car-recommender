@@ -31,6 +31,18 @@ Keeps: vehicle.price_try <= budget_max
 
 If `budget_max` is `None` or ≤ 0, the filter is skipped (all vehicles pass).
 
+**Minimum budget — `filter_by_budget_min`.** The optional lower end of the range
+(`budget_min_try` in the preference) is a hard filter too:
+
+```
+Keeps: vehicle.price_try >= budget_min
+```
+
+If `budget_min` is `None` or ≤ 0 the filter is skipped. A car priced exactly at the minimum
+stays. `evaluate_hard_filters` counts the cars it removes under `budget_min`. When the minimum
+alone leaves no car, the conflict report names `budget_min` and suggests the highest price
+that still unlocks cars.
+
 ### 2.2 Transmission Filter — `filter_by_transmission`
 
 ```
