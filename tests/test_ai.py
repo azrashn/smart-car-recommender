@@ -569,6 +569,46 @@ def test_conflict_facts_are_localized_and_formatted(conflict_report):
     assert "any" not in str(en) and "budget_max" not in str(en)
 
 
+def test_conflict_budget_min_is_localized_with_tl_unit(conflict_report):
+    suggestion = conflict_report.suggestions[0].model_copy(
+        update={
+            "constraint": "budget_min",
+            "current_value": 49_000_000,
+            "suggested_value": 19_000_000,
+            "additional_matches_unlocked": 1,
+        }
+    )
+    report = conflict_report.model_copy(
+        update={
+            "conflicting_constraints": ["budget_min"],
+            "suggestions": [suggestion],
+        }
+    )
+    tr_facts = conflict_facts(report, "tr")
+    assert tr_facts["conflicting_constraints"] == ["minimum bütçe"]
+    assert tr_facts["suggestions"][0]["constraint"] == "minimum bütçe"
+    assert tr_facts["suggestions"][0]["current_value"] == "49.000.000 TL"
+    assert tr_facts["suggestions"][0]["suggested_value"] == "19.000.000 TL"
+
+    en_facts = conflict_facts(report, "en")
+    assert en_facts["conflicting_constraints"] == ["minimum budget"]
+    assert en_facts["suggestions"][0]["constraint"] == "minimum budget"
+    assert en_facts["suggestions"][0]["current_value"] == "49,000,000 TL"
+    assert en_facts["suggestions"][0]["suggested_value"] == "19,000,000 TL"
+
+    tr_text = build_conflict_template(report, "tr")
+    assert "budget_min" not in tr_text.lower()
+    assert "minimum bütçe" in tr_text
+    assert "49.000.000 TL" in tr_text
+    assert "19.000.000 TL" in tr_text
+
+    en_text = build_conflict_template(report, "en")
+    assert "budget_min" not in en_text.lower()
+    assert "minimum budget" in en_text
+    assert "49,000,000 TL" in en_text
+    assert "19,000,000 TL" in en_text
+
+
 def test_conflict_none_provider_uses_template(conflict_report):
     result = explain_conflict(conflict_report, "en", NoneProvider())
     assert result.method == "template"

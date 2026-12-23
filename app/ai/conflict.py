@@ -30,6 +30,7 @@ MAX_SUGGESTIONS_IN_TEXT = 3
 CONSTRAINT_LABELS: dict[str, dict[str, str]] = {
     "tr": {
         "budget_max": "maksimum bütçe",
+        "budget_min": "minimum bütçe",
         "transmission": "vites tipi",
         "fuel_type": "yakıt tipi",
         "fuel_types": "yakıt tipi",
@@ -39,6 +40,7 @@ CONSTRAINT_LABELS: dict[str, dict[str, str]] = {
     },
     "en": {
         "budget_max": "maximum budget",
+        "budget_min": "minimum budget",
         "transmission": "transmission",
         "fuel_type": "fuel type",
         "fuel_types": "fuel type",
@@ -110,7 +112,7 @@ def _removes_constraint(value: Any) -> bool:
 
 def _suggestion_value(constraint: str, value: Any, lang: str) -> str:
     text = _format_value(value, lang)
-    return f"{text} TL" if constraint == "budget_max" else text
+    return f"{text} TL" if constraint in ("budget_max", "budget_min") else text
 
 
 def _join(items: list[str], lang: str) -> str:
