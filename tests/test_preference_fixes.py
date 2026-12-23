@@ -404,3 +404,64 @@ def test_text_rules_do_not_raise_an_ai_answer(text, key, level):
 )
 def test_size_words_do_not_lower_a_priority(text, key):
     assert parsed(text)["priorities"][key] == "high"
+
+
+# ---------------------------------------------------------------------------
+# Colloquial sentences from the second test round
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("text", "budget"),
+    [("üç milyonum var", 3_000_000), ("2 buçuk milyonum var", 2_500_000),
+     ("2,5 milyonum var", 2_500_000), ("3.5 mn bütçe", 3_500_000)],
+)  # fmt: skip
+def test_colloquial_budget(text, budget):
+    assert parsed(text)["budget_max_try"] == budget
+
+
+def test_unread_amount_does_not_erase_the_ai_budget():
+    ai = TextExtractionResult(preference=PreferenceDraft(budget_max_try=3_000_000), method="ai")
+    text = "üç milyoncuk var"  # spelled amount the parser cannot read
+    assert apply_text_rules(text, ai).preference.budget_max_try == 3_000_000
+
+
+@pytest.mark.parametrize(
+    ("text", "key", "level"),
+    [
+        ("performance can be average", "performance", "medium"),
+        ("bagajı çok büyük olmasa da olur", "interior_space", "low"),
+        ("çok büyük bagaj gerekmiyor", "interior_space", "low"),
+        ("çok hızlı olmasına gerek yok", "performance", "low"),
+        ("çok hızlı olmasın", "performance", "low"),
+        ("hızlı olmasın", "performance", "low"),
+        ("güçte benim için önemli", "performance", "high"),
+        ("çekişi iyi olsun", "performance", "high"),
+        ("big boot", "interior_space", "high"),
+        ("bagaj küçük olmasın", "interior_space", "high"),
+        ("güvenlik çok önemli değil", "safety", "none"),
+        ("alım gücü düşük", "performance", "medium"),
+    ],
+)
+def test_colloquial_priorities(text, key, level):
+    assert parsed(text)["priorities"][key] == level
+    ai = TextExtractionResult(preference=PreferenceDraft(priorities={key: level}), method="ai")
+    assert getattr(apply_text_rules(text, ai).preference.priorities, key).value == level
+
+
+def test_fed_up_with_manual_means_automatic():
+    assert parsed("manuelden bıktım")["transmission"] == "automatic"
+
+
+@pytest.mark.parametrize(
+    ("text", "fuels"),
+    [
+        ("eski arabam dizeldi, artık benzinli istiyorum", ["petrol"]),
+        ("eski arabam dizeldi artık benzinli istiyorum", ["petrol"]),
+        ("eski arabam dizel, benzinli olsun", ["petrol"]),
+        ("eski arabam yerine dizel istiyorum", ["diesel"]),
+        ("hibriti düşünüyorum", ["hybrid"]),
+    ],
+)
+def test_the_old_car_is_not_a_wish(text, fuels):
+    assert parsed(text)["fuel_types"] == fuels

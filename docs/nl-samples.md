@@ -59,23 +59,22 @@ EN ≥ %88** (bir-iki alanlık dalgalanmaya pay bırakır). Özeti görmek için
 
 | | doğru / toplam | doğruluk |
 |---|---|---|
-| Tümü | 99 / 102 | %97,1 |
-| TR | 65 / 66 | %98,5 |
+| Tümü | 100 / 102 | %98,0 |
+| TR | 66 / 66 | %100 |
 | EN | 34 / 36 | %94,4 |
 
-Alan bazında yalnızca `budget_max_try` hatalı (23 / 26); diğer tüm alanlar tam doğru. Beklenti dışı
+Alan bazında yalnızca `budget_max_try` hatalı (24 / 26); diğer tüm alanlar tam doğru. Beklenti dışı
 alan doldurma yok.
 
 ### Bilinen zayıflık: yazıyla ve argo bütçe
 
 | id | cümlede | beklenen | gelen |
 |---|---|---|---|
-| tr-15 | "bi 2 milyonum var" | 2000000 | `None` |
 | en-02 | "like 2 mil" | 2000000 | `None` |
 | en-07 | "one and a half million" | 1500000 | `None` |
 
 Parser rakamla ve Türkçe yazıyla yazılmış sayıları okur ("bir buçuk milyon", "yüz elli bin");
-İngilizce yazıyla sayılar, `mil` gibi kısaltmalar ve "bi 2 milyonum" gibi argo tanınmaz. Parser
+İngilizce yazıyla sayılar ve `mil` gibi kısaltmalar tanınmaz. Parser
 yanlış değer üretmez, bütçeyi boş bırakır ve `missing_fields`'e düşer, yani kullanıcıya sorulur.
 `test_rule_parser_never_returns_wrong_budget_silently` bunu güvence altına alır. Parser
 iyileşirse eşikler yükseltilmelidir.

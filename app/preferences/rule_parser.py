@@ -155,7 +155,8 @@ _NUMBER_RE = re.compile(
     r"(?<![a-z\d])"
     r"(?P<num>\d+(?:[.,]\d+)*)"
     r"(?P<mult>"
-    r"\s*(?:milyon(?:a|u|da|dan|luk|un)?|million|bin(?:e|i|den)?|thousand)\b"
+    r"\s*(?:milyon(?:a|u|um|umu|uma|umuz|da|dan|la|luk|un)?|million|mn"
+    r"|bin(?:e|i|im|imiz|den)?|thousand)\b"
     r"|[km]\b)?"
 )
 
@@ -262,7 +263,7 @@ def _multiplier_of(raw: str | None) -> int | None:
     if not raw:
         return None
     word = raw.strip()
-    if word.startswith(("milyon", "million")) or word == "m":
+    if word.startswith(("milyon", "million")) or word in ("m", "mn"):
         return _MILLION
     return _THOUSAND
 
@@ -475,7 +476,8 @@ _TRANSMISSION_INDIFFERENT_RE = re.compile(
 _NEGATION_WORD = (
     r"(?:olmasin\w*|olmamali\w*|olmayan|olmayacak|olmaz|istemiyor\w*|istemem|istemeyiz"
     r"|sevmiyor\w*|sevmem|hoslanmiyor\w*|hoslanmam|tercih\s+etmiyor\w*|tercih\s+etmem"
-    r"|dusunmuyor\w*|almam|almayacagim|degil|haric|disinda)\b"
+    r"|dusunmuyor\w*|almam|almayacagim|bik(?:tim|tik|kinim)|sikildim|yoruldum"
+    r"|nefret\s+ediyor\w*|degil|haric|disinda)\b"
 )
 _FILLER = (
     r"(?:vites\w*|arac\w*|araba\w*|motor\w*|yakit\w*|olarak|bir|de|da|ise"
@@ -511,19 +513,34 @@ _NEGATED_BEFORE_LIST_RE = re.compile(
 )
 
 
+# "dizeldi", "benzinliydi", "hibritti" (but not the accusative "hibriti").
+_PAST_SUFFIX_RE = re.compile(r"(?:liydi|luydu|eldi|rikti|tikti|britti|andi|vdu)(?:m|k)?$")
+_OLD_CAR_RE = re.compile(r"\b(?:eski|onceki|simdiki|mevcut|su\s*anki)\s+(?:arabam|aracim)\w*")
+_NOW_RE = re.compile(r"\b(?:artik|simdi|yeni|yerine)\b")
+
+
+def _is_about_the_old_car(norm: str, match: re.Match[str]) -> bool:
+    """Does ``match`` describe a car the user had, not the one they want?"""
+    if _PAST_SUFFIX_RE.search(match.group()):
+        return True
+    clause = _CLAUSE_SPLIT_RE.split(norm[: match.start()])[-1]
+    old = _OLD_CAR_RE.search(clause)
+    return bool(old) and not _NOW_RE.search(clause[old.end() :])
+
+
 def _classify_matches(
     norm: str, pattern: re.Pattern[str], *, list_aware: bool = False
 ) -> list[tuple[int, bool]]:
     """Return ``(position, is_negated)`` for every match of ``pattern`` in ``norm``.
 
-    Mentions that are only optional ("sart degil") are left out.
+    Mentions that are only optional ("sart degil") or about the old car are left out.
     """
     after_re = _NEGATED_AFTER_LIST_RE if list_aware else _NEGATED_AFTER_RE
     before_re = _NEGATED_BEFORE_LIST_RE if list_aware else _NEGATED_BEFORE_RE
     window = 40 if list_aware else 20
     result: list[tuple[int, bool]] = []
     for m in pattern.finditer(norm):
-        if _OPTIONAL_AFTER_RE.match(norm[m.end() :]):
+        if _OPTIONAL_AFTER_RE.match(norm[m.end() :]) or _is_about_the_old_car(norm, m):
             continue
         before = norm[max(0, m.start() - window) : m.start()]
         negated = bool(after_re.match(norm[m.end() :]) or before_re.search(before))
@@ -754,11 +771,12 @@ _PRIORITY_TERMS: dict[str, re.Pattern[str]] = {
     ),
     "interior_space": re.compile(
         r"\b(?:genis\w*|ferah\w*|bagaj\w*|spacious\w*|roomy\b|luggage\b|trunk\b"
-        r"|boot\s+space|cargo\b|legroom\b|interior\s+space)"
+        r"|boot\s+space|(?:big|large|huge)\s+boot\w*|cargo\b|legroom\b|interior\s+space)"
     ),
     "performance": re.compile(
         r"\b(?:guclu\w*|hizli\w*|hiz\b|performans\w*|powerful\b|performance\b|fast\b"
-        r"|sportif\w*|sporty\b|seri\b|motor\s+gucu\w*|beygir\w*)"
+        r"|sportif\w*|sporty\b|seri\b|motor\s+gucu\w*|beygir\w*|cekis\w*"
+        r"|(?<!alim\s)(?:gucte\b|gucu\b|guc\b))"
     ),
     "safety": re.compile(r"\b(?:guvenli\w*|guvenlik\w*|safe(?:ty|r|st)?\b)"),
     "budget_fit": re.compile(
@@ -855,11 +873,11 @@ _ONLY_BEFORE_RE = re.compile(r"\b(?:sadece|yalnizca)\s+(?:(?:cok|daha|biraz|en|y
 def _says_only(norm: str) -> bool:
     """Does ``norm`` say that only the named criteria matter?"""
     for clause in _CLAUSE_SPLIT_RE.split(norm):
-        for pattern in _PRIORITY_TERMS.values():
+        for name, pattern in _PRIORITY_TERMS.items():
             for m in pattern.finditer(clause):
                 if (
                     _ONLY_BEFORE_RE.search(clause[: m.start()])
-                    and _level_of(clause, m.start(), m.end()) is Priority.high
+                    and _level_of(name, clause, m.start(), m.end()) is Priority.high
                     and not re.search(r"\bdegil\b", clause[m.end() :])  # "sadece ucuz degil"
                 ):
                     return True
@@ -879,6 +897,17 @@ _MEDIUM_BEFORE_RE = re.compile(
     rf"\b(?:{_MIDDLING}|average|moderate|medium)\s+"
     r"(?:(?:seviyede|duzeyde|derecede|bir)\s+){0,2}$"
 )
+# English puts it after: "performance can be average".
+_MEDIUM_AFTER_EN_RE = re.compile(
+    r"^\s+(?:(?:can|could|may)\s+be|is\s+(?:fine\s+if\s+)?)\s*(?:just\s+)?"
+    r"(?:average|moderate|medium|ok|okay)\b"
+)
+# "cok hizli olmasina gerek yok" waives only the EXTRA amount: low, not none.
+_DEGREE = r"(?:cok|asiri|fazla|o\s+kadar)"
+_BIG = r"(?:buyuk|genis|guclu|hizli|yuksek)"
+_DEGREE_BEFORE_RE = re.compile(rf"\b{_DEGREE}\s+(?:{_BIG}\s+(?:bir\s+)?)?$")
+_DEGREE_AFTER_RE = re.compile(rf"^\s+{_DEGREE}\s+{_BIG}\b")
+_NOT_TOO_RE = re.compile(rf"^(?:\s+{_DEGREE}\s+{_BIG})?\s+(?:olmasin|olmamali)\b")
 # "bagaj kucuk olsa da olur": a weak value is acceptable, so the criterion is low.
 _WEAK = r"(?:kucuk|dar|dusuk|zayif|yavas|az)"
 _ACCEPTABLE = (
@@ -893,16 +922,24 @@ _LOW_BEFORE_RE = re.compile(rf"\b{_WEAK}\s+(?:bir\s+)?$")
 _ACCEPTABLE_AFTER_RE = re.compile(rf"^\s+{_ACCEPTABLE}")
 
 
-def _level_of(clause: str, start: int, end: int) -> Priority:
+def _level_of(name: str, clause: str, start: int, end: int) -> Priority:
     """How much does the text say the term at ``clause[start:end]`` matters?"""
-    if _is_ruled_out(clause, start, end):
-        return Priority.none
     before, after = clause[:start], clause[end:]
+    by_degree = bool(_DEGREE_BEFORE_RE.search(before) or _DEGREE_AFTER_RE.match(after))
+    if _is_ruled_out(clause, start, end):
+        return Priority.low if by_degree else Priority.none
+    # "cok hizli olmasin", "hizli olmasin" (but "bagaj kucuk olmasin" asks for space).
+    if (by_degree or name == "performance") and _NOT_TOO_RE.match(after):
+        return Priority.low
     if _LOW_AFTER_RE.match(after) or (
         _LOW_BEFORE_RE.search(before) and _ACCEPTABLE_AFTER_RE.match(after)
     ):
         return Priority.low
-    if _MEDIUM_AFTER_RE.match(after) or _MEDIUM_BEFORE_RE.search(before):
+    if (
+        _MEDIUM_AFTER_RE.match(after)
+        or _MEDIUM_AFTER_EN_RE.match(after)
+        or _MEDIUM_BEFORE_RE.search(before)
+    ):
         return Priority.medium
     return Priority.high
 
@@ -913,7 +950,7 @@ def _priority_levels(norm: str) -> dict[str, Priority]:
     for clause in _CLAUSE_SPLIT_RE.split(norm):
         for name, pattern in _PRIORITY_TERMS.items():
             for m in pattern.finditer(clause):
-                levels[name] = _level_of(clause, m.start(), m.end())
+                levels[name] = _level_of(name, clause, m.start(), m.end())
         for name, pattern in _RULED_OUT_ONLY_TERMS.items():
             if any(_is_ruled_out(clause, m.start(), m.end()) for m in pattern.finditer(clause)):
                 levels[name] = Priority.none
@@ -961,7 +998,8 @@ def apply_text_rules(text: str, result: TextExtractionResult) -> TextExtractionR
 
     # Sums and shared units are calculated here: the AI layer drops any number the
     # user did not literally write.
-    if _is_composed_budget(norm):
+    read_budget = (parsed.budget_min_try, parsed.budget_max_try) != (None, None)
+    if _is_composed_budget(norm) and read_budget:
         updates["budget_min_try"] = parsed.budget_min_try
         updates["budget_max_try"] = parsed.budget_max_try
     if parsed.budget_unlimited:
