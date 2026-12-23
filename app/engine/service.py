@@ -221,6 +221,33 @@ def _build_conflict_report(
                     )
                 )
 
+    # 1b. Minimum bütçe esnetme önerisi: aralığın altında kalan araçlar geri gelsin
+    budget_min = criteria.get("budget_min")
+    if budget_min:
+        without_min = dict(criteria, budget_min=None)
+        candidates_without_min, _ = evaluate_hard_filters(vehicles, without_min)
+        if candidates_without_min:
+            priciest_price = max(int(_get_attr(c, "price_try")) for c in candidates_without_min)
+            if priciest_price < budget_min:
+                unlocked_count = len(
+                    [c for c in candidates_without_min if int(_get_attr(c, "price_try")) >= priciest_price]
+                )
+                priciest_price_tr = f"{priciest_price:,}".replace(",", ".")
+                msg = (
+                    f"Lowering your minimum budget to {priciest_price:,} TL unlocks {unlocked_count} vehicle option(s)."
+                    if is_en
+                    else f"Minimum bütçenizi {priciest_price_tr} TL seviyesine düşürürseniz {unlocked_count} araç seçeneği açılacaktır."
+                )
+                suggestions.append(
+                    RelaxationSuggestion(
+                        constraint="budget_min",
+                        current_value=budget_min,
+                        suggested_value=priciest_price,
+                        message=msg,
+                        additional_matches_unlocked=unlocked_count,
+                    )
+                )
+
     # 2. Yakıt türü esnetme önerisi
     fuel_types = criteria.get("fuel_types")
     if fuel_types:
